@@ -1,0 +1,164 @@
+// Logo in 3D: parte da logo-marchio.svg (tubi per i contorni, estrusioni per i riempimenti).
+// Caricato solo in lazy da Hero.astro. Se qualcosa fallisce resta l'SVG statico.
+import {
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Vector3, Box3,
+  MeshStandardMaterial, Mesh, AmbientLight, DirectionalLight, PointLight,
+  ExtrudeGeometry, TubeGeometry, CurvePath, LineCurve3, SRGBColorSpace,
+} from 'three';
+import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+
+const URL_LOGO = '/images/brand/logo-marchio.svg';
+const GIALLO = new Color('#E5B04F');
+
+function infittisci(punti, passo = 2) {
+  const out = [];
+  for (let i = 0; i < punti.length - 1; i++) {
+    const a = punti[i], b = punti[i + 1];
+    const n = Math.max(1, Math.ceil(a.distanceTo(b) / passo));
+    for (let k = 0; k < n; k++) out.push(a.clone().lerp(b, k / n));
+  }
+  out.push(punti[punti.length - 1].clone());
+  return out;
+}
+
+function tubo(subPath, raggio, z) {
+  const pts = infittisci(subPath.getPoints(24).map((p) => new Vector3(p.x, p.y, z)));
+  const percorso = new CurvePath();
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (pts[i].distanceToSquared(pts[i + 1]) > 1e-6) percorso.add(new LineCurve3(pts[i], pts[i + 1]));
+  }
+  return new TubeGeometry(percorso, Math.min(900, percorso.curves.length), raggio, 10, false);
+}
+
+export async function avvia(contenitore) {
+  const canvas = contenitore.querySelector('canvas');
+  const testo = await (await fetch(URL_LOGO)).text();
+  const dati = new SVGLoader().parse(testo);
+
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+
+  const scena = new Scene();
+  const camera = new PerspectiveCamera(26, 1, 10, 3000);
+
+  const logo = new Group();
+  const materialiLuce = [];
+  let profondita = 0;
+
+  dati.paths.forEach((path, i) => {
+    const st = path.userData.style;
+    const ombra = i === 0; // primo tracciato: ombra antracite dietro il contorno giallo
+    if (st.fill && st.fill !== 'none') {
+      const colore = new Color(st.fill);
+      const mat = new MeshStandardMaterial({ color: colore, roughness: 0.45, metalness: 0.1 });
+      const eIlPunto = i === 4; // il punto della "i": è il cerchio giallo nel logo
+      if (eIlPunto) { mat.emissive = GIALLO.clone(); mat.emissiveIntensity = 0; materialiLuce.push(mat); }
+      for (const forma of path.toShapes()) {
+        const alto = colore.getHex() === GIALLO.getHex();
+        const spessore = eIlPunto ? 12 : alto ? 14 : 8;
+        const g = new ExtrudeGeometry(forma, { depth: spessore, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1.2, bevelSegments: 2, curveSegments: 18 });
+        const m = new Mesh(g, mat);
+        m.position.z = -spessore / 2;
+        logo.add(m);
+        profondita = Math.max(profondita, spessore);
+      }
+    }
+    if (st.stroke && st.stroke !== 'none') {
+      const colore = new Color(st.stroke);
+      const mat = new MeshStandardMaterial({ color: colore, roughness: 0.4, metalness: 0.1 });
+      if (colore.getHex() === GIALLO.getHex()) { mat.emissive = GIALLO.clone(); mat.emissiveIntensity = 0; materialiLuce.push(mat); }
+      const r = Math.max(1.1, (st.strokeWidth ?? 2) / 2);
+      for (const sp of path.subPaths) {
+        const m = new Mesh(tubo(sp, r, ombra ? -9 : 0), mat);
+        logo.add(m);
+      }
+    }
+  });
+
+  // centro e flip dell'asse y (SVG ha y verso il basso)
+  const cassa = new Box3().setFromObject(logo);
+  const centro = cassa.getCenter(new Vector3());
+  const altezza = cassa.max.y - cassa.min.y;
+  logo.position.set(-centro.x, -centro.y, 0);
+  const asse = new Group();
+  asse.add(logo);
+  asse.scale.y = -1;
+  const perno = new Group();
+  perno.add(asse);
+  scena.add(perno);
+
+  scena.add(new AmbientLight(0xfff3e0, 0.7));
+  const chiave = new DirectionalLight(0xffffff, 2.4);
+  chiave.position.set(-220, 260, 420);
+  scena.add(chiave);
+  const controluce = new DirectionalLight(0xffd9a0, 1.1);
+  controluce.position.set(300, -80, -260);
+  scena.add(controluce);
+  const filamento = new PointLight(0xffc062, 0, 420, 1.4);
+  filamento.position.set(0, 20, 40);
+  scena.add(filamento);
+
+  function misura() {
+    const r = contenitore.getBoundingClientRect();
+    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    const fov = (camera.fov * Math.PI) / 180;
+    const perAltezza = (altezza * 0.62) / Math.tan(fov / 2);
+    const perLarghezza = (altezza * 0.62 * 0.6 * 1.25) / (Math.tan(fov / 2) * camera.aspect);
+    camera.position.set(0, 0, Math.max(perAltezza, perLarghezza));
+    camera.updateProjectionMatrix();
+  }
+  misura();
+  const ro = new ResizeObserver(misura);
+  ro.observe(contenitore);
+
+  // puntatore e giroscopio
+  let bersaglioX = 0, bersaglioY = 0, x = 0, y = 0;
+  addEventListener('pointermove', (e) => {
+    bersaglioY = (e.clientX / innerWidth - 0.5) * 0.9;
+    bersaglioX = (e.clientY / innerHeight - 0.5) * 0.4;
+  }, { passive: true });
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null) return;
+      bersaglioY = Math.max(-1, Math.min(1, e.gamma / 45)) * 0.45;
+      bersaglioX = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 45)) * 0.25;
+    }, { passive: true });
+  }
+
+  // accensione: qualche sfarfallio e poi stabile
+  const sfarfallio = [[0, 0], [0.18, 0.9], [0.3, 0.1], [0.42, 1.0], [0.52, 0.25], [0.66, 1.0], [0.78, 0.7], [1.2, 1.2]];
+  const intensita = (t) => {
+    for (let k = 1; k < sfarfallio.length; k++) {
+      if (t < sfarfallio[k][0]) {
+        const [t0, v0] = sfarfallio[k - 1], [t1, v1] = sfarfallio[k];
+        return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+      }
+    }
+    return 1.2;
+  };
+
+  let visibile = true, attivo = false, inizio = 0, primo = true;
+  const ciclo = (ora) => {
+    if (!visibile || document.hidden) { attivo = false; return; }
+    if (!inizio) inizio = ora;
+    const t = (ora - inizio) / 1000;
+    x += (bersaglioX - x) * 0.06;
+    y += (bersaglioY - y) * 0.06;
+    perno.rotation.y = y + Math.sin(t * 0.55) * 0.32;
+    perno.rotation.x = x + Math.sin(t * 0.4 + 1) * 0.06;
+    const e = intensita(Math.max(0, t - 0.35));
+    materialiLuce.forEach((m) => { m.emissiveIntensity = e * 0.22; });
+    filamento.intensity = e * 30000;
+    renderer.render(scena, camera);
+    if (primo) { primo = false; contenitore.dataset.acceso = 'si'; }
+    requestAnimationFrame(ciclo);
+  };
+  const parti = () => { if (!attivo) { attivo = true; requestAnimationFrame(ciclo); } };
+  new IntersectionObserver((v) => { visibile = v[0].isIntersecting; if (visibile) parti(); }).observe(contenitore);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) parti(); });
+  parti();
+}

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Servizi from '../components/Servizi.astro';
+import ComeLavoriamo from '../components/ComeLavoriamo.astro';
+import Galleria from '../components/Galleria.astro';
+import Zone from '../components/Zone.astro';
+import Contatti from '../components/Contatti.astro';
+import Footer from '../components/Footer.astro';
+import Onda from '../components/Onda.astro';
+import BarraContattiMobile from '../components/BarraContattiMobile.astro';
+---
+<Base schema>
+  <Header />
+  <main id="contenuto">
+    <Hero />
+    <Onda da="scuro" a="chiaro" />
+    <Servizi />
+    <Onda da="chiaro" a="scuro" />
+    <ComeLavoriamo />
+    <Onda da="scuro" a="chiaro" />
+    <Galleria />
+    <Onda da="chiaro" a="giallo" />
+    <Zone />
+    <Onda da="giallo" a="scuro" />
+    <Contatti />
+  </main>
+  <Footer />
+  <BarraContattiMobile />
+  <script>import '../scripts/effetti.js';</script>
+</Base>

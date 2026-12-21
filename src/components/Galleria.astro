@@ -1,0 +1,70 @@
+---
+import galleria from '../content/galleria.json';
+import testi from '../content/testi.json';
+import Foto from './Foto.astro';
+const t = testi.galleria;
+---
+<section class="sezione chiaro" id="lavori" aria-labelledby="titolo-lavori" data-accendi>
+  <div class="contenitore dentro">
+    <h2 id="titolo-lavori">{t.titolo}</h2>
+    <p class="intro">{t.intro}</p>
+    <ul class="galleria">
+      {galleria.map((f, i) => (
+        <li class="galleria__voce">
+          <figure data-accendi-foto>
+            <button type="button" class="galleria__apri" data-indice={i} aria-label={`${t.apri}: ${f.didascalia}`}>
+              <Foto file={f.file} alt={f.alt} larghezza={f.larghezza} altezza={f.altezza} sizes="(min-width: 900px) 380px, (min-width: 560px) 45vw, 92vw" eager={i === 0} />
+            </button>
+            <figcaption>{f.didascalia}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog class="lightbox scuro" id="lightbox" aria-label={t.titolo}>
+    <button type="button" class="lightbox__chiudi" data-chiudi aria-label={t.chiudi}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <button type="button" class="lightbox__freccia lightbox__prec" data-prec aria-label={t.precedente}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </button>
+    <figure class="lightbox__figura">
+      <img src="" alt="" />
+      <figcaption></figcaption>
+    </figure>
+    <button type="button" class="lightbox__freccia lightbox__succ" data-succ aria-label={t.successiva}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </button>
+  </dialog>
+</section>
+
+<script define:vars={{ foto: galleria }}>
+  const dlg = document.getElementById('lightbox');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const img = dlg.querySelector('img');
+    const cap = dlg.querySelector('figcaption');
+    let i = 0;
+    const mostra = (n) => {
+      i = (n + foto.length) % foto.length;
+      const f = foto[i];
+      img.src = `/images/lavori/${f.file}.webp`;
+      img.alt = f.alt;
+      img.width = f.larghezza; img.height = f.altezza;
+      cap.textContent = f.didascalia;
+    };
+    document.querySelectorAll('.galleria__apri').forEach((b) =>
+      b.addEventListener('click', () => { mostra(Number(b.dataset.indice)); dlg.showModal(); })
+    );
+    dlg.querySelector('[data-chiudi]').addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-prec]').addEventListener('click', () => mostra(i - 1));
+    dlg.querySelector('[data-succ]').addEventListener('click', () => mostra(i + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') mostra(i - 1);
+      if (e.key === 'ArrowRight') mostra(i + 1);
+    });
+  } else {
+    document.querySelectorAll('.galleria__apri').forEach((b) => b.setAttribute('disabled', ''));
+  }
+</script>

@@ -1,0 +1,36 @@
+---
+import servizi from '../content/servizi.json';
+import testi from '../content/testi.json';
+import { ok } from '../lib/testo';
+import Icona from './Icona.astro';
+
+// Icona per servizio: solo struttura, nessun testo.
+const icone: Record<string, string> = {
+  'impianti-civili': 'presa',
+  'impianti-industriali': 'industria',
+  automazioni: 'interruttore',
+  allarmi: 'allarme',
+  illuminazione: 'lampadina',
+  fotovoltaico: 'sole',
+};
+const t = testi.servizi;
+---
+<section class="sezione chiaro" id="servizi" aria-labelledby="titolo-servizi" data-accendi>
+  <div class="contenitore dentro servizi__griglia">
+    <div class="servizi__testa">
+      <h2 id="titolo-servizi">{t.titolo}</h2>
+      <p class="intro">{t.intro}</p>
+    </div>
+    <ul class="servizi__elenco">
+      {servizi.map((s) => (
+        <li class="servizio">
+          <span class="servizio__icona"><Icona nome={icone[s.id] ?? 'fulmine'} /></span>
+          <div>
+            <h3>{s.titolo}</h3>
+            {ok(s.testo) && <p>{s.testo}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

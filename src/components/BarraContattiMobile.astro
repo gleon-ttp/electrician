@@ -1,0 +1,11 @@
+---
+import azienda from '../content/azienda.json';
+import testi from '../content/testi.json';
+import Icona from './Icona.astro';
+const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
+const t = testi.barraMobile;
+---
+<nav class="barra" aria-label={t.etichetta}>
+  <a class="barra__chiama" href={azienda.telefono.link}><Icona nome="telefono" />{t.chiama}</a>
+  <a class="barra__wa" href={wa} rel="noopener"><Icona nome="whatsapp" />{t.whatsapp}</a>
+</nav>

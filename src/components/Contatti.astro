@@ -1,0 +1,77 @@
+---
+import azienda from '../content/azienda.json';
+import testi from '../content/testi.json';
+import { ok } from '../lib/testo';
+import Icona from './Icona.astro';
+
+const t = testi.contatti;
+const f = t.form;
+const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
+const voci = [
+  { id: 'telefono', etichetta: t.etichette.telefono, testo: azienda.telefono.visualizzato, href: azienda.telefono.link },
+  { id: 'whatsapp', etichetta: t.etichette.whatsapp, testo: azienda.telefono.visualizzato, href: wa },
+  { id: 'email', etichetta: t.etichette.email, testo: azienda.email, href: `mailto:${azienda.email}` },
+];
+if (azienda.instagram.confermato && ok(azienda.instagram.url) && ok(azienda.instagram.handle)) {
+  voci.push({ id: 'instagram', etichetta: t.etichette.instagram, testo: azienda.instagram.handle, href: azienda.instagram.url });
+}
+---
+<section class="sezione scuro" id="contatti" aria-labelledby="titolo-contatti" data-accendi data-luce>
+  <div class="contenitore dentro contatti__griglia">
+    <div>
+      <h2 id="titolo-contatti">{t.titolo}</h2>
+      <p class="intro">{t.testo}</p>
+      <ul class="recapiti">
+        {voci.map((v) => (
+          <li>
+            <a href={v.href} rel={v.id === 'telefono' || v.id === 'email' ? undefined : 'noopener'}>
+              <span class="recapiti__icona"><Icona nome={v.id} /></span>
+              <span class="recapiti__testo"><span class="recapiti__nome">{v.etichetta}</span><span class="recapiti__valore">{v.testo}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <form class="modulo" id="modulo" novalidate
+      data-wa={azienda.whatsapp.link} data-email={azienda.email}
+      data-modello={f.messaggio} data-oggetto={f.oggettoEmail}>
+      <h3>{f.titolo}</h3>
+      {f.campi.map((c) => (
+        <div class="campo">
+          <label for={`f-${c.id}`}>{c.etichetta}</label>
+          {c.tipo === 'textarea'
+            ? <textarea id={`f-${c.id}`} name={c.id} rows="4" required={c.obbligatorio} autocomplete={c.autocomplete}></textarea>
+            : <input id={`f-${c.id}`} name={c.id} type={c.tipo} required={c.obbligatorio} autocomplete={c.autocomplete} />}
+        </div>
+      ))}
+      <button type="submit" class="pulsante">
+        <span class="tasto"><Icona nome="whatsapp" /></span>{f.invio}
+      </button>
+      <p class="modulo__nota">{f.nota}</p>
+      <a class="modulo__email" id="modulo-email" href={`mailto:${azienda.email}`}>{f.fallbackEmail}</a>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('modulo') as HTMLFormElement | null;
+  const mail = document.getElementById('modulo-email') as HTMLAnchorElement | null;
+  if (form) {
+    const d = form.dataset;
+    const testo = () => {
+      const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement)?.value ?? '').trim();
+      return (d.modello ?? '').replace('{nome}', v('nome')).replace('{comune}', v('comune')).replace('{lavoro}', v('lavoro'));
+    };
+    const aggiornaMail = () => {
+      if (mail) mail.href = `mailto:${d.email}?subject=${encodeURIComponent(d.oggetto ?? '')}&body=${encodeURIComponent(testo())}`;
+    };
+    form.addEventListener('input', aggiornaMail);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const w = window.open(`${d.wa}?text=${encodeURIComponent(testo())}`, '_blank', 'noopener');
+      if (!w) location.href = mail?.href ?? '#';
+    });
+  }
+</script>

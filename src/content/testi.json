@@ -1,30 +1,86 @@
 {
-  "_nota": "Bozza dei testi. Linguaggio semplice, niente claim non verificati (vedi CLAUDE.md).",
+  "_nota": "Testi del sito. Linguaggio semplice, niente claim non verificati (vedi CLAUDE.md). I campi ancora da confermare non vengono mostrati.",
   "seo": {
     "title": "Galdiolo Ivano – Elettricista a Zanè | Impianti, automazioni, allarmi",
-    "description": "Impianti elettrici civili e industriali, automazioni e allarmi. Elettricista con base a Zanè (VI): lavoriamo da te con il furgone attrezzato. Chiama o scrivi su WhatsApp."
+    "description": "Impianti elettrici civili e industriali, automazioni e allarmi. Elettricista con base a Zanè (VI): lavoriamo da te con il furgone attrezzato. Chiama o scrivi su WhatsApp.",
+    "immagineAlt": "Lampade a sospensione in vetro accese sopra un tavolo da pranzo"
+  },
+  "navigazione": {
+    "etichettaMenu": "Menu principale",
+    "vaiAlContenuto": "Vai al contenuto",
+    "voci": [
+      { "id": "servizi", "testo": "Servizi" },
+      { "id": "come-lavoriamo", "testo": "Come lavoriamo" },
+      { "id": "lavori", "testo": "Lavori" },
+      { "id": "zone", "testo": "Zone" },
+      { "id": "contatti", "testo": "Contatti" }
+    ]
   },
   "hero": {
     "titolo": "Elettricista a Zanè. Veniamo noi da te.",
     "sottotitolo": "Impianti elettrici civili e industriali, automazioni e allarmi. Arriviamo con il furgone attrezzato e lavoriamo a casa tua o in azienda.",
     "ctaChiama": "Chiama ora",
-    "ctaWhatsapp": "Scrivici su WhatsApp"
+    "ctaWhatsapp": "Scrivici su WhatsApp",
+    "foto": "sospensioni-sfere-vetro-sala-da-pranzo",
+    "logoAlt": "Marchio di Galdiolo Ivano: una lampadina con le lettere G e i"
+  },
+  "servizi": {
+    "titolo": "Cosa facciamo",
+    "intro": "Dagli impianti di casa a quelli di un capannone."
   },
   "comeLavoriamo": {
     "titolo": "Niente negozio: l'officina è nel furgone",
+    "intro": "Non abbiamo una sede aperta al pubblico. Veniamo noi da te.",
     "passi": [
       { "titolo": "Ci chiami o ci scrivi", "testo": "Al telefono o su WhatsApp ci spieghi il lavoro. Se puoi, mandaci una foto." },
       { "titolo": "Veniamo a vedere", "testo": "[DA CONFERMARE] sopralluogo prima del preventivo." },
       { "titolo": "Lavoriamo sul posto", "testo": "Il furgone è attrezzato: materiale e strumenti arrivano con noi." }
     ]
   },
+  "galleria": {
+    "titolo": "Alcuni lavori",
+    "intro": "Foto di impianti realizzati. Tocca una foto per ingrandirla.",
+    "chiudi": "Chiudi",
+    "precedente": "Foto precedente",
+    "successiva": "Foto successiva",
+    "apri": "Ingrandisci la foto"
+  },
+  "zone": {
+    "titolo": "Dove lavoriamo"
+  },
   "contatti": {
     "titolo": "Chiedi un preventivo",
     "testo": "Il modo più veloce è una telefonata o un messaggio WhatsApp. Puoi anche scriverci una email.",
+    "etichette": { "telefono": "Telefono", "whatsapp": "WhatsApp", "email": "Email", "instagram": "Instagram" },
     "form": {
       "_nota": "Form leggero: nessun backend. Il pulsante apre WhatsApp con il testo compilato (fallback: mailto).",
-      "campi": ["nome", "comune", "descrizione del lavoro"],
-      "invio": "Invia su WhatsApp"
+      "titolo": "Oppure descrivici il lavoro",
+      "campi": [
+        { "id": "nome", "etichetta": "Il tuo nome", "tipo": "text", "autocomplete": "given-name", "obbligatorio": true },
+        { "id": "comune", "etichetta": "Comune del lavoro", "tipo": "text", "autocomplete": "address-level2", "obbligatorio": true },
+        { "id": "lavoro", "etichetta": "Che lavoro ti serve?", "tipo": "textarea", "autocomplete": "off", "obbligatorio": true }
+      ],
+      "invio": "Invia su WhatsApp",
+      "nota": "Si apre WhatsApp con il messaggio già scritto. Non salviamo nulla su questo sito.",
+      "fallbackEmail": "WhatsApp non si apre? Invia lo stesso testo per email.",
+      "oggettoEmail": "Richiesta di preventivo",
+      "messaggio": "Buongiorno, sono {nome} di {comune}. Vorrei un preventivo per questo lavoro: {lavoro}"
     }
+  },
+  "barraMobile": {
+    "etichetta": "Contatti rapidi",
+    "chiama": "Chiama",
+    "whatsapp": "WhatsApp"
+  },
+  "footer": {
+    "sedeLegale": "Sede legale:",
+    "piva": "P.IVA",
+    "privacy": "Privacy e cookie"
+  },
+  "privacy": {
+    "title": "Privacy e cookie",
+    "titolo": "Privacy e cookie",
+    "testo": "L'informativa completa è in preparazione. Questo sito non usa cookie né strumenti di tracciamento. Il modulo di contatto non invia dati a un server: apre WhatsApp o la tua app di posta con il testo che hai scritto.",
+    "torna": "Torna al sito"
   }
 }

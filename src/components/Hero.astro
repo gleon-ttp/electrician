@@ -1,0 +1,63 @@
+---
+import azienda from '../content/azienda.json';
+import testi from '../content/testi.json';
+import galleria from '../content/galleria.json';
+import Icona from './Icona.astro';
+import Foto from './Foto.astro';
+
+const h = testi.hero;
+const foto = galleria.find((f) => f.file === h.foto)!;
+const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
+---
+<section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
+  <div class="contenitore hero__griglia">
+    <div class="hero__testo">
+      <p class="hero__nome">{azienda.ragioneSociale}</p>
+      <h1 id="titolo-hero">{h.titolo}</h1>
+      <p class="hero__sotto">{h.sottotitolo}</p>
+      <div class="hero__cta">
+        <a class="pulsante" href={azienda.telefono.link}>
+          <span class="tasto"><Icona nome="telefono" /></span>{h.ctaChiama}
+        </a>
+        <a class="pulsante secondario" href={wa} rel="noopener">
+          <span class="tasto"><Icona nome="whatsapp" /></span>{h.ctaWhatsapp}
+        </a>
+      </div>
+    </div>
+
+    <div class="hero__scena">
+      <div class="hero__foto">
+        <Foto file={foto.file} alt={foto.alt} larghezza={foto.larghezza} altezza={foto.altezza} sizes="(min-width: 900px) 460px, 90vw" eager />
+      </div>
+      <div class="lampadina" id="lampadina" data-acceso="no">
+        <img class="lampadina__svg" src="/images/brand/logo-marchio.svg" alt={h.logoAlt} width="196" height="324" />
+        <canvas class="lampadina__3d" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Il 3D si carica solo dopo il primo paint, quando l'hero è visibile, senza reduced-motion e con WebGL.
+  const el = document.getElementById('lampadina');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function haWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch { return false; }
+  }
+  if (el && !reduce && haWebGL()) {
+    const parti = () => {
+      import('../scripts/lampadina3d.js').then((m) => m.avvia(el)).catch(() => { /* resta l'SVG */ });
+    };
+    const quando = () => {
+      const io = new IntersectionObserver((voci) => {
+        if (voci.some((v) => v.isIntersecting)) { io.disconnect(); parti(); }
+      });
+      io.observe(el);
+    };
+    const dopoPaint = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(quando, { timeout: 2500 }) : setTimeout(quando, 600));
+    if (document.readyState === 'complete') dopoPaint(); else addEventListener('load', dopoPaint, { once: true });
+  }
+</script>

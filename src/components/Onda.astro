@@ -1,0 +1,14 @@
+---
+// Raccordo tra sezioni: onda del biglietto con un cavo giallo sulla cresta.
+// `da` = tono della sezione sopra, `a` = tono della sezione sotto.
+interface Props { da: 'scuro' | 'chiaro' | 'grigio' | 'giallo'; a: 'scuro' | 'chiaro' | 'grigio' | 'giallo'; cavo?: boolean }
+const { da, a, cavo = true } = Astro.props;
+const percorso = 'M0 26 C 120 6, 240 6, 360 22 S 600 40, 720 22 S 960 4, 1080 22 S 1140 34, 1200 24';
+---
+<div class={`onda da-${da} a-${a}`} aria-hidden="true" data-accendi-cavo>
+  <svg viewBox="0 0 1200 48" preserveAspectRatio="none">
+    <path class="onda__fondo" d={`${percorso} V48 H0 Z`} />
+    {cavo && <path class="onda__cavo" d={percorso} pathLength="100" />}
+    {cavo && <path class="onda__corrente" d={percorso} pathLength="100" />}
+  </svg>
+</div>

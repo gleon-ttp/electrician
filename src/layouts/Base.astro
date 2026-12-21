@@ -1,0 +1,40 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/sezioni.css';
+import '../styles/effetti.css';
+import SchemaOrg from '../components/SchemaOrg.astro';
+import testi from '../content/testi.json';
+
+interface Props { title?: string; description?: string; immagine?: string; noindex?: boolean; schema?: boolean }
+const { title = testi.seo.title, description = testi.seo.description, immagine, noindex = false, schema = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(immagine ?? '/images/lavori/sospensioni-sfere-vetro-sala-da-pranzo.jpg', Astro.site).href;
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2F2D2A" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:alt" content={testi.seo.immagineAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {schema && <SchemaOrg />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

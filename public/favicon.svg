@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 324" role="img" aria-labelledby="t">
+  <title id="t">Galdiolo Ivano &amp; C. Sas</title>
+  <!-- Ricostruzione vettoriale del marchio dal biglietto da visita. Sostituire con il file originale se il cliente lo fornisce. -->
+  <g fill="none" stroke-width="7" stroke-linejoin="round">
+    <path d="M52 104H140V118C140 140 180 160 180 226A84 84 0 1 1 12 226C12 160 52 140 52 118Z" stroke="#3F3C39" transform="translate(6 6)"/>
+    <path d="M52 104H140V118C140 140 180 160 180 226A84 84 0 1 1 12 226C12 160 52 140 52 118Z" stroke="#E5B04F"/>
+  </g>
+  <path d="M58 104V40H64V22L72 12H124L132 22V40H138V104Z" fill="#E5B04F"/>
+  <path d="M100 40H130V98H100Z" fill="#fff" stroke="#3F3C39" stroke-width="6"/>
+  <circle cx="98" cy="166" r="9" fill="#E5B04F"/>
+  <rect x="91" y="184" width="14" height="48" fill="#3F3C39"/>
+  <path d="M56 232H150" stroke="#3F3C39" stroke-width="2"/>
+  <path d="M73 214A24 24 0 1 0 80 232" fill="none" stroke="#3F3C39" stroke-width="2"/>
+</svg>

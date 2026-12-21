@@ -1,0 +1,25 @@
+:root {
+  --giallo: #E5B04F;
+  --antracite: #3F3C39;
+  --grigio-chiaro: #D9D6D2;
+  --bianco: #FAF8F5;
+
+  /* derivati dai quattro colori del biglietto */
+  --antracite-fondo: #2F2D2A;      /* antracite più scuro, per il fondo "di sera" */
+  --antracite-rialzo: #4A4642;
+  --giallo-caldo: rgba(229, 176, 79, 0.55);
+  --testo-sul-scuro: #F3EFE9;
+  --testo-secondario-scuro: #D9D6D2;
+  --testo-secondario-chiaro: #5A5652;
+
+  --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --gutter: clamp(16px, 5vw, 56px);
+  --larghezza: 1180px;
+  --passo: clamp(64px, 10vw, 128px);
+  --raggio: 4px;
+  --ombra: 0 1px 0 rgba(63, 60, 57, 0.08), 0 10px 24px -12px rgba(63, 60, 57, 0.35);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --altezza-barra: 68px;
+}

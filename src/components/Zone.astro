@@ -1,0 +1,18 @@
+---
+import zone from '../content/zone.json';
+import testi from '../content/testi.json';
+import { ok, pulisci } from '../lib/testo';
+const comuni = zone.comuni.filter(ok);
+const testo = pulisci(zone.testo);
+---
+<section class="sezione giallo" id="zone" aria-labelledby="titolo-zone" data-accendi>
+  <div class="contenitore dentro zone__griglia">
+    <h2 id="titolo-zone">{testi.zone.titolo}</h2>
+    <div>
+      {testo && <p class="zone__testo">{testo}</p>}
+      <ul class="zone__comuni">
+        {comuni.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>

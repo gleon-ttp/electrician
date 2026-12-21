@@ -1,0 +1,35 @@
+---
+import azienda from '../content/azienda.json';
+import zone from '../content/zone.json';
+import testi from '../content/testi.json';
+import { ok } from '../lib/testo';
+
+const site = Astro.site!.href.replace(/\/$/, '');
+const dati: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Electrician',
+  '@id': `${site}/#azienda`,
+  name: azienda.nomeBreve,
+  legalName: azienda.ragioneSociale,
+  description: testi.seo.description,
+  url: `${site}/`,
+  telephone: '+39 348 152 0865',
+  email: azienda.email,
+  vatID: `IT${azienda.piva}`,
+  image: `${site}/images/lavori/${testi.hero.foto}.jpg`,
+  logo: `${site}/images/brand/logo-marchio.svg`,
+  areaServed: zone.comuni.filter(ok).map((nome) => ({ '@type': 'City', name: nome })),
+};
+// Attività mobile: niente via nello schema finché la sede non è da mostrare.
+const s = azienda.sedeLegale;
+dati.address = {
+  '@type': 'PostalAddress',
+  ...(s.mostraViaSulSito ? { streetAddress: s.via } : {}),
+  addressLocality: s.comune,
+  postalCode: s.cap,
+  addressRegion: s.provincia,
+  addressCountry: 'IT',
+};
+if (azienda.instagram.confermato && ok(azienda.instagram.url)) dati.sameAs = [azienda.instagram.url];
+---
+<script is:inline type="application/ld+json" set:html={JSON.stringify(dati)} />

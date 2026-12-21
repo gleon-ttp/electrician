@@ -1,0 +1,21 @@
+---
+import azienda from '../content/azienda.json';
+import testi from '../content/testi.json';
+import Icona from './Icona.astro';
+---
+<a class="salta" href="#contenuto">{testi.navigazione.vaiAlContenuto}</a>
+<header class="testata scuro">
+  <div class="contenitore testata__dentro">
+    <a class="marchio" href="/" aria-label={azienda.nomeBreve}>
+      <img src="/images/brand/logo-marchio.svg" alt="" width="196" height="324" class="marchio__logo" />
+      <span class="marchio__nome">{azienda.nomeBreve}</span>
+    </a>
+    <nav aria-label={testi.navigazione.etichettaMenu} class="testata__nav">
+      {testi.navigazione.voci.map((v) => <a href={`/#${v.id}`}>{v.testo}</a>)}
+    </nav>
+    <a class="testata__tel" href={azienda.telefono.link}>
+      <Icona nome="telefono" />
+      <span>{azienda.telefono.visualizzato}</span>
+    </a>
+  </div>
+</header>

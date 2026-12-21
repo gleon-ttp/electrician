@@ -1,0 +1,22 @@
+---
+import testi from '../content/testi.json';
+import { ok } from '../lib/testo';
+const t = testi.comeLavoriamo;
+---
+<section class="sezione scuro" id="come-lavoriamo" aria-labelledby="titolo-come" data-accendi data-luce>
+  <div class="contenitore dentro come__griglia">
+    <div class="come__testa">
+      <h2 id="titolo-come">{t.titolo}</h2>
+      <p class="intro">{t.intro}</p>
+    </div>
+    <ol class="passi">
+      {t.passi.map((p) => (
+        <li class="passo">
+          <span class="passo__nodo" aria-hidden="true"></span>
+          <h3>{p.titolo}</h3>
+          {ok(p.testo) && <p>{p.testo}</p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

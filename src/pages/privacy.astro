@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import testi from '../content/testi.json';
+const p = testi.privacy;
+---
+<Base title={`${p.title} – Galdiolo Ivano`} noindex>
+  <Header />
+  <main id="contenuto" class="sezione chiaro pagina">
+    <div class="contenitore">
+      <h1>{p.titolo}</h1>
+      <p>{p.testo}</p>
+      <p><a href="/">{p.torna}</a></p>
+    </div>
+  </main>
+  <Footer />
+</Base>
