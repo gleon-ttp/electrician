@@ -12,6 +12,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const html = document.documentElement;
 const main = document.querySelector('main');
 const bersagli = [...document.querySelectorAll('[data-accendi], [data-accendi-cavo]')];
+let svegliaCiclo = () => {}; // sostituita da avviaMiccia: riprende il ciclo di disegno se era in pausa
 const accendi = (el) => {
   el.classList.add('acceso');
   if (el.hasAttribute('data-accendi')) {
@@ -21,6 +22,7 @@ const accendi = (el) => {
     clearTimeout(el.__fineFiamma);
     el.__fineFiamma = setTimeout(() => el.classList.remove('fiamma'), 6000);
   }
+  svegliaCiclo();
 };
 // All'inizio è tutto spento: solo la prima sezione si accende da sola. Le altre aspettano che l'utente prema l'interruttore.
 const accendiAuto = (el) => {
@@ -114,7 +116,7 @@ function accendiLettere(sezione, acceso) {
   for (const riga of fuori) for (const { sp } of riga.parole) ritardi.push([sp, tFine + 0.2]);
   if (!acceso) { sezione.classList.add('spegnendo'); clearTimeout(sezione.__fineSpegni); sezione.__fineSpegni = setTimeout(() => sezione.classList.remove('spegnendo'), (tFine + 1.4) * 1000); }
   for (const [sp, tw] of ritardi) sp.style.setProperty('--d', `${Math.round(tw * 1000)}ms`);
-  if (segmenti.length) filamenti.push({ segmenti, t0: performance.now(), tot: tFine, acceso });
+  if (segmenti.length) { filamenti.push({ segmenti, t0: performance.now(), tot: tFine, acceso }); svegliaCiclo(); }
   return tFine;
 }
 function cxPagina() { return Math.min(22, Math.max(5, innerWidth * 0.016)) + 1; }
@@ -142,6 +144,7 @@ function avviaMiccia() {
   let t0 = 0;
   let W = 110, H = innerHeight, dpr = 1, cx = 20;
   let cima = 0, fondo = 0, docH = 0;
+  let scarto = 0, inCorso = true; // inCorso parte vero: il primo requestAnimationFrame è in fondo
   let restanti = bersagli.map((el) => ({ el, y: 0 }));
   const interruttori = [...document.querySelectorAll('[data-interruttore]')];
   const pulsiSw = []; // impulsi lungo il filo quando si usa un interruttore
@@ -164,6 +167,7 @@ function avviaMiccia() {
     }
     const r = el.getBoundingClientRect();
     pulsiSw.push({ y: r.top + r.height / 2 + scrollY, t: 0, su: !acceso });
+    sveglia();
   });
 
   const misura = () => {
@@ -181,6 +185,7 @@ function avviaMiccia() {
     fondo = cima + main.offsetHeight;
     docH = html.scrollHeight;
     restanti.forEach((o) => { o.y = o.el.getBoundingClientRect().top + scrollY; });
+    sveglia(); // ridimensionare la tela la cancella: va ridisegnata
   };
   misura();
   addEventListener('resize', misura, { passive: true });
@@ -341,6 +346,21 @@ function avviaMiccia() {
   };
 
   let filamentiAttivi = false;
+  // Il ciclo gira solo quando c'è qualcosa che si muove; a pagina ferma si ferma (batteria, CPU).
+  function sveglia() {
+    if (inCorso) return;
+    inCorso = true; ultimo = performance.now();
+    requestAnimationFrame(ciclo);
+  }
+  svegliaCiclo = sveglia;
+  const ancoraInMoto = () => {
+    if (fase !== 'normale') return true;
+    if (giro || giroInAttesa || filamenti.length || pulsiSw.length || scintille.length || impulsi.length) return true;
+    if (scarto > 0.5 || velScroll > 5) return true;
+    if (restanti.length && restanti.some((o) => o.y <= testa)) return true;
+    for (const b of interruttori) { const rr = b.getBoundingClientRect(); if (rr.bottom < 0 || rr.top > H) continue; if (Math.abs((b.__lum || 0) - (b.__bers ?? (b.getAttribute('aria-checked') === 'true' ? 1 : 0))) > 0.01) return true; }
+    return false;
+  };
   const ciclo = (ora) => {
     if ((filamenti.length > 0) !== filamentiAttivi) { filamentiAttivi = filamenti.length > 0; misura(); } // tela larga solo mentre ci sono filamenti
     const dt = Math.min(0.05, (ora - ultimo) / 1000);
@@ -358,8 +378,9 @@ function avviaMiccia() {
       if (sy + H >= docH - 4) bersaglio = fondo;
       bersaglio = Math.max(cima, Math.min(fondo, bersaglio));
       testa += (bersaglio - testa) * (1 - Math.exp(-dt * 12)); // inseguimento morbido: niente scatti
+      scarto = Math.abs(bersaglio - testa);
       hx = cx; hy = testa - sy;
-      ritmo = 3.5 + Math.min(velScroll, 3000) * 0.004; // scintille occasionali
+      ritmo = velScroll > 30 ? 0.5 * (3.5 + Math.min(velScroll, 3000) * 0.004) : 0; // scintille solo mentre si scorre, dimezzate; a pagina ferma niente
       if (giro) {
         const yh = Math.max(80, Math.min(H - 20, hy));
         const pts = percorsoGiro(giro.el, yh);
@@ -423,7 +444,7 @@ function avviaMiccia() {
         tracciaCavo(yCima, fine);
         // impulsi di corrente che corrono verso la testa
         prossimoImpulso -= dt;
-        if (prossimoImpulso <= 0) { impulsi.push({ y: yCima, a: rnd(0.45, 1) }); prossimoImpulso = rnd(0.7, 1.6); }
+        if (prossimoImpulso <= 0 && (scarto > 0.5 || velScroll > 5 || fase !== 'normale')) { impulsi.push({ y: yCima, a: rnd(0.45, 1) }); prossimoImpulso = rnd(0.7, 1.6); }
         for (let i = impulsi.length - 1; i >= 0; i--) {
           const p = impulsi[i];
           p.y += (470 + velScroll * 0.2) * dt;
@@ -565,9 +586,13 @@ function avviaMiccia() {
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(ciclo);
+    if (ancoraInMoto()) requestAnimationFrame(ciclo);
+    else inCorso = false;
   };
   requestAnimationFrame(ciclo);
+  addEventListener('scroll', sveglia, { passive: true });
+  addEventListener('resize', sveglia, { passive: true });
+  addEventListener('lavoro-attivo', sveglia);
 }
 
 // Luce calda che segue il cursore sulle superfici scure (solo mouse, non reduced-motion).

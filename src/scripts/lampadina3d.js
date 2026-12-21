@@ -165,15 +165,19 @@ export async function avvia(contenitore) {
 
   // puntatore e giroscopio
   let bersaglioX = 0, bersaglioY = 0, x = 0, y = 0;
+  let ultimaAttivita = performance.now(); // l'oscillazione a riposo dura pochi secondi, poi il ciclo si ferma (batteria)
+  const attivita = (nx, ny) => {
+    if (Math.abs(nx - bersaglioX) + Math.abs(ny - bersaglioY) < 0.004) return; // un sensore che trema non conta
+    bersaglioX = nx; bersaglioY = ny;
+    ultimaAttivita = performance.now(); parti();
+  };
   addEventListener('pointermove', (e) => {
-    bersaglioY = (e.clientX / innerWidth - 0.5) * 0.9;
-    bersaglioX = (e.clientY / innerHeight - 0.5) * 0.4;
+    attivita((e.clientY / innerHeight - 0.5) * 0.4, (e.clientX / innerWidth - 0.5) * 0.9);
   }, { passive: true });
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
     addEventListener('deviceorientation', (e) => {
       if (e.gamma == null) return;
-      bersaglioY = Math.max(-1, Math.min(1, e.gamma / 45)) * 0.45;
-      bersaglioX = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 45)) * 0.25;
+      attivita(Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 45)) * 0.25, Math.max(-1, Math.min(1, e.gamma / 45)) * 0.45);
     }, { passive: true });
   }
 
@@ -194,12 +198,12 @@ export async function avvia(contenitore) {
 
   // trascinamento con dito o mouse: ruota e poi torna a posto con un po' di inerzia
   let trascina = false, ultimoX = 0, vel = 0, extra = 0;
-  canvas.addEventListener('pointerdown', (e) => { trascina = true; ultimoX = e.clientX; vel = 0; canvas.setPointerCapture(e.pointerId); parti(); });
+  canvas.addEventListener('pointerdown', (e) => { trascina = true; ultimoX = e.clientX; vel = 0; canvas.setPointerCapture(e.pointerId); ultimaAttivita = performance.now(); parti(); });
   canvas.addEventListener('pointermove', (e) => {
     if (!trascina) return;
-    vel = (e.clientX - ultimoX) * 0.012; extra += vel; ultimoX = e.clientX;
+    vel = (e.clientX - ultimoX) * 0.012; extra += vel; ultimoX = e.clientX; ultimaAttivita = performance.now();
   });
-  const fine = () => { trascina = false; };
+  const fine = () => { trascina = false; ultimaAttivita = performance.now(); };
   canvas.addEventListener('pointerup', fine);
   canvas.addEventListener('pointercancel', fine);
 
@@ -217,23 +221,26 @@ export async function avvia(contenitore) {
 
   // la lampadina resta spenta finché la miccia non la accende (evento 'lampada-accendi')
   let accesa = !!window.__lampadaAccesa, tAcc = performance.now();
-  addEventListener('lampada-accendi', () => { accesa = true; tAcc = performance.now(); });
-  setTimeout(() => { if (!accesa) { accesa = true; tAcc = performance.now(); } }, 9000);
+  addEventListener('lampada-accendi', () => { accesa = true; tAcc = performance.now(); ultimaAttivita = tAcc; parti(); });
+  setTimeout(() => { if (!accesa) { accesa = true; tAcc = performance.now(); ultimaAttivita = tAcc; parti(); } }, 9000);
 
   let visibile = true, attivo = false, inizio = 0, primo = true;
-  let ultimo = 0;
+  let ultimo = 0, ultimoOsc = 0, osc = 1; // osc: ampiezza dell'oscillazione a riposo (1 = piena, 0 = ferma)
+  const OSC_DURATA = 6000;
   const ciclo = (ora) => {
     if (!visibile || document.hidden) { attivo = false; return; }
     if (tocco && ora - ultimo < 32) { requestAnimationFrame(ciclo); return; } // ~30 fps su telefono
     ultimo = ora;
     if (!inizio) inizio = ora;
+    if (window.__introAttiva || !accesa) ultimaAttivita = ora;
+    osc += ((ora - ultimaAttivita < OSC_DURATA ? 1 : 0) - osc) * (1 - Math.exp(-Math.min(0.1, (ora - (ultimoOsc || ora)) / 1000) * 3)); ultimoOsc = ora; // a riposo l'oscillazione si smorza piano
     const t = (ora - inizio) / 1000;
     x += (bersaglioX - x) * 0.06;
     y += (bersaglioY - y) * 0.06;
     if (!trascina) { extra += vel; vel *= 0.94; extra *= 0.985; }
     fermo += ((window.__introAttiva ? 1 : 0) - fermo) * 0.12;
-    perno.rotation.y = (y + extra + Math.sin(t * 0.55) * 0.32) * (1 - fermo);
-    perno.rotation.x = (x + Math.sin(t * 0.4 + 1) * 0.06) * (1 - fermo);
+    perno.rotation.y = (y + extra + Math.sin(t * 0.55) * 0.32 * osc) * (1 - fermo);
+    perno.rotation.x = (x + Math.sin(t * 0.4 + 1) * 0.06 * osc) * (1 - fermo);
     const e = accesa ? intensita((ora - tAcc) / 1000) : 0;
     const k = 0.3 + 0.7 * Math.min(1, e); // spenta: luci ridotte
     ambiente.intensity = 0.12 * k; chiave.intensity = 0.55 * k; controluce.intensity = 0.25 * k; scena.environmentIntensity = 0.3 * k;
@@ -247,9 +254,13 @@ export async function avvia(contenitore) {
       document.documentElement.classList.remove('lamp-attesa');
       dispatchEvent(new Event('lampada-pronta'));
     }
+    // tutto fermo e luce stabile: il ciclo si ferma finché non succede qualcosa (puntatore, sensore, scroll, accensione)
+    const fermoDel = !trascina && osc < 0.003 && accesa && (ora - tAcc) > 1500 && !window.__introAttiva && fermo < 0.002
+      && Math.abs(bersaglioX - x) + Math.abs(bersaglioY - y) < 2e-4 && Math.abs(vel) < 1e-4 && Math.abs(extra) < 1e-3;
+    if (fermoDel) { attivo = false; return; }
     requestAnimationFrame(ciclo);
   };
-  const parti = () => { if (!attivo) { attivo = true; requestAnimationFrame(ciclo); } };
+  const parti = () => { if (!attivo && visibile && !document.hidden) { attivo = true; requestAnimationFrame(ciclo); } };
   new IntersectionObserver((v) => { visibile = v[0].isIntersecting; if (visibile) parti(); }).observe(contenitore);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) parti(); });
   parti();
