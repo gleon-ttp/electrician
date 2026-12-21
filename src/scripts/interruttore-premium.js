@@ -6,7 +6,7 @@ import { gsap } from 'gsap';
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Mesh, InstancedMesh, Object3D, Shape, ExtrudeGeometry, CylinderGeometry, TorusGeometry, BoxGeometry,
   LatheGeometry, PlaneGeometry, CircleGeometry, Vector2, CanvasTexture, RepeatWrapping, SRGBColorSpace, NoToneMapping, PCFSoftShadowMap, PMREMGenerator,
-  MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShadowMaterial, DirectionalLight, AmbientLight, PointLight,
+  MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShadowMaterial, AdditiveBlending, DirectionalLight, AmbientLight, PointLight,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -111,51 +111,64 @@ export async function avvia(bottoni) {
       applica(S) { perno.rotation.x = INCL * (1 - 2 * S.v) * (1 - 0.42 * S.press); perno.position.z = zTop + 4 - S.press * 1.6; anelloMat.emissiveIntensity = S.glow * 1.8; luce.intensity = S.glow * 1400; } };
   };
 
-  // MANOPOLA / DIMMER (lavori): placca nera opaca, manopola zigrinata, scala con indicatori luminosi
+  // MANOPOLA / DIMMER: placca nera spessa montata sul muro, manopola zigrinata alta, scala luminosa, anello blu che illumina la placca
   modelli.manopola = () => {
-    const g = new Group(), L = 108;
-    const placca = new Mesh(new RoundedBoxGeometry(L, L, 16, 6, 9), neroOpaco); placca.castShadow = placca.receiveShadow = true; g.add(placca);
-    const z0 = 8;
+    const g = new Group(), L = 112, z0 = 8;
+    const placca = new Mesh(new RoundedBoxGeometry(L, L, 16, 6, 10), neroOpaco); placca.castShadow = placca.receiveShadow = true; g.add(placca);
+    // viti di fissaggio ai quattro angoli (la placca è avvitata al muro)
+    for (const [x, y] of [[-48, 48], [48, 48], [-48, -48], [48, -48]]) {
+      const v = new Mesh(new CylinderGeometry(3.4, 3.4, 1.6, 24), acciaioScuro); v.rotation.x = Math.PI / 2; v.position.set(x, y, z0 + 0.7); v.castShadow = true;
+      const f = new Mesh(new BoxGeometry(4.6, 0.9, 0.4), nero); f.position.set(x, y, z0 + 1.6); f.rotation.z = (x * y > 0 ? 0.6 : -0.4); g.add(v, f);
+    }
+    // alone luminoso sulla placca (luce dell'anello che si posa sulla superficie)
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const cx2 = cv.getContext('2d'); const gr = cx2.createRadialGradient(128, 128, 20, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(70,160,255,0.55)'); gr.addColorStop(0.55, 'rgba(47,123,255,0.18)'); gr.addColorStop(1, 'rgba(47,123,255,0)');
+    cx2.fillStyle = gr; cx2.fillRect(0, 0, 256, 256);
+    const aloMat = new MeshBasicMaterial({ map: new CanvasTexture(cv), transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending });
+    const alo = new Mesh(new PlaneGeometry(112, 112), aloMat); alo.position.z = z0 + 0.15; g.add(alo);
     // scala di indicatori luminosi lungo 270 gradi
-    const N = 28, tacche = new InstancedMesh(new BoxGeometry(2.1, 6.2, 1.4), new MeshBasicMaterial({ color: 0xffffff }), N);
+    const N = 28, tacche = new InstancedMesh(new BoxGeometry(2.2, 6.4, 1.6), new MeshBasicMaterial({ color: 0xffffff }), N);
     const o = new Object3D();
     for (let i = 0; i < N; i++) {
       const th = ((225 - (270 * i) / (N - 1)) * Math.PI) / 180;
-      o.position.set(Math.cos(th) * 41, Math.sin(th) * 41, z0 + 0.4); o.rotation.set(0, 0, th - Math.PI / 2); o.updateMatrix(); tacche.setMatrixAt(i, o.matrix);
+      o.position.set(Math.cos(th) * 47, Math.sin(th) * 47, z0 + 0.5); o.rotation.set(0, 0, th - Math.PI / 2); o.updateMatrix(); tacche.setMatrixAt(i, o.matrix);
     }
     g.add(tacche);
-    const spento = new Color(0x1c2a3d), acceso = new Color(0x4db0ff);
-    // manopola
+    const spento = new Color(0x2a3850), acceso = new Color(0x4db0ff);
+    // manopola alta e zigrinata
     const manopola = new Group(); manopola.position.z = z0; g.add(manopola);
-    const corpo = new Mesh(new CylinderGeometry(30, 31.4, 26, 96), new MeshPhysicalMaterial({ color: 0x23272e, metalness: 1, roughness: 0.34, roughnessMap: spazz, envMapIntensity: 1.1 }));
-    corpo.rotation.x = Math.PI / 2; corpo.position.z = 13; corpo.castShadow = corpo.receiveShadow = true; manopola.add(corpo);
-    const zig = new InstancedMesh(new BoxGeometry(2.4, 1.7, 25.4), new MeshStandardMaterial({ color: 0x14171c, metalness: 1, roughness: 0.4 }), 96);
-    for (let i = 0; i < 96; i++) { const th = (i / 96) * Math.PI * 2; o.position.set(Math.cos(th) * 30.8, Math.sin(th) * 30.8, 13); o.rotation.set(0, 0, th); o.updateMatrix(); zig.setMatrixAt(i, o.matrix); }
+    const H = 32;
+    const corpo = new Mesh(new CylinderGeometry(34, 35.4, H, 112), new MeshPhysicalMaterial({ color: 0x23272e, metalness: 1, roughness: 0.32, roughnessMap: spazz, envMapIntensity: 1.2 }));
+    corpo.rotation.x = Math.PI / 2; corpo.position.z = H / 2; corpo.castShadow = corpo.receiveShadow = true; manopola.add(corpo);
+    const zig = new InstancedMesh(new BoxGeometry(2.8, 1.9, H - 1), new MeshStandardMaterial({ color: 0x14171c, metalness: 1, roughness: 0.4 }), 108);
+    for (let i = 0; i < 108; i++) { const th = (i / 108) * Math.PI * 2; o.position.set(Math.cos(th) * 35.2, Math.sin(th) * 35.2, H / 2); o.rotation.set(0, 0, th); o.updateMatrix(); zig.setMatrixAt(i, o.matrix); }
     manopola.add(zig);
-    const faccia = new Mesh(new CircleGeometry(27.6, 96), new MeshPhysicalMaterial({ color: 0x737984, metalness: 1, roughness: 0.46, roughnessMap: spazz, bumpMap: spazz, bumpScale: 0.3, anisotropy: 0.9, envMapIntensity: 0.5 })); faccia.position.z = 26.05; manopola.add(faccia);
-    const bordo = new Mesh(new TorusGeometry(27.6, 1.1, 12, 96), acciaioScuro); bordo.position.z = 26; manopola.add(bordo);
-    const indicatore = new Mesh(new CylinderGeometry(1.7, 1.7, 1, 20), new MeshStandardMaterial({ color: 0xffffff, emissive: new Color(0x9ad0ff), emissiveIntensity: 0.9 }));
-    indicatore.rotation.x = Math.PI / 2; indicatore.position.set(0, 21, 26.3); manopola.add(indicatore);
+    const faccia = new Mesh(new CircleGeometry(31, 96), new MeshPhysicalMaterial({ color: 0x737984, metalness: 1, roughness: 0.46, roughnessMap: spazz, bumpMap: spazz, bumpScale: 0.3, anisotropy: 0.9, envMapIntensity: 0.55 }));
+    faccia.position.z = H + 0.05; manopola.add(faccia);
+    const bordo = new Mesh(new TorusGeometry(31, 1.5, 14, 112), acciaioScuro); bordo.position.z = H; bordo.castShadow = true; manopola.add(bordo);
+    const indicatore = new Mesh(new CylinderGeometry(1.9, 1.9, 1.2, 20), new MeshStandardMaterial({ color: 0xffffff, emissive: new Color(0x9ad0ff), emissiveIntensity: 0.9 }));
+    indicatore.rotation.x = Math.PI / 2; indicatore.position.set(0, 24, H + 0.4); manopola.add(indicatore);
     const anelloMat = emissivo();
-    const anello = new Mesh(new TorusGeometry(35.2, 0.9, 12, 96), anelloMat); anello.position.z = z0 + 0.6; g.add(anello);
-    const luce = new PointLight(BLU, 0, 160, 1.6); luce.position.z = 40; g.add(luce);
-    return { gruppo: g, w: L + 30, h: L + 34, durata: 1.5, ease: 'power2.inOut',
+    const anello = new Mesh(new TorusGeometry(40, 1.5, 14, 112), anelloMat); anello.position.z = z0 + 0.8; g.add(anello);
+    const luce = new PointLight(BLU, 0, 200, 1.5); luce.position.z = z0 + 14; g.add(luce);
+    return { gruppo: g, w: L + 34, h: L + 40, muro: -8.05, durata: 1.5, ease: 'power2.inOut',
       applica(S) {
-        manopola.rotation.z = (1 - 2 * S.v) * 2.356; manopola.scale.setScalar(1 - 0.03 * S.press); manopola.position.z = z0 - S.press * 1.2;
-        for (let i = 0; i < N; i++) tacche.setColorAt(i, (i / (N - 1)) <= S.v + 1e-3 ? acceso.clone().multiplyScalar(0.55 + S.glow * 0.9) : spento);
+        manopola.rotation.z = (1 - 2 * S.v) * 2.356; manopola.scale.setScalar(1 - 0.03 * S.press); manopola.position.z = z0 - S.press * 1.4;
+        for (let i = 0; i < N; i++) tacche.setColorAt(i, (i / (N - 1)) <= S.v + 1e-3 ? acceso.clone().multiplyScalar(0.6 + S.glow * 0.9) : spento);
         tacche.instanceColor.needsUpdate = true;
-        anelloMat.emissiveIntensity = S.glow * 1.5; luce.intensity = S.glow * 500;
+        anelloMat.emissiveIntensity = S.glow * 2.4; aloMat.opacity = S.glow * 0.9; luce.intensity = S.glow * 900;
       } };
   };
 
-  const parete = new Mesh(new PlaneGeometry(900, 900), new ShadowMaterial({ opacity: 0.32 }));
+  const parete = new Mesh(new PlaneGeometry(900, 900), new ShadowMaterial({ opacity: 0.38 }));
   parete.position.z = -2.4; parete.receiveShadow = true;
   scena.add(parete);
   const chiave = new DirectionalLight(0xffffff, 1.7);
   chiave.position.set(-170, 90, 120); chiave.castShadow = true;
   chiave.shadow.mapSize.set(tocco ? 512 : 1024, tocco ? 512 : 1024);
   Object.assign(chiave.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 60, far: 520 });
-  chiave.shadow.radius = 6; chiave.shadow.bias = -0.0006;
+  chiave.shadow.radius = 4; chiave.shadow.bias = -0.0006;
   scena.add(chiave);
   const taglio = new DirectionalLight(0xb9d6ff, 0.8); taglio.position.set(150, -30, 70); scena.add(taglio);
   scena.add(new AmbientLight(0xffffff, 0.1));
@@ -182,11 +195,14 @@ export async function avvia(bottoni) {
     const S = st.S;
     Object.values(costruiti).forEach((m) => { m.gruppo.visible = m === st.m; });
     st.m.applica(S);
-    modello.rotation.set(0.42 + S.ty, -0.5 + S.tx, 0);
+    parete.position.z = st.m.muro ?? -2.4; // il muro aderisce alla placca: l'ombra è a contatto, come su una parete vera
     const ar = st.w / st.h, fov = (camera.fov * Math.PI) / 180;
     camera.aspect = ar;
     const hV = st.m.h * (st.h / (st.h - st.margine * 2)) * 1.04, wV = st.m.w * (st.w / (st.w - st.margine * 2)) * 1.04;
-    camera.position.set(0, 0, Math.max((hV / 2) / Math.tan(fov / 2), (wV / 2) / (Math.tan(fov / 2) * ar)));
+    const dist = Math.max((hV / 2) / Math.tan(fov / 2), (wV / 2) / (Math.tan(fov / 2) * ar)) * 1.04;
+    const yaw = 0.52 - S.tx, pit = 0.34 + S.ty, bersaglio = 14; // il punto guardato è a metà altezza della manopola
+    camera.position.set(Math.sin(yaw) * Math.cos(pit) * dist, Math.sin(pit) * dist, bersaglio + Math.cos(yaw) * Math.cos(pit) * dist);
+    camera.lookAt(0, 0, bersaglio);
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(st.w * st.dpr), Math.round(st.h * st.dpr), false);

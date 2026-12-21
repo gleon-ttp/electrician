@@ -23,7 +23,10 @@ const accendi = (el) => {
   }
 };
 // All'inizio è tutto spento: solo la prima sezione si accende da sola. Le altre aspettano che l'utente prema l'interruttore.
-const accendiAuto = (el) => { if (el.hasAttribute('data-accendi') && el.id !== 'servizi') return; accendi(el); };
+const accendiAuto = (el) => {
+  if (!el.hasAttribute('data-accendi')) { accendi(el); return; }
+  setTimeout(() => { if (!el.classList.contains('acceso') && !el.__manuale) accendi(el); }, 550); // arrivando è spenta, poi si accende da sola
+};
 
 function accendiHero() {
   if (window.__lampadaAccesa) return;
@@ -88,10 +91,10 @@ function accendiLettere(sezione, acceso) {
   const v = 1500; // px al secondo lungo le righe
   const segmenti = [];
   let t = 0, px = origine[0], py = origine[1];
-  const aggiungi = (x1, y1, velocita) => {
+  const aggiungi = (x1, y1, velocita, vis = true) => {
     const d = Math.hypot(x1 - px, y1 - py); if (d < 1) return;
     const dt = d / velocita;
-    segmenti.push({ x0: px, y0: py, x1, y1, t0: t, t1: t + dt });
+    segmenti.push({ x0: px, y0: py, x1, y1, t0: t, t1: t + dt, vis });
     t += dt; px = x1; py = y1;
   };
   const ritardi = [];
@@ -100,7 +103,8 @@ function accendiLettere(sezione, acceso) {
     const w0 = riga.parole[0].r, w1 = riga.parole[riga.parole.length - 1].r;
     const y = w0.bottom + scrollY - 1;
     if (w0.bottom < 0 || w0.top > vh) { fuori.push(riga); continue; }
-    aggiungi(w0.left + scrollX - 5, y, v * 2.6);        // salto fino all'inizio della riga (veloce)
+    if (!segmenti.length) { aggiungi(px, y, v * 2.2); aggiungi(w0.left + scrollX - 5, y, v * 2.2); } // la prima volta: dal filo, giù e poi dritto sulla riga
+    else aggiungi(w0.left + scrollX - 5, y, v * 6, false); // tra una riga e l'altra la luce salta, senza tracciare linee sopra il testo
     const tInizio = t;
     aggiungi(w1.right + scrollX + 3, y, v);              // percorre la riga
     const dur = Math.max(1e-3, t - tInizio), L = (w1.right - w0.left) + 8;
@@ -146,6 +150,7 @@ function avviaMiccia() {
     const { sezione, acceso, el } = e.detail;
     if (sezione) {
       restanti = restanti.filter((o) => o.el !== sezione);
+      sezione.__manuale = true;
       accendiLettere(sezione, acceso); // prima si calcolano i ritardi, poi si cambia lo stato
       if (acceso) {
         sezione.classList.remove('fiamma'); void sezione.offsetWidth;
@@ -474,15 +479,17 @@ function avviaMiccia() {
       const adesso = performance.now();
       ctx.globalCompositeOperation = 'source-over';
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      const tratto = (f, ta, tb) => {
-        const pts = [];
+      const tratto = (f, ta, tb) => { // restituisce polilinee: i salti tra le righe non si disegnano
+        const linee = []; let cur = null;
         for (const sg of f.segmenti) {
           if (sg.t1 <= ta || sg.t0 >= tb) continue;
+          if (!sg.vis) { cur = null; continue; }
           const a = Math.max(ta, sg.t0), b = Math.min(tb, sg.t1), d = sg.t1 - sg.t0;
           const pt = (t) => [sg.x0 + (sg.x1 - sg.x0) * ((t - sg.t0) / d) - scrollX, sg.y0 + (sg.y1 - sg.y0) * ((t - sg.t0) / d) - sy];
-          if (!pts.length) pts.push(pt(a)); pts.push(pt(b));
+          if (!cur) { cur = [pt(a)]; linee.push(cur); }
+          cur.push(pt(b));
         }
-        return pts;
+        return linee;
       };
       for (let i = filamenti.length - 1; i >= 0; i--) {
         const f = filamenti[i], tt = (adesso - f.t0) / 1000;
@@ -490,19 +497,21 @@ function avviaMiccia() {
         const cur = Math.min(tt, f.tot), alfaFine = tt > f.tot ? Math.max(0, 1 - (tt - f.tot) / 0.6) : 1;
         const fine = f.acceso ? 1 : 0.6;
         for (const [da, a, k] of [[0.34, 0.24, 0.25], [0.24, 0.12, 0.55], [0.12, 0, 1]]) {
-          const pts = tratto(f, Math.max(0, cur - da), Math.max(0, cur - a));
-          if (pts.length < 2) continue;
-          for (const [w, al, c] of [[5, 0.1, '#2f7bff'], [1.8, 0.95, '#3d8bff'], [0.7, 0.9, '#eaf4ff']]) {
-            ctx.strokeStyle = c; ctx.globalAlpha = al * k * alfaFine * fine; ctx.lineWidth = w;
-            ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          const linee = tratto(f, Math.max(0, cur - da), Math.max(0, cur - a));
+          for (const pts of linee) {
+            if (pts.length < 2) continue;
+            for (const [w, al, c] of [[2.6, 0.12, '#2f7bff'], [1.1, 0.95, '#3d8bff'], [0.5, 0.9, '#eaf4ff']]) {
+              ctx.strokeStyle = c; ctx.globalAlpha = al * k * alfaFine * fine; ctx.lineWidth = w;
+              ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+            }
           }
         }
         if (tt <= f.tot) {
-          const p = tratto(f, Math.max(0, cur - 0.01), cur); const h = p[p.length - 1];
+          const p = tratto(f, Math.max(0, cur - 0.01), cur); const ul = p[p.length - 1]; const h = ul && ul[ul.length - 1];
           if (h) {
-            const g = ctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], 8);
+            const g = ctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], 5);
             g.addColorStop(0, 'rgba(244,250,255,1)'); g.addColorStop(0.35, 'rgba(70,146,255,0.8)'); g.addColorStop(1, 'rgba(47,123,255,0)');
-            ctx.globalAlpha = fine; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h[0], h[1], 8, 0, 6.2832); ctx.fill();
+            ctx.globalAlpha = fine; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h[0], h[1], 5, 0, 6.2832); ctx.fill();
           }
         }
       }
