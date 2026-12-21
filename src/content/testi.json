@@ -134,6 +134,10 @@
     "torna": "Torna al sito"
   },
   "interruttori": {
-    "etichetta": "Luce della sezione: {nome}"
+    "etichetta": "Luce della sezione: {nome}",
+    "acceso": "Accesa",
+    "spento": "Spenta",
+    "accendi": "Tocca per accendere",
+    "spegni": "Tocca per spegnere"
   }
 }

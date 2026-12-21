@@ -10,7 +10,7 @@ main { position: relative; }
 
 /* striscia LED sopra "Lavori": come i LED sottopensile delle foto. Si accende quando arriva la miccia. */
 .led { position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; }
-.led__barra { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, #5a554f 0 7px, #3a3733 7px 12px); }
+.led__barra { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, #34405a 0 7px, #1d2638 7px 12px); }
 .led__barra::after { content: ''; position: absolute; inset: 0; transform-origin: left center;
   background: repeating-linear-gradient(90deg, #fff4d6 0 7px, #e9bd62 7px 12px);
   box-shadow: 0 0 14px 3px rgba(255, 214, 140, 0.75), 0 0 44px 10px rgba(229, 176, 79, 0.3); }
@@ -42,8 +42,8 @@ main { position: relative; }
   @keyframes corrente { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
 
   /* sezioni "spente" finché non entrano in vista, poi accensione a sfarfallio, una volta sola */
-  .js [data-accendi]:not(.acceso) > .dentro { opacity: 0.45; filter: brightness(0.85); }
-  .js [data-accendi].acceso > .dentro { animation: accensione 900ms ease-out both; }
+  .js [data-accendi] > .dentro { transition: opacity 600ms var(--ease), filter 600ms var(--ease); }
+  .js [data-accendi]:not(.acceso) > .dentro { opacity: 0.42; filter: brightness(0.8); }
   /* bagliore lungo il bordo sinistro: la luce arriva dal cavo */
   .js [data-accendi]:not(.giallo)::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0;
     background: linear-gradient(90deg, rgba(229, 176, 79, 0.2), rgba(229, 176, 79, 0) 26%);
@@ -53,12 +53,24 @@ main { position: relative; }
   @keyframes bagliore { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0.55; } }
   .js [data-accendi] > .dentro { position: relative; z-index: 1; }
 
-  @keyframes accensione {
-    0%   { opacity: 0.45; filter: brightness(0.85); }
-    16%  { opacity: 0.9;  filter: brightness(1.06); }
-    32%  { opacity: 0.6;  filter: brightness(0.92); }
-    50%  { opacity: 1;    filter: brightness(1.03); }
-    100% { opacity: 1;    filter: none; }
+  /* parole: quando un filamento arriva al loro blocco si accendono una dopo l'altra */
+  .js .fiamma .p { animation: parola-accesa 900ms ease-out var(--d, 0ms) both; }
+  @keyframes parola-accesa {
+    0% { opacity: 0.16; text-shadow: none; }
+    35% { opacity: 1; color: #fff; text-shadow: 0 0 14px rgba(255, 190, 70, 0.95), 0 0 3px rgba(255, 255, 255, 0.9); }
+    100% { opacity: 1; text-shadow: 0 0 0 rgba(255, 190, 70, 0); }
+  }
+  .js .chiaro.fiamma .p, .js .grigio.fiamma .p { animation-name: parola-accesa-chiara; }
+  @keyframes parola-accesa-chiara {
+    0% { opacity: 0.14; text-shadow: none; }
+    35% { opacity: 1; text-shadow: 0 0 12px rgba(255, 140, 0, 0.8), 0 0 2px rgba(255, 140, 0, 0.9); }
+    100% { opacity: 1; text-shadow: 0 0 0 rgba(255, 140, 0, 0); }
+  }
+  .js .giallo.fiamma .p { animation-name: parola-accesa-gialla; }
+  @keyframes parola-accesa-gialla {
+    0% { opacity: 0.14; text-shadow: none; }
+    35% { opacity: 1; text-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.9); }
+    100% { opacity: 1; text-shadow: 0 0 0 rgba(255, 255, 255, 0); }
   }
 
   /* pulsanti: scatto da interruttore */
@@ -96,7 +108,7 @@ main { position: relative; }
   .hero-acceso .lampadina__svg { animation: logo-acceso 1300ms steps(1, end) both; }
   .hero-acceso .hero__titolo span { animation: titolo-acceso 1100ms steps(1, end) 150ms both; }
   @keyframes titolo-acceso {
-    0% { color: #33312e; } 14% { color: #f3efe9; } 26% { color: #4a4743; } 42% { color: #f3efe9; } 54% { color: #7a766f; } 70%, 100% { color: #f3efe9; }
+    0% { color: #1b2538; } 14% { color: #eaf0fa; } 26% { color: #3a4660; } 42% { color: #eaf0fa; } 54% { color: #7487a8; } 70%, 100% { color: #eaf0fa; }
   }
   @keyframes logo-acceso {
     0% { filter: brightness(0.5); } 15% { filter: brightness(1.25); } 28% { filter: brightness(0.55); }

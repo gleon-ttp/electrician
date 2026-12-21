@@ -14,7 +14,10 @@ const main = document.querySelector('main');
 const bersagli = [...document.querySelectorAll('[data-accendi], [data-accendi-cavo]')];
 const accendi = (el) => {
   el.classList.add('acceso');
-  if (el.hasAttribute('data-accendi')) el.dispatchEvent(new CustomEvent('sezione-accesa')); // l'interruttore della sezione si porta su ON
+  if (el.hasAttribute('data-accendi')) {
+    el.dispatchEvent(new CustomEvent('sezione-accesa')); // l'interruttore della sezione si porta su ON
+    accendiLettere(el);
+  }
 };
 
 function accendiHero() {
@@ -22,6 +25,73 @@ function accendiHero() {
   window.__lampadaAccesa = true;
   dispatchEvent(new Event('lampada-accendi'));
   html.classList.add('hero-acceso');
+}
+
+
+// ---- Parole: ogni parola del testo di una sezione diventa uno <span>, così si possono accendere una a una ----
+const ESCLUDI = 'script, style, button, canvas, svg, textarea, input, select, .contatore, .modulo, .interruttore-riga, [aria-hidden="true"]';
+function preparaParole(sezione) {
+  const radice = sezione.querySelector(':scope > .dentro');
+  const tutte = [];
+  for (const dentro of sezione.querySelectorAll(':scope > .dentro')) {
+    const camminatore = document.createTreeWalker(dentro, NodeFilter.SHOW_TEXT);
+    const nodi = [];
+    while (camminatore.nextNode()) {
+      const n = camminatore.currentNode;
+      if (n.nodeValue.trim() && !n.parentElement.closest(ESCLUDI)) nodi.push(n);
+    }
+    for (const n of nodi) {
+      const frammento = document.createDocumentFragment();
+      for (const pezzo of n.nodeValue.split(/(\s+)/)) {
+        if (!pezzo) continue;
+        if (/^\s+$/.test(pezzo)) { frammento.appendChild(document.createTextNode(pezzo)); continue; }
+        const sp = document.createElement('span');
+        sp.className = 'p';
+        sp.textContent = pezzo;
+        frammento.appendChild(sp);
+      }
+      n.parentNode.replaceChild(frammento, n);
+    }
+  }
+  sezione.__parole = [...sezione.querySelectorAll('.p')];
+  return radice;
+}
+if (!reduce) document.querySelectorAll('[data-accendi]').forEach(preparaParole);
+
+// Accensione di una sezione: dal filo partono vari filamenti verso ogni blocco di testo; quando un filamento arriva,
+// le parole di quel blocco si accendono una dopo l'altra. Restituisce i filamenti da disegnare sul canvas.
+const filamenti = [];
+function accendiLettere(sezione) {
+  if (reduce || !sezione.__parole || !sezione.__parole.length) return;
+  const sw = sezione.querySelector('[data-interruttore]');
+  const rs = sw ? sw.getBoundingClientRect() : sezione.getBoundingClientRect();
+  const y0 = (sw ? rs.top + rs.height / 2 : rs.top + 40) + scrollY;
+  const ora = performance.now();
+  // raggruppa le parole per blocco (l'elemento che le contiene)
+  const blocchi = new Map();
+  for (const sp of sezione.__parole) {
+    const b = sp.parentElement.closest('.p') ? sp.parentElement.closest('.p').parentElement : sp.parentElement;
+    if (!blocchi.has(b)) blocchi.set(b, []);
+    blocchi.get(b).push(sp);
+  }
+  sezione.classList.remove('fiamma');
+  let n = 0;
+  for (const [, parole] of blocchi) {
+    const r = parole[0].getBoundingClientRect();
+    const x1 = r.left + scrollX - 6, y1 = r.top + r.height / 2 + scrollY;
+    const dist = Math.max(0, y1 - y0);
+    const ritardo = 90 + Math.min(900, dist * 0.5) + (n % 4) * 40;   // più lontano, più tardi
+    const durata = 380 + Math.min(500, dist * 0.18);
+    const visibile = r.bottom > -120 && r.top < innerHeight + 120 && r.right > 0 && r.left < innerWidth;
+    if (visibile) filamenti.push({ x1, y1, y0, t0: ora + ritardo, dur: durata, fine: ora + ritardo + durata, spinta: ((n % 5) - 2) * 0.05 });
+    const arrivo = ritardo + durata;
+    parole.forEach((sp, k) => sp.style.setProperty('--d', `${Math.round(arrivo + Math.min(k, 40) * 24)}ms`));
+    n++;
+  }
+  void sezione.offsetWidth; // riavvia l'animazione CSS
+  sezione.classList.add('fiamma');
+  clearTimeout(sezione.__fineFiamma);
+  sezione.__fineFiamma = setTimeout(() => sezione.classList.remove('fiamma'), 3800);
 }
 
 if (reduce || !main) {
@@ -53,7 +123,11 @@ function avviaMiccia() {
   // l'utente usa un interruttore: la sezione si accende/spegne e parte un impulso lungo il filo
   addEventListener('interruttore', (e) => {
     const { sezione, acceso, el } = e.detail;
-    if (sezione) { sezione.classList.toggle('acceso', acceso); if (acceso) restanti = restanti.filter((o) => o.el !== sezione); }
+    if (sezione) {
+      sezione.classList.toggle('acceso', acceso);
+      if (acceso) { restanti = restanti.filter((o) => o.el !== sezione); accendiLettere(sezione); }
+      else sezione.classList.remove('fiamma');
+    }
     const r = el.getBoundingClientRect();
     pulsiSw.push({ y: r.top + r.height / 2 + scrollY, t: 0, su: !acceso });
   });
@@ -61,7 +135,7 @@ function avviaMiccia() {
   const misura = () => {
     let stretta = Math.round(innerWidth < 600 ? Math.min(innerWidth * 0.45, 170) : Math.min(innerWidth * 0.3, 380));
     for (const b of interruttori) stretta = Math.max(stretta, Math.ceil(b.getBoundingClientRect().left) + 12); // il collegamento al filo deve starci
-    W = fase === 'normale' && !giro ? stretta : innerWidth; // durante un giro sulla foto la tela è larga come lo schermo
+    W = fase === 'normale' && !giro && !filamenti.length ? stretta : innerWidth; // durante un giro sulla foto la tela è larga come lo schermo
     H = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
     tela.style.width = `${W}px`;
@@ -215,7 +289,9 @@ function avviaMiccia() {
     ctx.globalAlpha = 1;
   };
 
+  let filamentiAttivi = false;
   const ciclo = (ora) => {
+    if ((filamenti.length > 0) !== filamentiAttivi) { filamentiAttivi = filamenti.length > 0; misura(); } // tela larga solo mentre ci sono filamenti
     const dt = Math.min(0.05, (ora - ultimo) / 1000);
     ultimo = ora;
     const sy = scrollY;
@@ -292,7 +368,7 @@ function avviaMiccia() {
     if (yFondo > yCima) {
       // tratto ancora spento: cordino sottile
       ctx.lineCap = 'butt';
-      ctx.strokeStyle = 'rgba(138, 132, 125, 0.7)';
+      ctx.strokeStyle = 'rgba(125, 138, 163, 0.7)';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([5, 2]);
       ctx.beginPath(); ctx.moveTo(cx, Math.max(yCima, yTesta)); ctx.lineTo(cx, yFondo); ctx.stroke();
@@ -324,7 +400,7 @@ function avviaMiccia() {
       b.__lum = (b.__lum || 0) + ((acceso ? 1 : 0) - (b.__lum || 0)) * (1 - Math.exp(-dt * 6)); // si accende progressivamente
       const lum = b.__lum;
       ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = 'rgba(138, 132, 125, 0.65)'; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(125, 138, 163, 0.65)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(r.left, y); ctx.stroke();
       if (lum > 0.02) {
         ctx.globalCompositeOperation = 'lighter';
@@ -336,7 +412,7 @@ function avviaMiccia() {
         ctx.globalAlpha = 1;
       }
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = lum > 0.3 ? '#ffe7a8' : '#8a847d';
+      ctx.fillStyle = lum > 0.3 ? '#ffe7a8' : '#7d8aa3';
       ctx.beginPath(); ctx.arc(cx, y, 2.1, 0, 6.2832); ctx.fill(); // nodo di collegamento sul filo
     }
     for (let i = pulsiSw.length - 1; i >= 0; i--) {
@@ -353,6 +429,44 @@ function avviaMiccia() {
       ctx.beginPath(); ctx.moveTo(cx, y + dir * 60); ctx.lineTo(cx, y); ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
+
+    // filamenti: dal filo laterale verso ogni blocco di testo della sezione appena accesa
+    if (filamenti.length) {
+      const adesso = performance.now();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let i = filamenti.length - 1; i >= 0; i--) {
+        const f = filamenti[i];
+        if (adesso > f.fine + 450) { filamenti.splice(i, 1); continue; }
+        if (adesso < f.t0) continue;
+        const u = Math.min(1, (adesso - f.t0) / f.dur), e = 1 - Math.pow(1 - u, 3);
+        const alfa = adesso <= f.fine ? 1 : Math.max(0, 1 - (adesso - f.fine) / 450);
+        const x0 = cx, ya = f.y0 - sy, x1 = f.x1 - scrollX, y1 = f.y1 - sy, dx = x1 - x0, dy = y1 - ya;
+        const c1x = x0 + dx * 0.6, c1y = ya + dy * (0.12 + f.spinta), c2x = x1 - dx * 0.18, c2y = y1 - dy * 0.04;
+        const pts = [];
+        const N = 28;
+        for (let k = 0; k <= N; k++) {
+          const t = (k / N) * e, m = 1 - t;
+          pts.push([m * m * m * x0 + 3 * m * m * t * c1x + 3 * m * t * t * c2x + t * t * t * x1, m * m * m * ya + 3 * m * m * t * c1y + 3 * m * t * t * c2y + t * t * t * y1]);
+        }
+        for (const [w, a, c] of [[4, 0.07, '#ffb52e'], [1.3, 0.8, '#ffe3a6'], [0.6, 0.9, '#ffffff']]) {
+          ctx.strokeStyle = c; ctx.globalAlpha = a * alfa; ctx.lineWidth = w;
+          ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+        }
+        const [hx2, hy2] = pts[pts.length - 1];
+        if (u < 1) {
+          const g = ctx.createRadialGradient(hx2, hy2, 0, hx2, hy2, 9);
+          g.addColorStop(0, 'rgba(255,250,235,0.95)'); g.addColorStop(1, 'rgba(255,181,46,0)');
+          ctx.globalAlpha = 1; ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(hx2, hy2, 9, 0, 6.2832); ctx.fill();
+        } else if (!f.arrivato) {
+          f.arrivato = true;
+          for (let k = 0; k < 3; k++) scintille.push({ x: hx2, y: hy2, vx: rnd(-60, 120), vy: rnd(-90, 40), vita: rnd(0.25, 0.5), t: 0, s: rnd(0.8, 1.5) });
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
 
     // miccia dell'intro: bordo alto, cavo, spirale attorno alla base
     if (fase !== 'normale' && fase !== 'attesa' && percorsoVisibile.length > 1) traccia(percorsoVisibile.map(([x, y]) => [x, y + (sy0 - sy)]));

@@ -9,6 +9,12 @@ function imposta(btn, acceso, auto) {
   if (era === acceso && !auto) return;
   btn.setAttribute('aria-checked', acceso ? 'true' : 'false');
   btn.classList.toggle('acceso', acceso);
+  const riga = btn.closest('.interruttore-riga');
+  if (riga) {
+    riga.querySelector('[data-stato]').textContent = acceso ? btn.dataset.tAcceso : btn.dataset.tSpento;
+    riga.querySelector('[data-suggerimento]').textContent = acceso ? btn.dataset.tSpegni : btn.dataset.tAccendi;
+    riga.classList.toggle('acceso', acceso);
+  }
   btn.dispatchEvent(new CustomEvent('cambio-interruttore', { detail: { acceso, auto } }));
   const sezione = btn.closest('[data-accendi]');
   if (!auto) window.dispatchEvent(new CustomEvent('interruttore', { detail: { sezione, acceso, el: btn } }));

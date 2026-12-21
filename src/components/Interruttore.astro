@@ -4,14 +4,20 @@
 import testi from '../content/testi.json';
 interface Props { nome: string }
 const { nome } = Astro.props;
-const etichetta = testi.interruttori.etichetta.replace('{nome}', nome);
+const t = testi.interruttori;
+const etichetta = t.etichetta.replace('{nome}', nome);
 ---
-<div class="contenitore interruttore-fila">
-  <button type="button" class="interruttore" role="switch" aria-checked="false" aria-label={etichetta} data-interruttore>
+<div class="contenitore interruttore-riga">
+  <button type="button" class="interruttore" role="switch" aria-checked="false" aria-label={etichetta} data-interruttore
+    data-t-acceso={t.acceso} data-t-spento={t.spento} data-t-accendi={t.accendi} data-t-spegni={t.spegni}>
     <canvas class="interruttore__3d" aria-hidden="true"></canvas>
     <span class="interruttore__base" aria-hidden="true">
-      <span class="interruttore__tasto"></span>
-      <span class="interruttore__spia"></span>
+      <span class="interruttore__anello"></span>
+      <span class="interruttore__leva"></span>
     </span>
   </button>
+  <p class="interruttore__stato" aria-hidden="true">
+    <strong data-stato>{t.spento}</strong>
+    <span data-suggerimento>{t.accendi}</span>
+  </p>
 </div>

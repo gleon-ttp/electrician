@@ -21,7 +21,7 @@ Fonte di verità sui dati del cliente: `docs/info-cliente.md`. Leggila prima di 
 
 - **Astro** (ultima versione stabile), output statico (`output: 'static'`), zero JS di framework.
 - CSS puro con custom properties in `src/styles/` (niente Tailwind: il sito è piccolo).
-- Font self-hosted via `@fontsource-variable/archivo` (grotesk con asse di larghezza, simile al lettering del biglietto). Licenza OFL. Nessun Google Fonts esterno.
+- Font self-hosted via `@fontsource-variable/saira` (grotesk con asse di larghezza, simile al lettering del biglietto). Licenza OFL. Nessun Google Fonts esterno.
 - JS solo per: menu mobile (se serve), lightbox galleria leggera, form → WhatsApp. Tutto vanilla, `defer`.
 - Node 22.
 
@@ -67,6 +67,8 @@ scripts/install-skills.sh     reinstalla le skill di design
 Su mobile: **barra fissa in basso** con "Chiama" e "WhatsApp" sempre visibile (con `padding-bottom` sul body per non coprire il footer).
 
 ## Design
+
+> **Aggiornamento (richiesta del cliente):** palette e font sono stati cambiati per un look più elettrico/tecnologico: blu notte `#0A0F1A`, ambra elettrico `#FFB52E`, ciano plasma `#3BE3FF`, ghiaccio `#DCE4F0`/`#F2F6FC`; font **Saira** (variabile, asse larghezza). Le variabili CSS hanno ancora i vecchi nomi (`--antracite`, `--giallo`...) ma i valori sono quelli nuovi, in `src/styles/tokens.css`. Il logo resta con i colori del biglietto.
 
 Modalità *Persuade* (impeccable): il visitatore deve decidere e chiamare. Mobile-first, prima vista leggibile in 3 secondi.
 
