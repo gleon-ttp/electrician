@@ -22,8 +22,9 @@ main { position: relative; }
   .js .onda__cavo { stroke-dasharray: 100; stroke-dashoffset: 100; }
   .js .onda.acceso .onda__cavo { stroke-dashoffset: 0; transition: stroke-dashoffset 1400ms var(--ease); }
   .js .onda__corrente { opacity: 0; }
-  .js .onda.acceso .onda__corrente { opacity: 0.6; animation: corrente 5.5s linear 1.4s infinite; }
-  @keyframes corrente { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
+  /* la corrente percorre la cresta una volta, quando entri nella sezione: a pagina ferma non si muove niente */
+  .js .onda.evidenzia .onda__corrente { opacity: 0.9; animation: corrente 2200ms linear both; }
+  @keyframes corrente { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -100; } }
 
   /* sezioni "spente" finché non entrano in vista, poi accensione a sfarfallio, una volta sola */
   /* Stato di ogni sezione: spenta (testo attenuato) o accesa. Le parole cambiano al passaggio della linea di luce:

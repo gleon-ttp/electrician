@@ -21,7 +21,7 @@
 /* Poster: lampadina 3D enorme al centro, le parole ai lati. All'inizio è tutto spento (html.intro):
    la miccia arriva, gira attorno alla base, la lampadina si accende e con lei le parole. */
 .hero { position: relative; background: var(--notte); color: var(--testo-sul-scuro); min-height: calc(100svh - 64px); display: grid; grid-template-rows: 1fr auto; overflow: hidden; padding-bottom: calc(clamp(20px, 3.5vw, 44px) + clamp(28px, 4vw, 48px)); /* + altezza dell'onda della sezione sotto */ }
-.hero__scena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 6px; min-height: 0; padding-top: 8px; }
+.hero__scena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 6px; min-height: 0; padding-block: 8px 20px; }
 .hero__titolo { display: contents; }
 .hero__titolo > span { display: block; font-weight: 700; font-size: min(8vw, 4.3svh); line-height: 1.08; letter-spacing: -0.03em; text-align: center; text-wrap: balance; color: var(--testo-sul-scuro); max-width: 14em; padding-inline: 4px; }
 .hero__a { grid-row: 2; }
@@ -55,12 +55,13 @@
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero__cta .pulsante { min-height: 56px; font-size: 1.15rem; }
 
+@media (min-width: 600px) and (max-width: 899px) { .lampadina { height: min(48svh, 580px); } }
 @media (min-width: 900px) {
-  .hero__scena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-content: stretch; align-items: center; padding-top: 0; }
+  .hero__scena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-content: stretch; align-items: center; padding-block: 0; }
   .hero__titolo > span { font-size: clamp(2rem, 3.3vw, 3.8rem); max-width: 9em; }
   .hero__a { padding-left: clamp(24px, 4vw, 64px); }
   .hero__a { grid-row: 1; grid-column: 1; justify-self: end; text-align: right; }
-  .lampadina { grid-column: 2; grid-row: 1; height: min(66svh, 640px); }
+  .lampadina { grid-column: 2; grid-row: 1; height: min(60svh, 620px); }
   .hero__b { grid-row: 1; grid-column: 3; justify-self: start; text-align: left; }
   .hero__basso { grid-template-columns: 1fr auto; gap: 32px; }
   .hero__sotto { font-size: 1.7rem; max-width: 24ch; }
@@ -169,8 +170,9 @@
 /* la cucina con LED e veletta occupa tutta la larghezza; il testo sta in un riquadro del colore della sezione, sopra l'angolo in basso */
 .zone__scena { display: grid; }
 .zone__foto .foto-luce__quadro { aspect-ratio: 4 / 3.6; }
-.zone__pannello { padding-top: 28px; }
+.zone__pannello { order: -1; padding-bottom: 28px; } /* su telefono prima il titolo, poi la foto */
 .zone__testo { margin-top: 12px; font-size: 1.25rem; max-width: 36ch; }
+.zone__azione { margin-top: 20px; }
 .zone__comuni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .zone__comuni li { padding: 8px 16px; background: var(--perla); color: var(--notte); font-weight: 800; font-stretch: 85%; font-size: 1.3rem; border-radius: var(--raggio); }
 @media (min-width: 900px) {
@@ -178,7 +180,7 @@
   .zone__foto { grid-column: 1 / -1; grid-row: 1; }
   .zone__foto .foto-luce__quadro { aspect-ratio: 16 / 9; }
   .zone__foto img { object-position: 50% 30%; }
-  .zone__pannello { grid-column: 1 / span 6; grid-row: 1; align-self: end; position: relative; z-index: 1; margin-bottom: 30px; padding: 32px 40px 36px 0; background: var(--sfondo-sezione); border-top-right-radius: var(--raggio); }
+  .zone__pannello { order: 0; grid-column: 1 / span 6; grid-row: 1; align-self: end; position: relative; z-index: 1; margin-bottom: 30px; padding: 32px 40px 36px 0; background: var(--sfondo-sezione); border-top-right-radius: var(--raggio); }
 }
 
 /* ---------- contatti ---------- */
@@ -244,8 +246,11 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .pagina.sezione { padding-top: var(--passo); }
 .interruttore-riga { display: none; align-items: center; gap: clamp(14px, 3vw, 24px); margin-bottom: clamp(14px, 3vw, 28px); position: relative; z-index: 4; }
 .js .interruttore-riga { display: flex; }
-.interruttore { --iw: 156px; position: relative; flex: none; display: block; width: var(--iw); aspect-ratio: 3 / 2; padding: 0; border: 0; background: transparent; cursor: grab; border-radius: 10px; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+.interruttore { --iw: 156px; position: relative; flex: none; display: block; width: var(--iw); aspect-ratio: 3 / 2; padding: 0; border: 0; background: transparent; cursor: grab; border-radius: 10px; -webkit-tap-highlight-color: transparent; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .interruttore:active { cursor: grabbing; }
+@media (max-width: 359px) { .interruttore { --iw: 132px; } }
+/* col dito: sulla manopola si ruota, sul resto della placca la pagina scorre normalmente */
+.interruttore__presa { position: absolute; left: 50%; top: 50%; height: 78%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; touch-action: none; }
 @media (min-width: 900px) { .interruttore { --iw: 198px; } }
 /* la tela esce dal pulsante del 16% della larghezza su ogni lato (SBORDO in interruttore-premium.js): lì cade l'ombra */
 .interruttore__3d { position: absolute; left: -16%; top: -24%; width: 132%; height: 148%; max-width: none; display: none; pointer-events: none; }

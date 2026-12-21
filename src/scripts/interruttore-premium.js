@@ -56,8 +56,8 @@ function costruisci(st) {
 
   // inserto grafite: supporto e tre moduli, separati da fughe sottili
   const grafite = new MeshPhysicalMaterial({ color: '#23272e', roughness: 0.48, clearcoat: 0.2, clearcoatRoughness: 0.5, envMapIntensity: 0.6 });
-  metti(new PlaneGeometry(92, 72), new MeshStandardMaterial({ color: '#07090c', roughness: 0.9 }), 3.2);
   const Z = 6.4; // superficie dei moduli, poco sotto la placca
+  metti(new PlaneGeometry(92, 72), new MeshStandardMaterial({ color: '#07090c', roughness: 0.9 }), Z - 0.15);
   for (const [cx, l] of [[-37.4, 15], [0, 59.4], [37.4, 15]]) {
     const m = metti(new ShapeGeometry(rettangolo(Shape, l - 0.5, 70, 0.8), 5), grafite, Z - 0.02); // facce piane: i fianchi non si vedono e di taglio bucherebbero la placca
     m.position.x = cx; m.receiveShadow = true;

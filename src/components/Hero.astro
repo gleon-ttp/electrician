@@ -62,7 +62,7 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.
     const parti = () => {
       import('../scripts/lampadina3d.js')
         .then((m) => m.avvia(el))
-        .catch(() => { h.classList.remove('lamp-attesa'); });
+        .catch((e) => { console.error('Lampadina 3D non disponibile, resta l\'SVG:', e); h.classList.remove('lamp-attesa'); });
     };
     requestAnimationFrame(() => setTimeout(parti, 30));
   }

@@ -2,10 +2,13 @@
 import zone from '../content/zone.json';
 import testi from '../content/testi.json';
 import { ok, pulisci } from '../lib/testo';
+import azienda from '../content/azienda.json';
+import Icona from './Icona.astro';
 import Interruttore from './Interruttore.astro';
 import FotoLuce from './FotoLuce.astro';
 const comuni = zone.comuni.filter(ok);
 const testo = pulisci(zone.testo);
+const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(testi.zone.messaggio)}`;
 ---
 <section class="sezione scuro" id="zone" aria-labelledby="titolo-zone" data-accendi>
   <slot name="onda" />
@@ -15,9 +18,15 @@ const testo = pulisci(zone.testo);
     <div class="zone__pannello">
       <h2 id="titolo-zone">{testi.zone.titolo}</h2>
       {testo && <p class="zone__testo">{testo}</p>}
-      <ul class="zone__comuni">
-        {comuni.map((c) => <li>{c}</li>)}
-      </ul>
+      {/* con un solo comune l'elenco farebbe pensare che si lavori solo lì: compare quando ce ne sono almeno due */}
+      {comuni.length > 1 && (
+        <ul class="zone__comuni">
+          {comuni.map((c) => <li>{c}</li>)}
+        </ul>
+      )}
+      <a class="pulsante secondario zone__azione" href={wa} rel="noopener">
+        <span class="tasto"><Icona nome="whatsapp" /></span>{testi.zone.azione}
+      </a>
     </div>
   </div>
 </section>

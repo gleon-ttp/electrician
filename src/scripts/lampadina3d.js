@@ -242,7 +242,7 @@ export async function avvia(contenitore) {
     if (tocco && ora - ultimo < 30) { requestAnimationFrame(ciclo); return; } // circa 30 fotogrammi al secondo sul telefono
     const dt = Math.min(0.4, (ora - (ultimo || ora)) / 1000); ultimo = ora;
     lento += (dt * 1000 - lento) * 0.2;
-    if (lento > 55 && qualita > 0.5) { qualita = Math.max(0.5, qualita * 0.8); lento = 30; misura(); }
+    if (lento > 55 && qualita > 0.6 && !window.__qualitaPiena) { qualita = Math.max(0.6, qualita * 0.8); lento = 30; misura(); }
     let moto = false;
     if (!trascina) { // passi fissi da 1/60 s: il movimento dura lo stesso tempo anche su un telefono lento
       for (let n = Math.max(1, Math.round(dt * 60)); n > 0; n--) passo(1 / 60, ora);
@@ -294,7 +294,7 @@ export async function avvia(contenitore) {
   });
   const rilascia = (e) => {
     if (!trascina || e.pointerId !== trascina.id) return;
-    if (reduce || e.timeStamp - trascina.t > 90) vy = 0; // fermata prima di lasciare: niente inerzia
+    if (reduce || e.timeStamp - trascina.t > 120) vy = 0; // fermata prima di lasciare: niente inerzia
     trascina = null; programmaRitorno(); parti();
   };
   contenitore.addEventListener('pointerup', rilascia);

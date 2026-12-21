@@ -32,7 +32,7 @@ import BarraContattiMobile from '../components/BarraContattiMobile.astro';
       const ip = new IntersectionObserver((voci) => {
         if (!voci.some((v) => v.isIntersecting)) return;
         ip.disconnect();
-        import('../scripts/interruttore-premium.js').then((m) => m.avvia(premium)).catch(() => {});
+        import('../scripts/interruttore-premium.js').then((m) => m.avvia(premium)).catch((e) => console.error('Manopole 3D non disponibili, resta la versione CSS:', e));
       }, { rootMargin: '700px' });
       premium.forEach((b) => ip.observe(b));
     }

@@ -1,8 +1,8 @@
 {
   "_nota": "Testi del sito. Linguaggio semplice, niente claim non verificati (vedi CLAUDE.md). I campi ancora da confermare non vengono mostrati.",
   "seo": {
-    "title": "Galdiolo Ivano – Elettricista a Zanè | Impianti, automazioni, allarmi",
-    "description": "Impianti elettrici civili e industriali, automazioni e allarmi. Elettricista con base a Zanè (VI): lavoriamo da te con il furgone attrezzato. Chiama o scrivi su WhatsApp.",
+    "title": "Elettricista a Zanè (VI), impianti elettrici – Galdiolo Ivano",
+    "description": "Impianti elettrici civili e industriali, automazioni e allarmi. Base a Zanè (VI), veniamo da te con il furgone attrezzato. Chiama o scrivi su WhatsApp.",
     "immagineAlt": "Lampade a sospensione in vetro accese sopra un tavolo da pranzo"
   },
   "navigazione": {
@@ -78,6 +78,8 @@
   },
   "zone": {
     "titolo": "Dove lavoriamo",
+    "azione": "Chiedi se arriviamo da te",
+    "messaggio": "Buongiorno, vorrei sapere se lavorate anche nel mio comune:",
     "foto": "led-sottopensile-e-veletta-cucina"
   },
   "contatti": {
