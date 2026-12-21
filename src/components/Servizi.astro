@@ -3,6 +3,7 @@ import servizi from '../content/servizi.json';
 import testi from '../content/testi.json';
 import { ok } from '../lib/testo';
 import Icona from './Icona.astro';
+import Interruttore from './Interruttore.astro';
 
 // Icona per servizio: solo struttura, nessun testo.
 const icone: Record<string, string> = {
@@ -16,6 +17,7 @@ const icone: Record<string, string> = {
 const t = testi.servizi;
 ---
 <section class="sezione chiaro" id="servizi" aria-labelledby="titolo-servizi" data-accendi>
+  <Interruttore nome={t.titolo} />
   <div class="contenitore dentro servizi__griglia">
     <div class="servizi__testa">
       <h2 id="titolo-servizi">{t.titolo}</h2>

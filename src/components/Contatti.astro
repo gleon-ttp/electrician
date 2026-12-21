@@ -3,6 +3,7 @@ import azienda from '../content/azienda.json';
 import testi from '../content/testi.json';
 import { ok } from '../lib/testo';
 import Icona from './Icona.astro';
+import Interruttore from './Interruttore.astro';
 
 const t = testi.contatti;
 const f = t.form;
@@ -17,6 +18,7 @@ if (azienda.instagram.confermato && ok(azienda.instagram.url) && ok(azienda.inst
 }
 ---
 <section class="sezione scuro" id="contatti" aria-labelledby="titolo-contatti" data-accendi data-luce>
+  <Interruttore nome={t.titolo} />
   <div class="contenitore dentro contatti__griglia">
     <div>
       <h2 id="titolo-contatti">{t.titolo}</h2>

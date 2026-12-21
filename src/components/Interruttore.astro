@@ -1,0 +1,17 @@
+---
+// Interruttore da parete (3D, disegnato da scripts/interruttori.js). Il <button> è il vero controllo:
+// accessibile, focusabile, con aria-checked. Il disegno 3D sta dentro; in attesa del 3D (o senza WebGL) c'è una versione CSS.
+import testi from '../content/testi.json';
+interface Props { nome: string }
+const { nome } = Astro.props;
+const etichetta = testi.interruttori.etichetta.replace('{nome}', nome);
+---
+<div class="contenitore interruttore-fila">
+  <button type="button" class="interruttore" role="switch" aria-checked="false" aria-label={etichetta} data-interruttore>
+    <canvas class="interruttore__3d" aria-hidden="true"></canvas>
+    <span class="interruttore__base" aria-hidden="true">
+      <span class="interruttore__tasto"></span>
+      <span class="interruttore__spia"></span>
+    </span>
+  </button>
+</div>

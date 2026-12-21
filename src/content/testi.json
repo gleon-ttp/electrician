@@ -132,5 +132,8 @@
     "titolo": "Privacy e cookie",
     "testo": "L'informativa completa è in preparazione. Questo sito non usa cookie né strumenti di tracciamento. Il modulo di contatto non invia dati a un server: apre WhatsApp o la tua app di posta con il testo che hai scritto.",
     "torna": "Torna al sito"
+  },
+  "interruttori": {
+    "etichetta": "Luce della sezione: {nome}"
   }
 }

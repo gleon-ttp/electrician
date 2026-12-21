@@ -30,4 +30,17 @@ import BarraContattiMobile from '../components/BarraContattiMobile.astro';
   <Footer />
   <BarraContattiMobile />
   <script>import '../scripts/effetti.js';</script>
+  <script>
+    // Gli interruttori 3D si caricano solo quando il primo si avvicina allo schermo; prima c'è la versione CSS.
+    const bottoni = [...document.querySelectorAll('[data-interruttore]')];
+    function haWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
+    if (bottoni.length && haWebGL()) {
+      const io = new IntersectionObserver((voci) => {
+        if (!voci.some((v) => v.isIntersecting)) return;
+        io.disconnect();
+        import('../scripts/interruttori.js').then((m) => m.avvia(bottoni)).catch(() => {});
+      }, { rootMargin: '700px' });
+      bottoni.forEach((b) => io.observe(b));
+    }
+  </script>
 </Base>

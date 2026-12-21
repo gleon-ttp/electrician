@@ -1,9 +1,11 @@
 ---
 import testi from '../content/testi.json';
 import { ok } from '../lib/testo';
+import Interruttore from './Interruttore.astro';
 const t = testi.comeLavoriamo;
 ---
 <section class="sezione grigio" id="come-lavoriamo" aria-labelledby="titolo-come" data-accendi>
+  <Interruttore nome={t.titolo} />
   <div class="contenitore dentro come__griglia">
     <div class="come__testa">
       <h2 id="titolo-come">{t.titolo}</h2>

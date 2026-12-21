@@ -6,11 +6,16 @@
 // sezione (o foto, o onda) quella si accende, una volta sola.
 //
 // Con prefers-reduced-motion niente intro né scintille: filo giallo fermo, tutto acceso.
+import './interruttori-stato.js';
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const html = document.documentElement;
 const main = document.querySelector('main');
 const bersagli = [...document.querySelectorAll('[data-accendi], [data-accendi-cavo]')];
-const accendi = (el) => el.classList.add('acceso');
+const accendi = (el) => {
+  el.classList.add('acceso');
+  if (el.hasAttribute('data-accendi')) el.dispatchEvent(new CustomEvent('sezione-accesa')); // l'interruttore della sezione si porta su ON
+};
 
 function accendiHero() {
   if (window.__lampadaAccesa) return;
@@ -22,6 +27,7 @@ function accendiHero() {
 if (reduce || !main) {
   bersagli.forEach(accendi);
   accendiHero();
+  addEventListener('interruttore', (e) => { const { sezione, acceso } = e.detail; if (sezione) sezione.classList.toggle('acceso', acceso); });
 } else {
   avviaMiccia();
 }
@@ -42,9 +48,19 @@ function avviaMiccia() {
   let W = 110, H = innerHeight, dpr = 1, cx = 20;
   let cima = 0, fondo = 0, docH = 0;
   let restanti = bersagli.map((el) => ({ el, y: 0 }));
+  const interruttori = [...document.querySelectorAll('[data-interruttore]')];
+  const pulsiSw = []; // impulsi lungo il filo quando si usa un interruttore
+  // l'utente usa un interruttore: la sezione si accende/spegne e parte un impulso lungo il filo
+  addEventListener('interruttore', (e) => {
+    const { sezione, acceso, el } = e.detail;
+    if (sezione) { sezione.classList.toggle('acceso', acceso); if (acceso) restanti = restanti.filter((o) => o.el !== sezione); }
+    const r = el.getBoundingClientRect();
+    pulsiSw.push({ y: r.top + r.height / 2 + scrollY, t: 0, su: !acceso });
+  });
 
   const misura = () => {
-    const stretta = Math.round(innerWidth < 600 ? Math.min(innerWidth * 0.45, 170) : Math.min(innerWidth * 0.3, 380));
+    let stretta = Math.round(innerWidth < 600 ? Math.min(innerWidth * 0.45, 170) : Math.min(innerWidth * 0.3, 380));
+    for (const b of interruttori) stretta = Math.max(stretta, Math.ceil(b.getBoundingClientRect().left) + 12); // il collegamento al filo deve starci
     W = fase === 'normale' && !giro ? stretta : innerWidth; // durante un giro sulla foto la tela è larga come lo schermo
     H = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
@@ -185,6 +201,20 @@ function avviaMiccia() {
   };
   addEventListener('lavoro-attivo', (e) => { if (elLavori && elLavori.classList.contains('acceso')) avviaGiro(e.detail && e.detail.el); });
 
+  // filo laterale: sottile, con luminosità più calda verso la testa e un alone molto discreto
+  const tracciaCavo = (y0, y1) => {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'butt';
+    const g = ctx.createLinearGradient(0, y1 - Math.min(160, y1 - y0), 0, y1);
+    g.addColorStop(0, 'rgba(229,162,52,0.9)'); g.addColorStop(1, 'rgba(255,238,196,1)');
+    const livelli = [[6, 0.055, '#e5b04f'], [3, 0.14, '#e5a13d'], [1.5, 0.9, g], [0.6, 0.85, '#fff6e0']];
+    for (const [w, a, c] of livelli) {
+      ctx.strokeStyle = c; ctx.globalAlpha = a; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y1); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+
   const ciclo = (ora) => {
     const dt = Math.min(0.05, (ora - ultimo) / 1000);
     ultimo = ora;
@@ -202,7 +232,7 @@ function avviaMiccia() {
       bersaglio = Math.max(cima, Math.min(fondo, bersaglio));
       testa += (bersaglio - testa) * (1 - Math.exp(-dt * 12)); // inseguimento morbido: niente scatti
       hx = cx; hy = testa - sy;
-      ritmo = 18 + Math.min(velScroll, 3000) * 0.012;
+      ritmo = 3.5 + Math.min(velScroll, 3000) * 0.004; // scintille occasionali
       if (giro) {
         const yh = Math.max(80, Math.min(H - 20, hy));
         const pts = percorsoGiro(giro.el, yh);
@@ -270,22 +300,60 @@ function avviaMiccia() {
       // tratto acceso
       const fine = Math.min(yTesta, yFondo);
       if (fine > yCima) {
-        traccia([[cx, yCima], [cx, fine]]);
+        tracciaCavo(yCima, fine);
         // impulsi di corrente che corrono verso la testa
         prossimoImpulso -= dt;
-        if (prossimoImpulso <= 0) { impulsi.push({ y: yCima }); prossimoImpulso = rnd(0.35, 0.9); }
+        if (prossimoImpulso <= 0) { impulsi.push({ y: yCima, a: rnd(0.45, 1) }); prossimoImpulso = rnd(0.7, 1.6); }
         for (let i = impulsi.length - 1; i >= 0; i--) {
           const p = impulsi[i];
-          p.y += (520 + velScroll * 0.2) * dt;
+          p.y += (470 + velScroll * 0.2) * dt;
           if (p.y >= fine || p.y > H) { impulsi.splice(i, 1); continue; }
           const g = ctx.createLinearGradient(0, p.y - 34, 0, p.y);
-          g.addColorStop(0, 'rgba(255,230,160,0)'); g.addColorStop(1, 'rgba(255,246,224,0.95)');
+          g.addColorStop(0, 'rgba(255,230,160,0)'); g.addColorStop(1, `rgba(255,246,224,${(0.85 * p.a).toFixed(2)})`);
           ctx.globalCompositeOperation = 'lighter';
-          ctx.strokeStyle = g; ctx.lineWidth = 2.2;
+          ctx.strokeStyle = g; ctx.lineWidth = 1.9;
           ctx.beginPath(); ctx.moveTo(cx, p.y - 34); ctx.lineTo(cx, p.y); ctx.stroke();
         }
       }
     }
+    // collegamento di ogni interruttore al filo (un conduttore sottile) e impulsi quando lo si usa
+    for (const b of interruttori) {
+      const r = b.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H || r.left <= cx + 3) continue;
+      const y = r.top + r.height / 2, acceso = b.getAttribute('aria-checked') === 'true';
+      b.__lum = (b.__lum || 0) + ((acceso ? 1 : 0) - (b.__lum || 0)) * (1 - Math.exp(-dt * 6)); // si accende progressivamente
+      const lum = b.__lum;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = 'rgba(138, 132, 125, 0.65)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(r.left, y); ctx.stroke();
+      if (lum > 0.02) {
+        ctx.globalCompositeOperation = 'lighter';
+        const x1 = cx + (r.left - cx) * Math.min(1, lum * 1.25);
+        for (const [w, a, c] of [[4, 0.1, '#e5b04f'], [1.4, 0.85, '#ffd98a'], [0.6, 0.9, '#fff6e0']]) {
+          ctx.strokeStyle = c; ctx.globalAlpha = a * lum; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(x1, y); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = lum > 0.3 ? '#ffe7a8' : '#8a847d';
+      ctx.beginPath(); ctx.arc(cx, y, 2.1, 0, 6.2832); ctx.fill(); // nodo di collegamento sul filo
+    }
+    for (let i = pulsiSw.length - 1; i >= 0; i--) {
+      const p = pulsiSw[i];
+      p.t += dt;
+      const dur = 0.85;
+      if (p.t >= dur) { pulsiSw.splice(i, 1); continue; }
+      const k = p.t / dur, d = (p.su ? -1 : 1) * 360 * (1 - Math.pow(1 - k, 2));
+      const y = p.y - sy + d, dir = p.su ? 1 : -1;
+      const g = ctx.createLinearGradient(0, y + dir * 60, 0, y);
+      g.addColorStop(0, 'rgba(255,230,160,0)'); g.addColorStop(1, `rgba(255,248,230,${((p.su ? 0.45 : 0.95) * (1 - k)).toFixed(2)})`);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = g; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(cx, y + dir * 60); ctx.lineTo(cx, y); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
     // miccia dell'intro: bordo alto, cavo, spirale attorno alla base
     if (fase !== 'normale' && fase !== 'attesa' && percorsoVisibile.length > 1) traccia(percorsoVisibile.map(([x, y]) => [x, y + (sy0 - sy)]));
 
@@ -294,20 +362,22 @@ function avviaMiccia() {
     // testa incandescente + scintille (niente archi: solo scintille)
     const visibileTesta = fase !== 'attesa' && hy > -30 && hy < H + 30 && !(fase === 'normale' && testa >= fondo - 0.5);
     if (visibileTesta) {
-      const sfarfalla = rnd(0.8, 1.25);
+      const discreta = fase === 'normale' && !giro; // sul filo l'effetto è sobrio; intro e giri restano come prima
+      const sfarfalla = rnd(0.85, 1.2), R = (discreta ? 19 : 26) * sfarfalla;
       ctx.globalCompositeOperation = 'lighter';
-      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 26 * sfarfalla);
-      g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.18, 'rgba(255,214,120,0.85)');
-      g.addColorStop(0.5, 'rgba(229,150,40,0.25)'); g.addColorStop(1, 'rgba(229,150,40,0)');
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
+      g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.18, `rgba(255,214,120,${discreta ? 0.7 : 0.85})`);
+      g.addColorStop(0.5, `rgba(229,150,40,${discreta ? 0.15 : 0.25})`); g.addColorStop(1, 'rgba(229,150,40,0)');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(hx, hy, 26 * sfarfalla, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, R, 0, 6.2832); ctx.fill();
 
       const n = ritmo * dt;
-      const vmax = fase === 'normale' ? (W < 300 ? 300 : 420) : 360;
+      const vmax = fase === 'normale' && !giro ? 170 : 360;
       for (let k = 0, m = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); k < m && scintille.length < 200; k++) {
         const a = fase === 'normale' ? rnd(-1.5, 1.2) : rnd(0, 6.283); // sul filo: verso destra; in intro: tutte le direzioni
-        const v = rnd(70, vmax);
-        scintille.push({ x: hx, y: hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, vita: rnd(0.45, 1.0), t: 0, s: rnd(1, 2.3) });
+        const v = rnd(fase === 'normale' && !giro ? 40 : 70, vmax);
+        const dis = fase === 'normale' && !giro;
+        scintille.push({ x: hx, y: hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, vita: dis ? rnd(0.3, 0.7) : rnd(0.45, 1.0), t: 0, s: dis ? rnd(0.8, 1.6) : rnd(1, 2.3) });
       }
     }
     ctx.globalCompositeOperation = 'lighter';
