@@ -3,7 +3,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Vector3, Box3,
   MeshStandardMaterial, Mesh, AmbientLight, DirectionalLight, PointLight,
-  ExtrudeGeometry, TubeGeometry, Shape, Vector2, CurvePath, LineCurve3, SRGBColorSpace, PMREMGenerator, NoToneMapping,
+  ExtrudeGeometry, TubeGeometry, Shape, Vector2, CurvePath, LineCurve3, LatheGeometry, Curve, DoubleSide, MeshBasicMaterial, SRGBColorSpace, PMREMGenerator, NoToneMapping,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
@@ -52,8 +52,40 @@ export async function avvia(contenitore) {
   const materialiLuce = [];
   let profondita = 0;
 
+  // Attacco (cap) a rivoluzione, come un portalampada a vite, con una scanalatura a elica: la miccia ci scorre dentro.
+  const PROFILO = [[0, 12], [24, 12], [31, 22], [33, 30], [36, 46], [40, 64], [40, 104], [0, 104]]; // [raggio, y] nello spazio del logo
+  const raggioA = (yy) => {
+    for (let k = 1; k < PROFILO.length - 2; k++) {
+      const [r0, y0] = PROFILO[k], [r1, y1] = PROFILO[k + 1];
+      if (yy <= y1) return r0 + ((r1 - r0) * (yy - y0)) / Math.max(1e-6, y1 - y0);
+    }
+    return 40;
+  };
+  const GIRI = 4.2, Y0 = 20, Y1 = 98;
+  class Elica extends Curve {
+    constructor(fuori = 0) { super(); this.fuori = fuori; }
+    getPoint(v, out = new Vector3()) {
+      const yy = Y0 + (Y1 - Y0) * v, th = Math.PI / 2 + v * GIRI * 2 * Math.PI, R = raggioA(yy) - 0.3 + this.fuori;
+      return out.set(98 + R * Math.cos(th), yy, R * Math.sin(th));
+    }
+  }
+  const elica = new Elica();
+  const NSEG = 260;
+  const scanalatura = new Mesh(new TubeGeometry(elica, NSEG, 3.1, 10, false), new MeshStandardMaterial({ color: 0x22201e, roughness: 0.75, metalness: 0 }));
+  const filoGeo = new TubeGeometry(new Elica(1.1), NSEG, 2.2, 8, false); // un filo luminoso che sporge dalla scanalatura
+  filoGeo.setDrawRange(0, 0);
+  const filoDentro = new Mesh(filoGeo, new MeshBasicMaterial({ color: 0xffd47a }));
+
   dati.paths.forEach((path, i) => {
     const st = path.userData.style;
+    if (i === 3) return; // finestrella: nella versione 3D l'attacco ha la scanalatura al suo posto
+    if (i === 2) {
+      const g = new LatheGeometry(PROFILO.map(([r, yy]) => new Vector2(r, yy)), 56);
+      g.translate(98, 0, 0);
+      logo.add(new Mesh(g, new MeshStandardMaterial({ color: GIALLO, roughness: 0.36, metalness: 0.25, side: DoubleSide })));
+      logo.add(scanalatura, filoDentro);
+      return;
+    }
     const ombra = i === 0; // primo tracciato: ombra antracite dietro il contorno giallo
     if (st.fill && st.fill !== 'none' && i !== 1) { // i === 1: contorno giallo, il suo riempimento è il vetro creato sotto
       const colore = new Color(st.fill);
@@ -145,6 +177,21 @@ export async function avvia(contenitore) {
     }, { passive: true });
   }
 
+  // API per la miccia dell'intro (effetti.js): punto della scanalatura sullo schermo e riempimento del tubo
+  const v3 = new Vector3();
+  window.__lampada3d = {
+    punta(v) {
+      perno.updateMatrixWorld(true);
+      elica.getPoint(Math.max(0, Math.min(1, v)), v3);
+      logo.localToWorld(v3);
+      v3.project(camera);
+      const r = contenitore.getBoundingClientRect();
+      return { x: r.left + ((v3.x + 1) / 2) * r.width, y: r.top + ((1 - v3.y) / 2) * r.height };
+    },
+    riempi(v) { filoGeo.setDrawRange(0, Math.floor(Math.max(0, Math.min(1, v)) * NSEG) * 8 * 6); },
+  };
+  let fermo = 0; // durante l'intro la lampadina sta ferma, così il filo combacia con la scanalatura
+
   // trascinamento con dito o mouse: ruota e poi torna a posto con un po' di inerzia
   let trascina = false, ultimoX = 0, vel = 0, extra = 0;
   canvas.addEventListener('pointerdown', (e) => { trascina = true; ultimoX = e.clientX; vel = 0; canvas.setPointerCapture(e.pointerId); parti(); });
@@ -184,8 +231,9 @@ export async function avvia(contenitore) {
     x += (bersaglioX - x) * 0.06;
     y += (bersaglioY - y) * 0.06;
     if (!trascina) { extra += vel; vel *= 0.94; extra *= 0.985; }
-    perno.rotation.y = y + extra + Math.sin(t * 0.55) * 0.32;
-    perno.rotation.x = x + Math.sin(t * 0.4 + 1) * 0.06;
+    fermo += ((window.__introAttiva ? 1 : 0) - fermo) * 0.12;
+    perno.rotation.y = (y + extra + Math.sin(t * 0.55) * 0.32) * (1 - fermo);
+    perno.rotation.x = (x + Math.sin(t * 0.4 + 1) * 0.06) * (1 - fermo);
     const e = accesa ? intensita((ora - tAcc) / 1000) : 0;
     const k = 0.3 + 0.7 * Math.min(1, e); // spenta: luci ridotte
     ambiente.intensity = 0.12 * k; chiave.intensity = 0.55 * k; controluce.intensity = 0.25 * k; scena.environmentIntensity = 0.3 * k;

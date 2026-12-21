@@ -76,21 +76,33 @@ function avviaMiccia() {
   let pc = []; // punti
   let lun = []; // lunghezze cumulate
   let sy0 = 0;
+  const api3d = () => window.__lampada3d;
+  let quota2D = 1; // quanta parte del tempo spetta al tratto 2D (il resto riempie la scanalatura 3D)
   const costruisci = () => {
     const r = lamp.getBoundingClientRect();
     sy0 = scrollY;
     const lx = r.left + r.width / 2, h = r.height;
-    const ty = Math.max(0, cima - sy0) + 6;
-    const capSu = r.top + h * 0.15, capGiu = r.top + h * 0.355;
+    const ty = Math.max(70, cima - sy0 + 6);
     const rx = h * 0.108, ry = h * 0.028, giri = 3.2;
-    pc = [[cx, ty], [lx, ty], [lx, capSu]];
-    const n = 90;
-    for (let k = 0; k <= n; k++) {
-      const v = k / n, th = Math.PI + v * giri * 2 * Math.PI;
-      pc.push([lx + rx * Math.cos(th), capSu + (capGiu - capSu) * v + ry * Math.sin(th)]);
+    const a3 = api3d();
+    if (a3) {
+      // il cavo arriva all'inizio della scanalatura a elica scolpita sull'attacco giallo
+      const p0 = a3.punta(0);
+      pc = [[cx, ty], [p0.x, ty], [p0.x, p0.y]];
+    } else {
+      // senza 3D resta la spirale disegnata sopra l'SVG
+      const capSu = r.top + h * 0.15, capGiu = r.top + h * 0.355;
+      pc = [[cx, ty], [lx, ty], [lx, capSu]];
+      const n = 90;
+      for (let k = 0; k <= n; k++) {
+        const v = k / n, th = Math.PI + v * giri * 2 * Math.PI;
+        pc.push([lx + rx * Math.cos(th), capSu + (capGiu - capSu) * v + ry * Math.sin(th)]);
+      }
     }
     lun = [0];
     for (let k = 1; k < pc.length; k++) lun.push(lun[k - 1] + Math.hypot(pc[k][0] - pc[k - 1][0], pc[k][1] - pc[k - 1][1]));
+    const L2 = lun[lun.length - 1];
+    quota2D = a3 ? L2 / (L2 + 4.2 * 2 * Math.PI * rx * 0.9) : 1;
   };
   const finoA = (s) => { // punti del percorso fino alla distanza s, con l'ultimo punto interpolato
     const out = [pc[0]];
@@ -106,14 +118,17 @@ function avviaMiccia() {
     fase = f; t0 = ora;
     if (f === 'giu') { costruisci(); durate.giu = Math.min(2.8, Math.max(1.6, lun[lun.length - 1] / 1000)); }
     if (f === 'accendi') accendiHero();
-    if (f === 'normale') { misura(); }
+    if (f === 'normale') { window.__introAttiva = false; const a3 = api3d(); if (a3) a3.riempi(0); misura(); }
   };
 
   const finisciIntro = (ora) => { accendiHero(); vai('normale', ora); };
 
   // l'intro parte quando il 3D è pronto (o dopo un'attesa massima) e solo se siamo in cima alla pagina
-  const parteIntro = () => { if (fase === 'attesa') vai(scrollY < 80 && lamp ? 'giu' : 'normale', performance.now()); if (fase === 'normale') accendiHero(); };
-  if (!lamp || scrollY > 80) { fase = 'normale'; accendiHero(); misura(); }
+  const SOGLIA = innerHeight * 0.4; // se la pagina riparte in cima (o quasi) rifà l'intro
+  const parteIntro = () => { if (fase === 'attesa') vai(scrollY < SOGLIA && lamp ? 'giu' : 'normale', performance.now()); if (fase === 'normale') accendiHero(); };
+  if (!lamp || scrollY > SOGLIA) { fase = 'normale'; accendiHero(); misura(); }
+  else window.__introAttiva = true;
+  if (fase === 'normale') { /* niente intro */ }
   else if (!html.classList.contains('lamp-attesa')) setTimeout(parteIntro, 500);
   else { addEventListener('lampada-pronta', () => setTimeout(parteIntro, 450), { once: true }); setTimeout(parteIntro, 4500); }
 
@@ -138,7 +153,7 @@ function avviaMiccia() {
     ultimoScroll = sy;
 
     // scorrere durante l'intro lo salta
-    if (fase !== 'attesa' && fase !== 'normale' && sy > 60) finisciIntro(ora);
+    if (fase !== 'attesa' && fase !== 'normale' && Math.abs(sy - sy0) > 80) finisciIntro(ora);
 
     let ritmo = 18; // scintille al secondo
     if (fase === 'normale') {
@@ -151,13 +166,20 @@ function avviaMiccia() {
     } else if (fase !== 'attesa') {
       const u = Math.min(1, (ora - t0) / 1000 / durate[fase]);
       const L = lun[lun.length - 1];
-      let s = L;
-      if (fase === 'giu') { s = L * ease(u); ritmo = 70; }
+      let q = 1; // avanzamento totale 0..1 lungo cavo + scanalatura
+      if (fase === 'giu') { q = ease(u); ritmo = 70; }
       else if (fase === 'accendi') { ritmo = 80 * Math.max(0, 1 - u * 1.3); }
-      else if (fase === 'ritorno') { s = L * (1 - ease(u)); ritmo = 40; }
+      else if (fase === 'ritorno') { q = 1 - ease(u); ritmo = 40; }
+      const s = L * Math.min(1, q / quota2D);
+      const v = quota2D >= 1 ? 0 : Math.max(0, (q - quota2D) / (1 - quota2D));
       const ptsT = finoA(s);
       const ult = ptsT[ptsT.length - 1];
       hx = ult[0]; hy = ult[1] + (sy0 - sy);
+      const a3 = api3d();
+      if (a3) {
+        a3.riempi(v);
+        if (v > 0) { const p = a3.punta(v); hx = p.x; hy = p.y; }
+      }
       testa = cima; // il filo di sinistra si accende solo a intro finita
       percorsoVisibile = ptsT;
       if (u >= 1) vai(prossima[fase], ora);
@@ -266,3 +288,6 @@ if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     el.addEventListener('pointerleave', () => el.classList.remove('luce-attiva'));
   });
 }
+
+// Tornando alla pagina dalla cache del browser (indietro/avanti) in cima, si rifà l'intro ricaricando.
+addEventListener('pageshow', (e) => { if (e.persisted && !reduce && scrollY < innerHeight * 0.4) location.reload(); });
