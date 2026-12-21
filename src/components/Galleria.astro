@@ -23,7 +23,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
   <div class="carosello dentro" role="region" aria-roledescription="carosello" aria-label={t.etichettaCarosello}>
     <ul class="carosello__pista" tabindex="0">
       {galleria.map((f, i) => (
-        <li class="slide" data-indice={i}>
+        <li class="slide" data-indice={i} style={`--ar:${(f.larghezza / f.altezza).toFixed(4)}`}>
           <figure>
             <button type="button" class="slide__apri" aria-label={`${t.apri}: ${f.didascalia}`}>
               <Foto file={f.file} alt={f.alt} larghezza={f.larghezza} altezza={f.altezza} sizes="(min-width: 900px) 760px, 84vw" eager={i === 0} />

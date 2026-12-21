@@ -99,13 +99,13 @@
   padding: 8px 10vw 12px; outline-offset: -3px; } /* il padding laterale viene ricalcolato da script per centrare prima e ultima foto */
 .carosello__pista::-webkit-scrollbar { display: none; }
 .carosello__pista.trascina { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-.slide { flex: 0 0 auto; scroll-snap-align: center; scroll-snap-stop: always; transition: opacity 500ms var(--ease), transform 500ms var(--ease), filter 500ms var(--ease); opacity: 0.5; transform: scale(0.93); filter: saturate(0.55) brightness(0.72); }
-.slide.attiva { opacity: 1; transform: none; filter: none; }
-.slide figure { margin: 0; display: grid; justify-items: center; width: min-content; min-width: min(250px, 70vw); }
+.slide { flex: 0 0 auto; width: min(var(--mw), calc(var(--mh) * var(--ar, 1.5))); scroll-snap-align: center; scroll-snap-stop: always; transition: opacity 500ms var(--ease), transform 500ms var(--ease), filter 500ms var(--ease); opacity: 0.55; filter: saturate(0.6) brightness(0.78); }
+.slide.attiva { opacity: 1; filter: none; }
+.slide figure { margin: 0; display: grid; width: 100%; }
 .slide figcaption { justify-self: stretch; }
-.slide__apri { display: block; width: fit-content; margin-inline: auto; padding: 0; border: 0; background: var(--antracite-rialzo); cursor: zoom-in; overflow: hidden; border-radius: var(--raggio); }
+.slide__apri { display: block; width: 100%; padding: 0; border: 0; background: var(--antracite-rialzo); cursor: zoom-in; overflow: hidden; border-radius: var(--raggio); }
 /* la foto si vede intera: mantiene le proporzioni e sta dentro larghezza e altezza massime */
-.slide__apri img { width: auto; height: auto; max-width: var(--mw); max-height: var(--mh); }
+.slide__apri img { display: block; width: 100%; height: auto; }
 .slide figcaption { justify-self: stretch; display: grid; gap: 2px; padding-top: 10px; }
 .slide__testo { font-size: 0.98rem; }
 .slide__cat { display: inline-flex; align-items: center; gap: 8px; color: var(--giallo); font-weight: 700; font-stretch: 90%; font-size: 1.05rem; }
