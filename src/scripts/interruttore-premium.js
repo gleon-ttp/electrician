@@ -111,6 +111,43 @@ export async function avvia(bottoni) {
       applica(S) { perno.rotation.x = INCL * (1 - 2 * S.v) * (1 - 0.42 * S.press); perno.position.z = zTop + 4 - S.press * 1.6; anelloMat.emissiveIntensity = S.glow * 1.8; luce.intensity = S.glow * 1400; } };
   };
 
+  // MANOPOLA / DIMMER (lavori): placca nera opaca, manopola zigrinata, scala con indicatori luminosi
+  modelli.manopola = () => {
+    const g = new Group(), L = 108;
+    const placca = new Mesh(new RoundedBoxGeometry(L, L, 16, 6, 9), neroOpaco); placca.castShadow = placca.receiveShadow = true; g.add(placca);
+    const z0 = 8;
+    // scala di indicatori luminosi lungo 270 gradi
+    const N = 28, tacche = new InstancedMesh(new BoxGeometry(2.1, 6.2, 1.4), new MeshBasicMaterial({ color: 0xffffff }), N);
+    const o = new Object3D();
+    for (let i = 0; i < N; i++) {
+      const th = ((225 - (270 * i) / (N - 1)) * Math.PI) / 180;
+      o.position.set(Math.cos(th) * 41, Math.sin(th) * 41, z0 + 0.4); o.rotation.set(0, 0, th - Math.PI / 2); o.updateMatrix(); tacche.setMatrixAt(i, o.matrix);
+    }
+    g.add(tacche);
+    const spento = new Color(0x1c2a3d), acceso = new Color(0x4db0ff);
+    // manopola
+    const manopola = new Group(); manopola.position.z = z0; g.add(manopola);
+    const corpo = new Mesh(new CylinderGeometry(30, 31.4, 26, 96), new MeshPhysicalMaterial({ color: 0x23272e, metalness: 1, roughness: 0.34, roughnessMap: spazz, envMapIntensity: 1.1 }));
+    corpo.rotation.x = Math.PI / 2; corpo.position.z = 13; corpo.castShadow = corpo.receiveShadow = true; manopola.add(corpo);
+    const zig = new InstancedMesh(new BoxGeometry(2.4, 1.7, 25.4), new MeshStandardMaterial({ color: 0x14171c, metalness: 1, roughness: 0.4 }), 96);
+    for (let i = 0; i < 96; i++) { const th = (i / 96) * Math.PI * 2; o.position.set(Math.cos(th) * 30.8, Math.sin(th) * 30.8, 13); o.rotation.set(0, 0, th); o.updateMatrix(); zig.setMatrixAt(i, o.matrix); }
+    manopola.add(zig);
+    const faccia = new Mesh(new CircleGeometry(27.6, 96), new MeshPhysicalMaterial({ color: 0x737984, metalness: 1, roughness: 0.46, roughnessMap: spazz, bumpMap: spazz, bumpScale: 0.3, anisotropy: 0.9, envMapIntensity: 0.5 })); faccia.position.z = 26.05; manopola.add(faccia);
+    const bordo = new Mesh(new TorusGeometry(27.6, 1.1, 12, 96), acciaioScuro); bordo.position.z = 26; manopola.add(bordo);
+    const indicatore = new Mesh(new CylinderGeometry(1.7, 1.7, 1, 20), new MeshStandardMaterial({ color: 0xffffff, emissive: new Color(0x9ad0ff), emissiveIntensity: 0.9 }));
+    indicatore.rotation.x = Math.PI / 2; indicatore.position.set(0, 21, 26.3); manopola.add(indicatore);
+    const anelloMat = emissivo();
+    const anello = new Mesh(new TorusGeometry(35.2, 0.9, 12, 96), anelloMat); anello.position.z = z0 + 0.6; g.add(anello);
+    const luce = new PointLight(BLU, 0, 160, 1.6); luce.position.z = 40; g.add(luce);
+    return { gruppo: g, w: L + 30, h: L + 34, durata: 1.5, ease: 'power2.inOut',
+      applica(S) {
+        manopola.rotation.z = (1 - 2 * S.v) * 2.356; manopola.scale.setScalar(1 - 0.03 * S.press); manopola.position.z = z0 - S.press * 1.2;
+        for (let i = 0; i < N; i++) tacche.setColorAt(i, (i / (N - 1)) <= S.v + 1e-3 ? acceso.clone().multiplyScalar(0.55 + S.glow * 0.9) : spento);
+        tacche.instanceColor.needsUpdate = true;
+        anelloMat.emissiveIntensity = S.glow * 1.5; luce.intensity = S.glow * 500;
+      } };
+  };
+
   const parete = new Mesh(new PlaneGeometry(900, 900), new ShadowMaterial({ opacity: 0.32 }));
   parete.position.z = -2.4; parete.receiveShadow = true;
   scena.add(parete);
@@ -127,7 +164,7 @@ export async function avvia(bottoni) {
   const costruiti = {};
   const modello = new Group(); scena.add(modello);
   const stati = bottoni.map((btn) => {
-    const nome = 'toggle';
+    const nome = 'manopola';
     if (!costruiti[nome]) { const m = (modelli[nome] || modelli.toggle)(); m.gruppo.visible = false; modello.add(m.gruppo); costruiti[nome] = m; }
     const on = btn.getAttribute('aria-checked') === 'true';
     const c2 = btn.querySelector('canvas');
@@ -145,7 +182,7 @@ export async function avvia(bottoni) {
     const S = st.S;
     Object.values(costruiti).forEach((m) => { m.gruppo.visible = m === st.m; });
     st.m.applica(S);
-    modello.rotation.set(0.27 + S.ty, -0.48 + S.tx, 0);
+    modello.rotation.set(0.42 + S.ty, -0.5 + S.tx, 0);
     const ar = st.w / st.h, fov = (camera.fov * Math.PI) / 180;
     camera.aspect = ar;
     const hV = st.m.h * (st.h / (st.h - st.margine * 2)) * 1.04, wV = st.m.w * (st.w / (st.w - st.margine * 2)) * 1.04;
@@ -176,7 +213,7 @@ export async function avvia(bottoni) {
     gsap.killTweensOf(S, 'v,press,shake,glow');
     if (reduce) { S.v = acceso ? 1 : 0; S.press = 0; S.glow = acceso ? 1 : 0; st.sporco = true; sveglia(); return; }
     // la leva si sposta piano e con decisione, senza contraccolpi
-    gsap.to(S, { press: 0, duration: 0.25, ease: 'power2.out', onUpdate: up });
+    gsap.to(S, { press: 0, duration: 0.3, ease: 'power2.out', onUpdate: up });
     gsap.to(S, { v: acceso ? 1 : 0, duration: cfg.durata, ease: cfg.ease, onUpdate: up });
     if (acceso) {
       gsap.timeline({ onUpdate: up, delay: cfg.durata * 0.55 })
