@@ -1,12 +1,12 @@
 :root {
   --giallo: #FFB52E;
   --antracite: #0B1220;
-  --grigio-chiaro: #DCE4F0;
-  --bianco: #F2F6FC;
+  --grigio-chiaro: #E2E8F1;
+  --bianco: #F5F8FC;
 
   /* derivati dai quattro colori del biglietto */
-  --antracite-fondo: #0A0F1A;      /* antracite più scuro, per il fondo "di sera" */
-  --antracite-rialzo: #1A2336;
+  --antracite-fondo: #202A3C;      /* antracite più scuro, per il fondo "di sera" */
+  --antracite-rialzo: #2D3A52;
   --giallo-caldo: rgba(229, 176, 79, 0.55);
   --testo-sul-scuro: #EAF0FA;
   --testo-secondario-scuro: #A9B8D2;
@@ -20,6 +20,7 @@
   --bianco-freddo: #E8EEF8;
   --blu: #4DA3FF;
   --blu-intenso: #2F7BFF;
+  --acciaio-chiaro: #D3DCEA;
   --ciano: #3BE3FF;               /* plasma: dettagli tecnici, focus, stato di attesa */
   --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 

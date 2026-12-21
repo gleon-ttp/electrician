@@ -1,7 +1,7 @@
 ---
 // Raccordo tra sezioni: onda del biglietto con un cavo giallo sulla cresta.
 // `da` = tono della sezione sopra, `a` = tono della sezione sotto.
-interface Props { da: 'scuro' | 'chiaro' | 'grigio' | 'giallo'; a: 'scuro' | 'chiaro' | 'grigio' | 'giallo'; cavo?: boolean }
+interface Props { da: 'scuro' | 'chiaro' | 'grigio' | 'giallo' | 'acciaio'; a: 'scuro' | 'chiaro' | 'grigio' | 'giallo' | 'acciaio'; cavo?: boolean }
 const { da, a, cavo = true } = Astro.props;
 const percorso = 'M-20 24 C 140 0, 280 0, 400 24 S 660 48, 800 24 S 1060 0, 1200 24 S 1340 48, 1420 24';
 ---

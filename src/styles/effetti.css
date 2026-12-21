@@ -13,9 +13,9 @@ main { position: relative; }
 .led__barra { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, #34405a 0 7px, #1d2638 7px 12px); }
 .led__barra::after { content: ''; position: absolute; inset: 0; transform-origin: left center;
   background: repeating-linear-gradient(90deg, #fff4d6 0 7px, #e9bd62 7px 12px);
-  box-shadow: 0 0 14px 3px rgba(255, 214, 140, 0.75), 0 0 44px 10px rgba(229, 176, 79, 0.3); }
+  box-shadow: 0 0 8px 1px rgba(255, 214, 140, 0.5); }
 .led__luce { position: absolute; left: 0; right: 0; top: 6px; height: min(60vw, 380px);
-  background: linear-gradient(to bottom, rgba(255, 224, 160, 0.2), rgba(229, 176, 79, 0.07) 45%, rgba(229, 176, 79, 0)); }
+  background: linear-gradient(to bottom, rgba(255, 224, 160, 0.1), rgba(229, 176, 79, 0)); }
 
 /* raccordo a onda con cavo */
 .onda { height: clamp(28px, 4vw, 48px); margin-block: -1px; line-height: 0; }
@@ -23,10 +23,12 @@ main { position: relative; }
 .onda.da-scuro { background: var(--antracite-fondo); }
 .onda.da-chiaro { background: var(--bianco); }
 .onda.da-giallo { background: var(--giallo); }
+.onda.da-acciaio { background: var(--acciaio-chiaro); }
 .onda.da-grigio { background: var(--grigio-chiaro); }
 .onda.a-scuro .onda__fondo { fill: var(--antracite-fondo); }
 .onda.a-chiaro .onda__fondo { fill: var(--bianco); }
 .onda.a-giallo .onda__fondo { fill: var(--giallo); }
+.onda.a-acciaio .onda__fondo { fill: var(--acciaio-chiaro); }
 .onda.a-grigio .onda__fondo { fill: var(--grigio-chiaro); }
 .onda__cavo, .onda__corrente { fill: none; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
 .onda__cavo { stroke-width: 2px; stroke: var(--giallo); }
@@ -42,36 +44,18 @@ main { position: relative; }
   @keyframes corrente { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
 
   /* sezioni "spente" finché non entrano in vista, poi accensione a sfarfallio, una volta sola */
-  .js [data-accendi] > .dentro { transition: opacity 600ms var(--ease), filter 600ms var(--ease); }
-  .js [data-accendi]:not(.acceso) > .dentro { opacity: 0.42; filter: brightness(0.8); }
-  /* bagliore lungo il bordo sinistro: la luce arriva dal cavo */
-  .js [data-accendi]:not(.giallo)::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0;
-    background: linear-gradient(90deg, rgba(77, 163, 255, 0.16), rgba(77, 163, 255, 0) 26%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); }
-  .js [data-accendi].acceso::before { animation: bagliore 1400ms ease-out 80ms forwards; }
-  .js [data-accendi].chiaro.acceso::before { background: linear-gradient(90deg, rgba(47, 123, 255, 0.12), rgba(47, 123, 255, 0) 22%); }
-  @keyframes bagliore { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0.55; } }
-  .js [data-accendi] > .dentro { position: relative; z-index: 1; }
+  /* Stato di ogni sezione: spenta (testo attenuato) o accesa. Le parole cambiano al passaggio della linea di luce:
+     accendendo con un'animazione, spegnendo con una transizione, entrambe con il ritardo --d calcolato in effetti.js. */
+  .js [data-accendi] .p { --tinta: #8cc4ff; transition: opacity 700ms ease var(--d, 0ms); }
+  .js .chiaro .p, .js .grigio .p, .js .acciaio .p { --tinta: #1f5fd6; }
+  .js [data-accendi]:not(.acceso) .p { opacity: 0.3; }
+  .js [data-accendi]:not(.acceso) .dentro :is(img, svg, .modulo, .recapiti__icona, .passo__nodo) { opacity: 0.35; }
+  .js [data-accendi] .dentro :is(img, svg, .modulo, .recapiti__icona, .passo__nodo) { transition: opacity 900ms ease; }
+  .js [data-accendi].acceso.fiamma .p { animation: parola-su 800ms ease-out var(--d, 0ms) both; transition: none; }
+  @keyframes parola-su { 0% { opacity: 0.3; } 35% { opacity: 1; color: var(--tinta); } 100% { opacity: 1; } }
+  .js [data-accendi].spegnendo .dentro :is(img, svg, .modulo, .recapiti__icona, .passo__nodo) { transition-delay: 400ms; }
 
-  /* parole: quando un filamento arriva al loro blocco si accendono una dopo l'altra */
-  .js .fiamma .p { animation: parola-accesa 900ms ease-out var(--d, 0ms) both; }
-  @keyframes parola-accesa {
-    0% { opacity: 0.16; text-shadow: none; }
-    35% { opacity: 1; color: #fff; text-shadow: 0 0 14px rgba(90, 170, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9); }
-    100% { opacity: 1; text-shadow: 0 0 0 rgba(90, 170, 255, 0); }
-  }
-  .js .chiaro.fiamma .p, .js .grigio.fiamma .p { animation-name: parola-accesa-chiara; }
-  @keyframes parola-accesa-chiara {
-    0% { opacity: 0.14; text-shadow: none; }
-    35% { opacity: 1; text-shadow: 0 0 12px rgba(47, 123, 255, 0.75), 0 0 2px rgba(47, 123, 255, 0.9); }
-    100% { opacity: 1; text-shadow: 0 0 0 rgba(47, 123, 255, 0); }
-  }
-  .js .giallo.fiamma .p { animation-name: parola-accesa-gialla; }
-  @keyframes parola-accesa-gialla {
-    0% { opacity: 0.14; text-shadow: none; }
-    35% { opacity: 1; text-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.9); }
-    100% { opacity: 1; text-shadow: 0 0 0 rgba(255, 255, 255, 0); }
-  }
+  .js [data-accendi] > .dentro { position: relative; z-index: 1; }
 
   /* pulsanti: scatto da interruttore */
   .pulsante .tasto { transition: transform 120ms steps(2, end), background-color 120ms, color 120ms; }

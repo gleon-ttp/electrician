@@ -6,7 +6,7 @@ import { accentoUltima } from '../lib/testo';
 const t = testi.comeLavoriamo;
 ---
 <section class="sezione grigio" id="come-lavoriamo" aria-labelledby="titolo-come" data-accendi>
-  <Interruttore nome={t.titolo} modello="toggle" />
+  <Interruttore nome={t.titolo} />
   <div class="contenitore dentro come__griglia">
     <div class="come__testa">
       <h2 id="titolo-come">{accentoUltima(t.titolo).inizio} <span class="accento">{accentoUltima(t.titolo).ultima}</span></h2>

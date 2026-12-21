@@ -31,7 +31,7 @@
 .lampadina { position: relative; z-index: 2; height: min(36svh, 320px); aspect-ratio: 196 / 324; cursor: grab; touch-action: pan-y; }
 .lampadina:active { cursor: grabbing; }
 .lampadina::before { content: ''; position: absolute; left: 50%; bottom: 99%; width: 2px; height: 100vh; margin-left: -1px; background: linear-gradient(to top, var(--antracite-rialzo), rgba(26, 35, 54, 0.3)); pointer-events: none; }
-.lampadina::after { content: ''; position: absolute; left: 50%; top: 46%; width: 230%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(229, 176, 79, 0.2), transparent 60%); pointer-events: none; z-index: -1; transition: opacity 900ms ease; }
+
 .lampadina__svg, .lampadina__3d { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lampadina__svg { pointer-events: none; }
 .lampadina__3d { opacity: 0; transition: opacity 300ms var(--ease); }
@@ -40,10 +40,9 @@
 .lamp-attesa .lampadina__svg { opacity: 0; }
 
 /* intro: tutto spento finché la lampadina non si accende */
-.intro:not(.hero-acceso) .hero { background-color: #05070d; }
+.intro:not(.hero-acceso) .hero { background-color: #131b29; }
 .intro:not(.hero-acceso) .hero__titolo span { color: #1b2538; }
 .hero__titolo .accento-hero { color: var(--giallo); display: inline; }
-.intro:not(.hero-acceso) .lampadina::after { opacity: 0; }
 .intro:not(.hero-acceso) .lampadina__svg { filter: brightness(0.3); }
 
 .hero__basso { position: relative; z-index: 3; display: grid; gap: 14px; align-items: end; }
@@ -119,12 +118,12 @@
 .tasto-giro svg { width: 24px; height: 24px; }
 .tasto-giro:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 rgba(0, 0, 0, 0.3); }
 .tasto-giro:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
-@media (hover: hover) { .tasto-giro:hover:not(:disabled) { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), 0 0 26px var(--giallo-caldo); } }
+
 .carosello__centro { display: grid; justify-items: center; gap: 4px; min-width: 0; }
 .spie { display: flex; gap: 2px; }
 .spia { position: relative; width: 28px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .spia::before { content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 6px; margin: -3px 0 0 -10px; border-radius: 3px; background: #34405a; transition: background-color 250ms, box-shadow 250ms, width 250ms, margin 250ms; }
-.spia.accesa::before { width: 26px; margin-left: -13px; background: #ffe7a8; box-shadow: 0 0 10px 2px rgba(255, 214, 140, 0.85), 0 0 24px 4px rgba(229, 176, 79, 0.4); }
+.spia.accesa::before { width: 26px; margin-left: -13px; background: var(--giallo); }
 .contatore { font-weight: 700; font-stretch: 90%; color: var(--testo-secondario-scuro); font-variant-numeric: tabular-nums; min-height: 1.6em; }
 
 .lightbox { margin: auto; padding: 0; border: 0; background: transparent; color: var(--testo-sul-scuro); max-width: 100vw; max-height: 100dvh; width: 100vw; height: 100dvh; overflow: hidden; }
@@ -209,10 +208,10 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .interruttore.pronto .interruttore__base { display: none; }
 .interruttore:focus-visible { outline: 3px solid var(--ciano); outline-offset: 5px; }
 .interruttore__stato { display: grid; gap: 2px; line-height: 1.2; max-width: 22ch; }
-.interruttore__stato strong { font-weight: 800; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acciaio); }
+.interruttore__stato strong { font-weight: 600; font-size: 1.15rem; color: var(--acciaio); }
 .interruttore-riga.acceso .interruttore__stato strong { color: var(--blu); }
-.chiaro .interruttore__stato strong, .grigio .interruttore__stato strong { color: #56627a; }
-.chiaro .interruttore-riga.acceso .interruttore__stato strong, .grigio .interruttore-riga.acceso .interruttore__stato strong { color: #1f5fd6; }
+.chiaro .interruttore__stato strong, .grigio .interruttore__stato strong, .acciaio .interruttore__stato strong { color: #56627a; }
+.chiaro .interruttore-riga.acceso .interruttore__stato strong, .grigio .interruttore-riga.acceso .interruttore__stato strong, .acciaio .interruttore-riga.acceso .interruttore__stato strong { color: #1f5fd6; }
 .giallo .interruttore__stato strong, .giallo .interruttore-riga.acceso .interruttore__stato strong { color: var(--antracite); }
 .interruttore__stato span { font-size: 0.95rem; opacity: 0.85; }
 
@@ -223,29 +222,8 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .interruttore.acceso .interruttore__leva { transform: translateY(-86%) rotate(-24deg); }
 .interruttore.acceso .interruttore__anello { box-shadow: 0 0 14px 3px rgba(255, 181, 46, 0.8); }
 
-/* ---------- prototipo: sezione Servizi in versione "notte" con interruttore premium ---------- */
-.servizi-notte { background: var(--antracite-fondo); color: var(--bianco-freddo); }
-.servizi-notte .intro { color: var(--acciaio); }
-.servizi-notte .servizi__elenco { border-top-color: rgba(142, 153, 171, 0.45); }
-.servizi-notte .servizio { border-bottom-color: rgba(142, 153, 171, 0.2); }
-.servizi-notte .servizio__icona { color: var(--blu); }
-.servizi-notte .servizio p { color: var(--acciaio); }
-.interruttore[data-modello='toggle'] { --iw: 92px; --ih: 140px; }
-.interruttore[data-modello='magnetotermico'] { --iw: 66px; --ih: 124px; }
-.interruttore[data-modello='manopola'] { --iw: 118px; --ih: 118px; }
-.interruttore[data-modello='pulsante'] { --iw: 108px; --ih: 108px; }
-.interruttore[data-modello='doppio'] { --iw: 112px; --ih: 112px; }
-@media (min-width: 900px) {
-  .interruttore[data-modello='toggle'] { --iw: 112px; --ih: 171px; }
-  .interruttore[data-modello='magnetotermico'] { --iw: 80px; --ih: 150px; }
-  .interruttore[data-modello='manopola'] { --iw: 142px; --ih: 142px; }
-  .interruttore[data-modello='pulsante'] { --iw: 130px; --ih: 130px; }
-  .interruttore[data-modello='doppio'] { --iw: 136px; --ih: 136px; }
-}
 .interruttore[data-premium] .interruttore__3d { left: -22px; top: -22px; width: calc(100% + 44px); height: calc(100% + 44px); }
 .interruttore[data-premium]:focus-visible { outline-color: var(--blu); }
-.servizi-notte .interruttore__stato strong { color: var(--acciaio); }
-.servizi-notte .interruttore-riga.acceso .interruttore__stato strong { color: var(--blu); }
 /* segnaposto in attesa del 3D: una placca d'acciaio, niente animazioni finte */
 .interruttore[data-premium] .interruttore__base { background: linear-gradient(135deg, #848b96, #5d636d 45%, #7b828d); box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(255, 255, 255, 0.18); border-radius: 8px; }
 .interruttore[data-premium] .interruttore__anello { top: 50%; box-shadow: none; background: radial-gradient(circle, #05070b 55%, #b9c1cf 57% 72%, #4b5260 74%); }

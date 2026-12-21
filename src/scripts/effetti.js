@@ -16,9 +16,14 @@ const accendi = (el) => {
   el.classList.add('acceso');
   if (el.hasAttribute('data-accendi')) {
     el.dispatchEvent(new CustomEvent('sezione-accesa')); // l'interruttore della sezione si porta su ON
-    accendiLettere(el);
+    accendiLettere(el, true);
+    el.classList.add('fiamma');
+    clearTimeout(el.__fineFiamma);
+    el.__fineFiamma = setTimeout(() => el.classList.remove('fiamma'), 6000);
   }
 };
+// All'inizio è tutto spento: solo la prima sezione si accende da sola. Le altre aspettano che l'utente prema l'interruttore.
+const accendiAuto = (el) => { if (el.hasAttribute('data-accendi') && el.id !== 'servizi') return; accendi(el); };
 
 function accendiHero() {
   if (window.__lampadaAccesa) return;
@@ -58,41 +63,57 @@ function preparaParole(sezione) {
 }
 if (!reduce) document.querySelectorAll('[data-accendi]').forEach(preparaParole);
 
-// Accensione di una sezione: dal filo partono vari filamenti verso ogni blocco di testo; quando un filamento arriva,
-// le parole di quel blocco si accendono una dopo l'altra. Restituisce i filamenti da disegnare sul canvas.
+// Accensione (o spegnimento) di una sezione: una sola linea di luce parte dal filo, entra nella prima frase e la segue
+// riga per riga, parola per parola, passando poi alla frase successiva. Le parole si accendono (o si spengono)
+// al passaggio. `filamenti` contiene i percorsi da disegnare sul canvas.
 const filamenti = [];
-function accendiLettere(sezione) {
+function accendiLettere(sezione, acceso) {
   if (reduce || !sezione.__parole || !sezione.__parole.length) return;
   const sw = sezione.querySelector('[data-interruttore]');
   const rs = sw ? sw.getBoundingClientRect() : sezione.getBoundingClientRect();
-  const y0 = (sw ? rs.top + rs.height / 2 : rs.top + 40) + scrollY;
-  const ora = performance.now();
-  // raggruppa le parole per blocco (l'elemento che le contiene)
-  const blocchi = new Map();
+  const origine = [cxPagina(), (sw ? rs.top + rs.height / 2 : rs.top + 40) + scrollY];
+  // righe di testo in ordine di lettura
+  const righe = [];
+  const perBlocco = new Map();
   for (const sp of sezione.__parole) {
-    const b = sp.parentElement.closest('.p') ? sp.parentElement.closest('.p').parentElement : sp.parentElement;
-    if (!blocchi.has(b)) blocchi.set(b, []);
-    blocchi.get(b).push(sp);
+    const r = sp.getBoundingClientRect();
+    const blocco = sp.parentElement.closest('.p') ? sp.parentElement.closest('.p').parentElement : sp.parentElement;
+    const lista = perBlocco.get(blocco) || [];
+    perBlocco.set(blocco, lista);
+    let riga = lista[lista.length - 1];
+    if (!riga || Math.abs(r.top - riga.top) > 6) { riga = { top: r.top, parole: [] }; lista.push(riga); righe.push(riga); }
+    riga.parole.push({ sp, r });
   }
-  sezione.classList.remove('fiamma');
-  let n = 0;
-  for (const [, parole] of blocchi) {
-    const r = parole[0].getBoundingClientRect();
-    const x1 = r.left + scrollX - 6, y1 = r.top + r.height / 2 + scrollY;
-    const dist = Math.max(0, y1 - y0);
-    const ritardo = 90 + Math.min(900, dist * 0.5) + (n % 4) * 40;   // più lontano, più tardi
-    const durata = 380 + Math.min(500, dist * 0.18);
-    const visibile = r.bottom > -120 && r.top < innerHeight + 120 && r.right > 0 && r.left < innerWidth;
-    if (visibile) filamenti.push({ x1, y1, y0, t0: ora + ritardo, dur: durata, fine: ora + ritardo + durata, spinta: ((n % 5) - 2) * 0.05 });
-    const arrivo = ritardo + durata;
-    parole.forEach((sp, k) => sp.style.setProperty('--d', `${Math.round(arrivo + Math.min(k, 40) * 24)}ms`));
-    n++;
+  const vh = innerHeight;
+  const v = 1500; // px al secondo lungo le righe
+  const segmenti = [];
+  let t = 0, px = origine[0], py = origine[1];
+  const aggiungi = (x1, y1, velocita) => {
+    const d = Math.hypot(x1 - px, y1 - py); if (d < 1) return;
+    const dt = d / velocita;
+    segmenti.push({ x0: px, y0: py, x1, y1, t0: t, t1: t + dt });
+    t += dt; px = x1; py = y1;
+  };
+  const ritardi = [];
+  const fuori = [];
+  for (const riga of righe) {
+    const w0 = riga.parole[0].r, w1 = riga.parole[riga.parole.length - 1].r;
+    const y = w0.bottom + scrollY - 1;
+    if (w0.bottom < 0 || w0.top > vh) { fuori.push(riga); continue; }
+    aggiungi(w0.left + scrollX - 5, y, v * 2.6);        // salto fino all'inizio della riga (veloce)
+    const tInizio = t;
+    aggiungi(w1.right + scrollX + 3, y, v);              // percorre la riga
+    const dur = Math.max(1e-3, t - tInizio), L = (w1.right - w0.left) + 8;
+    for (const { sp, r } of riga.parole) ritardi.push([sp, tInizio + dur * (((r.left + r.right) / 2 - w0.left) / L)]);
   }
-  void sezione.offsetWidth; // riavvia l'animazione CSS
-  sezione.classList.add('fiamma');
-  clearTimeout(sezione.__fineFiamma);
-  sezione.__fineFiamma = setTimeout(() => sezione.classList.remove('fiamma'), 3800);
+  const tFine = t;
+  for (const riga of fuori) for (const { sp } of riga.parole) ritardi.push([sp, tFine + 0.2]);
+  if (!acceso) { sezione.classList.add('spegnendo'); clearTimeout(sezione.__fineSpegni); sezione.__fineSpegni = setTimeout(() => sezione.classList.remove('spegnendo'), (tFine + 1.4) * 1000); }
+  for (const [sp, tw] of ritardi) sp.style.setProperty('--d', `${Math.round(tw * 1000)}ms`);
+  if (segmenti.length) filamenti.push({ segmenti, t0: performance.now(), tot: tFine, acceso });
+  return tFine;
 }
+function cxPagina() { return Math.min(22, Math.max(5, innerWidth * 0.016)) + 1; }
 
 if (reduce || !main) {
   bersagli.forEach(accendi);
@@ -124,9 +145,17 @@ function avviaMiccia() {
   addEventListener('interruttore', (e) => {
     const { sezione, acceso, el } = e.detail;
     if (sezione) {
-      sezione.classList.toggle('acceso', acceso);
-      if (acceso) { restanti = restanti.filter((o) => o.el !== sezione); accendiLettere(sezione); }
-      else sezione.classList.remove('fiamma');
+      restanti = restanti.filter((o) => o.el !== sezione);
+      accendiLettere(sezione, acceso); // prima si calcolano i ritardi, poi si cambia lo stato
+      if (acceso) {
+        sezione.classList.remove('fiamma'); void sezione.offsetWidth;
+        sezione.classList.add('acceso', 'fiamma');
+        clearTimeout(sezione.__fineFiamma);
+        sezione.__fineFiamma = setTimeout(() => sezione.classList.remove('fiamma'), 6000);
+        if (sezione === elLavori) setTimeout(() => avviaGiro(elLavori.querySelector('.slide.attiva .slide__apri')), 2400);
+      } else {
+        sezione.classList.remove('acceso', 'fiamma');
+      }
     }
     const r = el.getBoundingClientRect();
     pulsiSw.push({ y: r.top + r.height / 2 + scrollY, t: 0, su: !acceso });
@@ -224,9 +253,9 @@ function avviaMiccia() {
   else { addEventListener('lampada-pronta', () => setTimeout(parteIntro, 450), { once: true }); setTimeout(parteIntro, 4500); }
 
   const strati = [[7, 0.1, '#e5b04f'], [3.4, 0.28, '#e5a13d'], [1.5, 0.95, '#ffd98a'], [0.7, 1, '#fff6e0']];
-  const stratiBlu = [[7, 0.09, '#2f7bff'], [3.4, 0.26, '#4da3ff'], [1.5, 0.95, '#bfe0ff'], [0.7, 1, '#f4faff']];
+  const stratiBlu = [[5, 0.08, '#2f7bff'], [3, 0.2, '#2f7bff'], [1.5, 0.95, '#3d8bff'], [0.6, 0.9, '#eaf4ff']];
   const traccia = (pts, alfa = 1, blu = false) => {
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = blu ? 'source-over' : 'lighter';
     ctx.lineJoin = 'round';
     for (const [w, a, c] of (blu ? stratiBlu : strati)) {
       ctx.strokeStyle = c; ctx.globalAlpha = a * alfa; ctx.lineWidth = w;
@@ -278,11 +307,11 @@ function avviaMiccia() {
 
   // filo laterale: un conduttore LED premium, sottile. Blu-bianco, più chiaro verso la testa, alone discretissimo.
   const tracciaCavo = (y0, y1) => {
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'source-over';
     ctx.lineCap = 'butt';
     const g = ctx.createLinearGradient(0, y1 - Math.min(180, y1 - y0), 0, y1);
-    g.addColorStop(0, 'rgba(64,140,255,0.85)'); g.addColorStop(1, 'rgba(226,241,255,1)');
-    const livelli = [[6, 0.05, '#2f7bff'], [3, 0.13, '#4da3ff'], [1.5, 0.9, g], [0.6, 0.85, '#f4faff']];
+    g.addColorStop(0, 'rgba(47,123,255,0.95)'); g.addColorStop(1, 'rgba(120,184,255,1)');
+    const livelli = [[2.8, 0.3, '#0b1220'], [5, 0.06, '#2f7bff'], [1.6, 1, g], [0.6, 0.85, '#f4faff']];
     for (const [w, a, c] of livelli) {
       ctx.strokeStyle = c; ctx.globalAlpha = a; ctx.lineWidth = w;
       ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y1); ctx.stroke();
@@ -294,7 +323,7 @@ function avviaMiccia() {
   const guaina = (y0, y1, sy) => {
     ctx.globalCompositeOperation = 'source-over';
     ctx.lineCap = 'butt';
-    ctx.strokeStyle = 'rgba(54, 64, 82, 0.95)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(70, 82, 104, 0.95)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y1); ctx.stroke();
     ctx.strokeStyle = 'rgba(176, 192, 220, 0.5)'; ctx.lineWidth = 0.6;
     ctx.beginPath(); ctx.moveTo(cx - 0.6, y0); ctx.lineTo(cx - 0.6, y1); ctx.stroke();
@@ -370,8 +399,7 @@ function avviaMiccia() {
     if (restanti.length && fase === 'normale') {
       restanti = restanti.filter((o) => {
         if (o.y > testa) return true;
-        accendi(o.el);
-        if (o.el === elLavori) setTimeout(() => avviaGiro(elLavori.querySelector('.slide.attiva .slide__apri')), 700);
+        accendiAuto(o.el);
         return false;
       });
     }
@@ -396,8 +424,8 @@ function avviaMiccia() {
           p.y += (470 + velScroll * 0.2) * dt;
           if (p.y >= fine || p.y > H) { impulsi.splice(i, 1); continue; }
           const g = ctx.createLinearGradient(0, p.y - 34, 0, p.y);
-          g.addColorStop(0, 'rgba(120,180,255,0)'); g.addColorStop(1, `rgba(228,243,255,${(0.85 * p.a).toFixed(2)})`);
-          ctx.globalCompositeOperation = 'lighter';
+          g.addColorStop(0, 'rgba(47,123,255,0)'); g.addColorStop(1, `rgba(90,160,255,${(0.9 * p.a).toFixed(2)})`);
+          ctx.globalCompositeOperation = 'source-over';
           ctx.strokeStyle = g; ctx.lineWidth = 1.9;
           ctx.beginPath(); ctx.moveTo(cx, p.y - 34); ctx.lineTo(cx, p.y); ctx.stroke();
         }
@@ -414,16 +442,16 @@ function avviaMiccia() {
       ctx.strokeStyle = 'rgba(70, 82, 104, 0.95)'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(r.left, y); ctx.stroke();
       if (lum > 0.02) {
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
         const x1 = cx + (r.left - cx) * Math.min(1, lum * 1.25);
-        for (const [w, a, c] of [[4, 0.1, '#2f7bff'], [1.4, 0.85, '#8cc4ff'], [0.6, 0.9, '#f4faff']]) {
+        for (const [w, a, c] of [[4, 0.08, '#2f7bff'], [1.6, 0.95, '#3d8bff'], [0.6, 0.9, '#eaf4ff']]) {
           ctx.strokeStyle = c; ctx.globalAlpha = a * lum; ctx.lineWidth = w;
           ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(x1, y); ctx.stroke();
         }
         ctx.globalAlpha = 1;
       }
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = lum > 0.3 ? '#ffe7a8' : '#7d8aa3';
+      ctx.fillStyle = lum > 0.3 ? '#3d8bff' : '#7d8aa3';
       ctx.beginPath(); ctx.arc(cx, y, 2.1, 0, 6.2832); ctx.fill(); // nodo di collegamento sul filo
     }
     for (let i = pulsiSw.length - 1; i >= 0; i--) {
@@ -434,49 +462,51 @@ function avviaMiccia() {
       const k = p.t / dur, d = (p.su ? -1 : 1) * 360 * (1 - Math.pow(1 - k, 2));
       const y = p.y - sy + d, dir = p.su ? 1 : -1;
       const g = ctx.createLinearGradient(0, y + dir * 60, 0, y);
-      g.addColorStop(0, 'rgba(120,180,255,0)'); g.addColorStop(1, `rgba(228,243,255,${((p.su ? 0.45 : 0.95) * (1 - k)).toFixed(2)})`);
-      ctx.globalCompositeOperation = 'lighter';
+      g.addColorStop(0, 'rgba(47,123,255,0)'); g.addColorStop(1, `rgba(70,146,255,${((p.su ? 0.5 : 0.95) * (1 - k)).toFixed(2)})`);
+      ctx.globalCompositeOperation = 'source-over';
       ctx.strokeStyle = g; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(cx, y + dir * 60); ctx.lineTo(cx, y); ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
 
-    // filamenti: dal filo laterale verso ogni blocco di testo della sezione appena accesa
+    // linea di luce che segue le frasi: una testa luminosa con una breve coda
     if (filamenti.length) {
       const adesso = performance.now();
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      for (let i = filamenti.length - 1; i >= 0; i--) {
-        const f = filamenti[i];
-        if (adesso > f.fine + 450) { filamenti.splice(i, 1); continue; }
-        if (adesso < f.t0) continue;
-        const u = Math.min(1, (adesso - f.t0) / f.dur), e = 1 - Math.pow(1 - u, 3);
-        const alfa = adesso <= f.fine ? 1 : Math.max(0, 1 - (adesso - f.fine) / 450);
-        const x0 = cx, ya = f.y0 - sy, x1 = f.x1 - scrollX, y1 = f.y1 - sy, dx = x1 - x0, dy = y1 - ya;
-        const c1x = x0 + dx * 0.6, c1y = ya + dy * (0.12 + f.spinta), c2x = x1 - dx * 0.18, c2y = y1 - dy * 0.04;
+      const tratto = (f, ta, tb) => {
         const pts = [];
-        const N = 28;
-        for (let k = 0; k <= N; k++) {
-          const t = (k / N) * e, m = 1 - t;
-          pts.push([m * m * m * x0 + 3 * m * m * t * c1x + 3 * m * t * t * c2x + t * t * t * x1, m * m * m * ya + 3 * m * m * t * c1y + 3 * m * t * t * c2y + t * t * t * y1]);
+        for (const sg of f.segmenti) {
+          if (sg.t1 <= ta || sg.t0 >= tb) continue;
+          const a = Math.max(ta, sg.t0), b = Math.min(tb, sg.t1), d = sg.t1 - sg.t0;
+          const pt = (t) => [sg.x0 + (sg.x1 - sg.x0) * ((t - sg.t0) / d) - scrollX, sg.y0 + (sg.y1 - sg.y0) * ((t - sg.t0) / d) - sy];
+          if (!pts.length) pts.push(pt(a)); pts.push(pt(b));
         }
-        for (const [w, a, c] of [[4, 0.07, '#2f7bff'], [1.3, 0.8, '#a9d3ff'], [0.6, 0.9, '#ffffff']]) {
-          ctx.strokeStyle = c; ctx.globalAlpha = a * alfa; ctx.lineWidth = w;
-          ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+        return pts;
+      };
+      for (let i = filamenti.length - 1; i >= 0; i--) {
+        const f = filamenti[i], tt = (adesso - f.t0) / 1000;
+        if (tt > f.tot + 0.6) { filamenti.splice(i, 1); continue; }
+        const cur = Math.min(tt, f.tot), alfaFine = tt > f.tot ? Math.max(0, 1 - (tt - f.tot) / 0.6) : 1;
+        const fine = f.acceso ? 1 : 0.6;
+        for (const [da, a, k] of [[0.34, 0.24, 0.25], [0.24, 0.12, 0.55], [0.12, 0, 1]]) {
+          const pts = tratto(f, Math.max(0, cur - da), Math.max(0, cur - a));
+          if (pts.length < 2) continue;
+          for (const [w, al, c] of [[5, 0.1, '#2f7bff'], [1.8, 0.95, '#3d8bff'], [0.7, 0.9, '#eaf4ff']]) {
+            ctx.strokeStyle = c; ctx.globalAlpha = al * k * alfaFine * fine; ctx.lineWidth = w;
+            ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          }
         }
-        const [hx2, hy2] = pts[pts.length - 1];
-        if (u < 1) {
-          const g = ctx.createRadialGradient(hx2, hy2, 0, hx2, hy2, 9);
-          g.addColorStop(0, 'rgba(240,248,255,0.95)'); g.addColorStop(1, 'rgba(60,130,255,0)');
-          ctx.globalAlpha = 1; ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(hx2, hy2, 9, 0, 6.2832); ctx.fill();
-        } else if (!f.arrivato) {
-          f.arrivato = true;
-          for (let k = 0; k < 3; k++) scintille.push({ x: hx2, y: hy2, vx: rnd(-60, 120), vy: rnd(-90, 40), vita: rnd(0.25, 0.5), t: 0, s: rnd(0.8, 1.5), blu: true });
+        if (tt <= f.tot) {
+          const p = tratto(f, Math.max(0, cur - 0.01), cur); const h = p[p.length - 1];
+          if (h) {
+            const g = ctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], 8);
+            g.addColorStop(0, 'rgba(244,250,255,1)'); g.addColorStop(0.35, 'rgba(70,146,255,0.8)'); g.addColorStop(1, 'rgba(47,123,255,0)');
+            ctx.globalAlpha = fine; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h[0], h[1], 8, 0, 6.2832); ctx.fill();
+          }
         }
       }
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     }
 
     // miccia dell'intro: bordo alto, cavo, spirale attorno alla base
@@ -489,11 +519,11 @@ function avviaMiccia() {
     if (visibileTesta) {
       const discreta = fase === 'normale' && !giro; // sul filo l'effetto è sobrio; intro e giri restano come prima
       const sfarfalla = rnd(0.85, 1.2), R = (discreta ? 19 : 26) * sfarfalla;
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = fase === 'normale' ? 'source-over' : 'lighter';
       const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
       if (fase === 'normale') { // sul filo la luce è blu-bianca; l'intro intorno al logo resta ambra
-        g.addColorStop(0, 'rgba(244,250,255,1)'); g.addColorStop(0.18, `rgba(130,190,255,${discreta ? 0.7 : 0.85})`);
-        g.addColorStop(0.5, `rgba(50,120,255,${discreta ? 0.15 : 0.25})`); g.addColorStop(1, 'rgba(50,120,255,0)');
+        g.addColorStop(0, 'rgba(244,250,255,1)'); g.addColorStop(0.2, `rgba(70,146,255,${discreta ? 0.8 : 0.9})`);
+        g.addColorStop(0.55, `rgba(47,123,255,${discreta ? 0.12 : 0.2})`); g.addColorStop(1, 'rgba(47,123,255,0)');
       } else {
         g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.18, `rgba(255,214,120,${discreta ? 0.7 : 0.85})`);
         g.addColorStop(0.5, `rgba(229,150,40,${discreta ? 0.15 : 0.25})`); g.addColorStop(1, 'rgba(229,150,40,0)');
@@ -510,16 +540,16 @@ function avviaMiccia() {
         scintille.push({ x: hx, y: hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, vita: dis ? rnd(0.3, 0.7) : rnd(0.45, 1.0), t: 0, s: dis ? rnd(0.8, 1.6) : rnd(1, 2.3), blu: fase === 'normale' });
       }
     }
-    ctx.globalCompositeOperation = 'lighter';
     for (let i = scintille.length - 1; i >= 0; i--) {
       const p = scintille[i];
+      ctx.globalCompositeOperation = p.blu ? 'source-over' : 'lighter';
       p.t += dt;
       if (p.t >= p.vita) { scintille.splice(i, 1); continue; }
       const px = p.x, py = p.y;
       p.vy += 260 * dt; p.vx *= 0.99;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const k = p.t / p.vita;
-      ctx.strokeStyle = p.blu ? (k < 0.35 ? '#eef7ff' : k < 0.7 ? '#7dbaff' : '#2f6fd0') : (k < 0.35 ? '#fff0c0' : k < 0.7 ? '#ffb43d' : '#d0641a');
+      ctx.strokeStyle = p.blu ? (k < 0.35 ? '#8cc4ff' : k < 0.7 ? '#4d9aff' : '#2f6fd0') : (k < 0.35 ? '#fff0c0' : k < 0.7 ? '#ffb43d' : '#d0641a');
       ctx.globalAlpha = 1 - k;
       ctx.lineWidth = p.s * (1 - k * 0.5);
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(p.x, p.y); ctx.stroke();

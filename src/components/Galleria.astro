@@ -11,7 +11,7 @@ const t = testi.galleria;
 const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LED in cucina': 'fulmine', Fotovoltaico: 'sole' };
 ---
 <section class="sezione scuro lavori" id="lavori" aria-labelledby="titolo-lavori" data-accendi data-luce>
-  <Interruttore nome={t.titolo} modello="manopola" />
+  <Interruttore nome={t.titolo} />
   <!-- striscia LED sopra il titolo: si accende quando la miccia del filo a sinistra arriva qui -->
   <div class="led" aria-hidden="true"><span class="led__barra"></span><span class="led__luce"></span></div>
 

@@ -7,8 +7,8 @@ import { accentoUltima } from '../lib/testo';
 const comuni = zone.comuni.filter(ok);
 const testo = pulisci(zone.testo);
 ---
-<section class="sezione giallo" id="zone" aria-labelledby="titolo-zone" data-accendi>
-  <Interruttore nome={testi.zone.titolo} modello="doppio" />
+<section class="sezione acciaio" id="zone" aria-labelledby="titolo-zone" data-accendi>
+  <Interruttore nome={testi.zone.titolo} />
   <div class="contenitore dentro zone__griglia">
     <h2 id="titolo-zone">{accentoUltima(testi.zone.titolo).inizio} <span class="accento">{accentoUltima(testi.zone.titolo).ultima}</span></h2>
     <div>
