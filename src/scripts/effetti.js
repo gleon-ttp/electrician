@@ -145,6 +145,39 @@ function avviaMiccia() {
     ctx.globalAlpha = 1;
   };
 
+  // GIRO SULLA FOTO: a ogni cambio di foto nel carosello (avanti o indietro) la miccia lascia il filo a sinistra,
+  // fa un giro veloce attorno al riquadro della foto attiva e poi torna dov'era.
+  const elLavori = document.getElementById('lavori');
+  let giro = null; // { el, t0, stato: 'vai' | 'sosta' | 'torna', dur, ... }
+  let giroInAttesa = null;
+  const lunghezzaPunti = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return l; };
+  const tronca = (pts, d) => {
+    const out = [pts[0]];
+    let acc = 0;
+    for (let k = 1; k < pts.length; k++) {
+      const seg = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      if (acc + seg <= d) { out.push(pts[k]); acc += seg; continue; }
+      const f = (d - acc) / Math.max(1e-6, seg);
+      out.push([pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f]);
+      break;
+    }
+    return out;
+  };
+  // dal filo (all'altezza della testa) su fino al bordo alto del riquadro, poi il perimetro in senso orario
+  const percorsoGiro = (el, yh) => {
+    const r = el.getBoundingClientRect(), m = 5;
+    const L = r.left - m, R = r.right + m, T = r.top - m, B = r.bottom + m;
+    return [[cx, yh], [cx, T], [L, T], [R, T], [R, B], [L, B], [L, T]];
+  };
+  const avviaGiro = (el) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > H) return; // il riquadro non si vede: niente giro
+    if (fase !== 'normale' || giro) { giroInAttesa = el; return; }
+    giro = { el, t0: performance.now(), stato: 'vai', dur: 1, tot: 1 };
+  };
+  addEventListener('lavoro-attivo', (e) => { if (elLavori && elLavori.classList.contains('acceso')) avviaGiro(e.detail && e.detail.el); });
+
   const ciclo = (ora) => {
     const dt = Math.min(0.05, (ora - ultimo) / 1000);
     ultimo = ora;
@@ -163,6 +196,24 @@ function avviaMiccia() {
       testa += (bersaglio - testa) * (1 - Math.exp(-dt * 12)); // inseguimento morbido: niente scatti
       hx = cx; hy = testa - sy;
       ritmo = 18 + Math.min(velScroll, 3000) * 0.012;
+      if (giro) {
+        const yh = Math.max(80, Math.min(H - 20, hy));
+        const pts = percorsoGiro(giro.el, yh);
+        const tot = lunghezzaPunti(pts);
+        const dtG = (ora - giro.t0) / 1000;
+        const dVai = Math.min(1.3, Math.max(0.8, tot / 1700)), dSosta = 0.3, dTorna = dVai * 0.45;
+        let q; // frazione del percorso percorsa
+        if (dtG < dVai) { q = ease(dtG / dVai); giro.stato = 'vai'; }
+        else if (dtG < dVai + dSosta) { q = 1; giro.stato = 'sosta'; }
+        else if (dtG < dVai + dSosta + dTorna) { q = 1 - ease((dtG - dVai - dSosta) / dTorna); giro.stato = 'torna'; }
+        else { giro = null; }
+        if (giro) {
+          giro.traccia = tronca(pts, tot * q);
+          const ult = giro.traccia[giro.traccia.length - 1];
+          hx = ult[0]; hy = ult[1];
+          ritmo = giro.stato === 'sosta' ? 20 : 70;
+        } else if (giroInAttesa) { const el = giroInAttesa; giroInAttesa = null; setTimeout(() => avviaGiro(el), 120); }
+      }
     } else if (fase !== 'attesa') {
       const u = Math.min(1, (ora - t0) / 1000 / durate[fase]);
       const L = lun[lun.length - 1];
@@ -190,6 +241,7 @@ function avviaMiccia() {
       restanti = restanti.filter((o) => {
         if (o.y > testa) return true;
         accendi(o.el);
+        if (o.el === elLavori) setTimeout(() => avviaGiro(elLavori.querySelector('.slide.attiva .slide__apri')), 700);
         return false;
       });
     }
@@ -229,6 +281,8 @@ function avviaMiccia() {
     }
     // miccia dell'intro: bordo alto, cavo, spirale attorno alla base
     if (fase !== 'normale' && fase !== 'attesa' && percorsoVisibile.length > 1) traccia(percorsoVisibile.map(([x, y]) => [x, y + (sy0 - sy)]));
+
+    if (giro && giro.traccia && giro.traccia.length > 1) traccia(giro.traccia);
 
     // testa incandescente + scintille (niente archi: solo scintille)
     const visibileTesta = fase !== 'attesa' && hy > -30 && hy < H + 30 && !(fase === 'normale' && testa >= fondo - 0.5);

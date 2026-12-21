@@ -80,7 +80,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
     var succ = sezione.querySelector('.carosello [data-succ]');
     var cont = sezione.querySelector('.contatore');
     var dlg = document.getElementById('lightbox');
-    var attivo = -1, mosso = false;
+    var attivo = -1, mosso = false, ultimoInviato = -1, quiete = 0;
 
     slide.forEach(function (s) { var im = s.querySelector('img'); if (im) im.draggable = false; });
 
@@ -92,10 +92,21 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
       });
       return best;
     }
+    // a scroll fermo, se la foto attiva è cambiata, avvisa la miccia: fa un giro attorno al riquadro
+    function annuncia() {
+      clearTimeout(quiete);
+      quiete = setTimeout(function () {
+        if (attivo === ultimoInviato) return;
+        ultimoInviato = attivo;
+        var el = slide[attivo].querySelector('.slide__apri');
+        window.dispatchEvent(new CustomEvent('lavoro-attivo', { detail: { el: el, indice: attivo } }));
+      }, 170);
+    }
     function aggiorna() {
       var i = piuVicina();
       if (i === attivo) return;
       attivo = i;
+      annuncia();
       slide.forEach(function (s, k) { s.classList.toggle('attiva', k === i); });
       spie.forEach(function (b, k) { b.classList.toggle('accesa', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       cont.textContent = contatore.replace('{n}', i + 1).replace('{tot}', slide.length);
@@ -112,6 +123,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
       if (attesa) return; attesa = true;
       requestAnimationFrame(function () { attesa = false; aggiorna(); });
     }, { passive: true });
+    pista.addEventListener('scroll', function () { if (attivo !== ultimoInviato) annuncia(); }, { passive: true });
     prec.addEventListener('click', function () { vai(attivo - 1); });
     succ.addEventListener('click', function () { vai(attivo + 1); });
     spie.forEach(function (b, k) { b.addEventListener('click', function () { vai(k); }); });
