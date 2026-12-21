@@ -1,11 +1,11 @@
-// Interruttori premium in 3D, uno diverso per ogni sezione (data-modello):
-//   magnetotermico (Servizi), toggle (Come lavoriamo), manopola dimmer (Lavori), doppio tasto (Zone), pulsante (Contatti).
-// Metallo spazzolato, plastica, vetro nero, riflessi, ombre morbide, anelli luminosi blu elettrico.
-// Movimenti meccanici con GSAP. Un solo renderer WebGL fuori schermo; il risultato finisce nel canvas 2D del <button>.
+// Manopola dimmer 3D, la stessa in tutte e cinque le sezioni: placca nera avvitata al muro, manopola zigrinata,
+// scala di tacche luminose e anello blu. È un vero dimmer: angolo, tacche accese e intensità della luce sono lo stesso valore (S.v).
+// Il valore cambia con GSAP quando si preme (0 ↔ 100) e direttamente, senza tween, mentre si trascina o si usano le frecce.
+// Un solo renderer WebGL fuori schermo; il risultato finisce nel canvas 2D del <button>.
 import { gsap } from 'gsap';
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Mesh, InstancedMesh, Object3D, Shape, ExtrudeGeometry, CylinderGeometry, TorusGeometry, BoxGeometry,
-  LatheGeometry, PlaneGeometry, CircleGeometry, Vector2, CanvasTexture, RepeatWrapping, SRGBColorSpace, NoToneMapping, PCFShadowMap, PMREMGenerator,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Mesh, InstancedMesh, Object3D, CylinderGeometry, TorusGeometry, BoxGeometry,
+  PlaneGeometry, CircleGeometry, CanvasTexture, RepeatWrapping, SRGBColorSpace, NoToneMapping, PCFShadowMap, PMREMGenerator,
   MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShadowMaterial, AdditiveBlending, DirectionalLight, AmbientLight, PointLight,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -16,15 +16,6 @@ const tocco = matchMedia('(pointer: coarse)').matches;
 const BLU = 0x2f9bff;
 const lerp = (a, b, t) => a + (b - a) * t;
 
-function rettangoloArrotondato(w, h, r) {
-  const f = new Shape(), x = -w / 2, y = -h / 2;
-  f.moveTo(x + r, y);
-  f.lineTo(x + w - r, y); f.quadraticCurveTo(x + w, y, x + w, y + r);
-  f.lineTo(x + w, y + h - r); f.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  f.lineTo(x + r, y + h); f.quadraticCurveTo(x, y + h, x, y + h - r);
-  f.lineTo(x, y + r); f.quadraticCurveTo(x, y, x + r, y);
-  return f;
-}
 function texSpazzolato(ripeti = 0.014) {
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const x = c.getContext('2d');
@@ -40,18 +31,6 @@ function texSpazzolato(ripeti = 0.014) {
   t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(ripeti, ripeti);
   return t;
 }
-function texTesto(testo, colore = 'rgba(214,224,240,0.92)', w = 160, h = 72, px = 40) {
-  const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
-  const x = c.getContext('2d');
-  x.scale(2, 2);
-  x.font = `700 ${px}px "Manrope Variable", "Manrope", system-ui, sans-serif`;
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = 'rgba(0,0,0,0.7)'; x.fillText(testo, w / 2, h / 2 + 1.6);
-  x.fillStyle = colore; x.fillText(testo, w / 2, h / 2);
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
-
 export async function avvia(bottoni) {
   try { await document.fonts.load('700 40px "Manrope Variable"'); } catch { /* font di sistema */ }
 
@@ -74,42 +53,10 @@ export async function avvia(bottoni) {
   const acciaioScuro = new MeshPhysicalMaterial({ color: 0x3a3e46, metalness: 1, roughness: 0.38, roughnessMap: spazz, envMapIntensity: 1.0 });
   const nero = new MeshStandardMaterial({ color: 0x07090c, roughness: 0.82, metalness: 0.1 });
   const neroOpaco = new MeshPhysicalMaterial({ color: 0x0c0f14, roughness: 0.7, metalness: 0.15, clearcoat: 0.15, clearcoatRoughness: 0.6, envMapIntensity: 0.6 });
-  const cromo = new MeshStandardMaterial({ color: 0xf1f4fa, metalness: 1, roughness: 0.05, envMapIntensity: 1.9 });
   const emissivo = (colore = BLU) => new MeshStandardMaterial({ color: 0x06182b, roughness: 0.3, emissive: new Color(colore), emissiveIntensity: 0 });
 
   // ---- modelli: ognuno restituisce { gruppo, w, h, durata, ease, applica(S) } ----
   const modelli = {};
-
-  // TOGGLE (come lavoriamo): placca in acciaio con viti, incisioni ON/OFF, leva cromata
-  modelli.toggle = () => {
-    const g = new Group(), PW = 88, PH = 132, zTop = 15.2, INCL = 0.8;
-    const placca = new Mesh(new ExtrudeGeometry(rettangoloArrotondato(PW, PH, 9), { depth: 12, bevelEnabled: true, bevelThickness: 3.2, bevelSize: 3.2, bevelSegments: 6, curveSegments: 16 }), acciaio);
-    placca.castShadow = placca.receiveShadow = true; g.add(placca);
-    const incavo = new Mesh(new ExtrudeGeometry(rettangoloArrotondato(PW - 14, PH - 14, 5), { depth: 0.5, bevelEnabled: false, curveSegments: 12 }), new MeshPhysicalMaterial({ color: 0x2b3038, metalness: 0.9, roughness: 0.5, roughnessMap: spazz, envMapIntensity: 0.9 }));
-    incavo.position.z = zTop - 0.1; g.add(incavo);
-    const vite = (y, rot) => {
-      const v = new Group();
-      const t = new Mesh(new CylinderGeometry(4.6, 4.6, 1.6, 28), acciaioScuro); t.rotation.x = Math.PI / 2;
-      const a = new Mesh(new BoxGeometry(6.4, 1.1, 0.5), nero), b = new Mesh(new BoxGeometry(1.1, 6.4, 0.5), nero); a.position.z = b.position.z = 0.85;
-      v.add(t, a, b); v.position.set(0, y, zTop + 0.7); v.rotation.z = rot; return v;
-    };
-    g.add(vite(PH / 2 - 11, 0.5), vite(-PH / 2 + 11, -0.3));
-    const et = (testo, y) => { const m = new Mesh(new PlaneGeometry(34, 15.3), new MeshBasicMaterial({ map: texTesto(testo), transparent: true, depthWrite: false })); m.position.set(0, y, zTop + 0.45); return m; };
-    g.add(et(bottoni[0].dataset.tOn || 'ON', 40), et(bottoni[0].dataset.tOff || 'OFF', -40));
-    const profilo = [[16, 0], [17.4, 0.5], [24, 0.5], [25.6, 1.6], [25.6, 5.2], [24.2, 6.6], [19.5, 6.6], [17.6, 5.2], [17, 2.5]].map(([r, y]) => new Vector2(r, y));
-    const ghiera = new Mesh(new LatheGeometry(profilo, 72), acciaioScuro); ghiera.rotation.x = Math.PI / 2; ghiera.position.z = zTop; ghiera.castShadow = ghiera.receiveShadow = true; g.add(ghiera);
-    const pozzo = new Mesh(new CylinderGeometry(16.6, 16.6, 2.4, 48), nero); pozzo.rotation.x = Math.PI / 2; pozzo.position.z = zTop + 1.4; g.add(pozzo);
-    const anelloMat = emissivo();
-    const anello = new Mesh(new TorusGeometry(28.2, 1.3, 16, 96), anelloMat); anello.position.z = zTop + 1.1; g.add(anello);
-    const luce = new PointLight(BLU, 0, 150, 1.6); luce.position.z = zTop + 22; g.add(luce);
-    const perno = new Group(); perno.position.z = zTop + 4; g.add(perno);
-    const pl = [[6.2, 0], [5.2, 2], [3.5, 9], [2.9, 22], [2.8, 30], [3.6, 33.5], [5.0, 36.2], [5.3, 39], [4.5, 42], [2.6, 43.8], [0, 44.3]].map(([r, y]) => new Vector2(r, y * 1.3));
-    const leva = new Mesh(new LatheGeometry(pl, 56), cromo); leva.rotation.x = Math.PI / 2; leva.position.z = 2; leva.castShadow = true;
-    const colletto = new Mesh(new CylinderGeometry(7.2, 10.5, 7, 40), nero); colletto.rotation.x = Math.PI / 2; colletto.position.z = -1.2; colletto.castShadow = true;
-    perno.add(leva, colletto);
-    return { gruppo: g, w: PW + 34, h: PH + 40, durata: 1.05, ease: 'power2.inOut',
-      applica(S) { perno.rotation.x = INCL * (1 - 2 * S.v) * (1 - 0.42 * S.press); perno.position.z = zTop + 4 - S.press * 1.6; anelloMat.emissiveIntensity = S.glow * 1.8; luce.intensity = S.glow * 1400; } };
-  };
 
   // MANOPOLA / DIMMER: placca nera spessa montata sul muro, manopola zigrinata alta, scala luminosa, anello blu che illumina la placca
   modelli.manopola = () => {
@@ -152,7 +99,7 @@ export async function avvia(bottoni) {
     const anelloMat = emissivo();
     const anello = new Mesh(new TorusGeometry(40, 1.5, 14, 112), anelloMat); anello.position.z = z0 + 0.8; g.add(anello);
     const luce = new PointLight(BLU, 0, 200, 1.5); luce.position.z = z0 + 14; g.add(luce);
-    return { gruppo: g, w: L + 34, h: L + 40, muro: -8.05, durata: 1.5, ease: 'power2.inOut',
+    return { gruppo: g, w: L, h: L, durata: 1.5, ease: 'power2.inOut',
       applica(S) {
         manopola.rotation.z = (1 - 2 * S.v) * 2.356; manopola.scale.setScalar(1 - 0.03 * S.press); manopola.position.z = z0 - S.press * 1.4;
         for (let i = 0; i < N; i++) tacche.setColorAt(i, (i / (N - 1)) <= S.v + 1e-3 ? acceso.clone().multiplyScalar(0.6 + S.glow * 0.9) : spento);
@@ -161,14 +108,21 @@ export async function avvia(bottoni) {
       } };
   };
 
-  const parete = new Mesh(new PlaneGeometry(900, 900), new ShadowMaterial({ opacity: 0.38 }));
-  parete.position.z = -2.4; parete.receiveShadow = true;
+  const parete = new Mesh(new PlaneGeometry(900, 900), new ShadowMaterial({ opacity: 0.22 }));
+  parete.position.z = -8.05; parete.receiveShadow = true;
   scena.add(parete);
+  // ombra di contatto: una macchia sfumata subito sotto la placca, al posto dell'ombra staccata a lato
+  const ccv = document.createElement('canvas'); ccv.width = ccv.height = 128;
+  const cc = ccv.getContext('2d'), cg = cc.createRadialGradient(64, 64, 30, 64, 64, 64);
+  cg.addColorStop(0, 'rgba(0,0,0,0.9)'); cg.addColorStop(0.6, 'rgba(0,0,0,0.45)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+  cc.fillStyle = cg; cc.fillRect(0, 0, 128, 128);
+  const contatto = new Mesh(new PlaneGeometry(112 * 1.18, 112 * 1.18), new MeshBasicMaterial({ map: new CanvasTexture(ccv), transparent: true, opacity: 0.35, depthWrite: false }));
+  contatto.position.set(2, -5, -7.9); scena.add(contatto);
   const chiave = new DirectionalLight(0xffffff, 1.7);
-  chiave.position.set(-170, 90, 120); chiave.castShadow = true;
+  chiave.position.set(-60, 110, 220); chiave.castShadow = true;
   chiave.shadow.mapSize.set(tocco ? 512 : 1024, tocco ? 512 : 1024);
   Object.assign(chiave.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 60, far: 520 });
-  chiave.shadow.radius = 4; chiave.shadow.bias = -0.0006;
+  chiave.shadow.radius = 6; chiave.shadow.bias = -0.0006;
   scena.add(chiave);
   const taglio = new DirectionalLight(0xb9d6ff, 0.8); taglio.position.set(150, -30, 70); scena.add(taglio);
   scena.add(new AmbientLight(0xffffff, 0.1));
@@ -178,15 +132,15 @@ export async function avvia(bottoni) {
   const modello = new Group(); scena.add(modello);
   const stati = bottoni.map((btn) => {
     const nome = 'manopola';
-    if (!costruiti[nome]) { const m = (modelli[nome] || modelli.toggle)(); m.gruppo.visible = false; modello.add(m.gruppo); costruiti[nome] = m; }
-    const on = btn.getAttribute('aria-checked') === 'true';
+    if (!costruiti[nome]) { const m = modelli[nome](); m.gruppo.visible = false; modello.add(m.gruppo); costruiti[nome] = m; }
+    const on = (btn.__v ?? 0) > 0;
     const c2 = btn.querySelector('canvas');
-    return { btn, c2, ctx: c2.getContext('2d'), m: costruiti[nome], on, S: { v: on ? 1 : 0, press: 0, glow: on ? 1 : 0, tx: 0, ty: 0, shake: 0 }, visibile: false, sporco: true, w: 0, h: 0 };
+    return { btn, c2, ctx: c2.getContext('2d'), m: costruiti[nome], on, S: { v: btn.__v ?? 0, press: 0, glow: on ? 1 : 0, tx: 0, ty: 0, shake: 0 }, visibile: false, sporco: true, w: 0, h: 0 };
   });
 
   function misura(st) {
     const r = st.btn.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 2), margine = 22;
+    const dpr = Math.min(devicePixelRatio || 1, 2), margine = 14;
     st.w = Math.round(r.width + margine * 2); st.h = Math.round(r.height + margine * 2);
     st.c2.width = Math.round(st.w * dpr); st.c2.height = Math.round(st.h * dpr);
     st.dpr = dpr; st.margine = margine; st.sporco = true;
@@ -195,12 +149,12 @@ export async function avvia(bottoni) {
     const S = st.S;
     Object.values(costruiti).forEach((m) => { m.gruppo.visible = m === st.m; });
     st.m.applica(S);
-    parete.position.z = st.m.muro ?? -2.4; // il muro aderisce alla placca: l'ombra è a contatto, come su una parete vera
-    const ar = st.w / st.h, fov = (camera.fov * Math.PI) / 180;
+        const ar = st.w / st.h, fov = (camera.fov * Math.PI) / 180;
     camera.aspect = ar;
-    const hV = st.m.h * (st.h / (st.h - st.margine * 2)) * 1.04, wV = st.m.w * (st.w / (st.w - st.margine * 2)) * 1.04;
-    const dist = Math.max((hV / 2) / Math.tan(fov / 2), (wV / 2) / (Math.tan(fov / 2) * ar)) * 1.04;
-    const yaw = 0.52 - S.tx, pit = 0.34 + S.ty, bersaglio = 14; // il punto guardato è a metà altezza della manopola
+    // la placca occupa circa l'80% del riquadro del pulsante: la tela è più grande solo del margine per le ombre
+    const riquadro = st.h - st.margine * 2, hV = st.m.h * (st.h / (riquadro * 0.8)), wV = st.m.w * (st.w / (riquadro * 0.8));
+    const dist = Math.max((hV / 2) / Math.tan(fov / 2), (wV / 2) / (Math.tan(fov / 2) * ar));
+    const yaw = 0.28 - S.tx, pit = 0.22 + S.ty, bersaglio = 14; // il punto guardato è a metà altezza della manopola
     camera.position.set(Math.sin(yaw) * Math.cos(pit) * dist, Math.sin(pit) * dist, bersaglio + Math.cos(yaw) * Math.cos(pit) * dist);
     camera.lookAt(0, 0, bersaglio);
     camera.updateProjectionMatrix();
