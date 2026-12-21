@@ -63,11 +63,14 @@
   },
   "galleria": {
     "titolo": "Alcuni lavori",
-    "intro": "Foto di impianti realizzati. Tocca una foto per ingrandirla.",
+    "intro": "Scorri i lavori uno alla volta. Tocca una foto per ingrandirla.",
     "chiudi": "Chiudi",
-    "precedente": "Foto precedente",
-    "successiva": "Foto successiva",
-    "apri": "Ingrandisci la foto"
+    "precedente": "Lavoro precedente",
+    "successiva": "Lavoro successivo",
+    "apri": "Ingrandisci la foto",
+    "contatore": "{n} di {tot}",
+    "vai": "Vai al lavoro {n}",
+    "etichettaCarosello": "Carosello dei lavori"
   },
   "zone": {
     "titolo": "Dove lavoriamo"

@@ -1,31 +1,54 @@
 ---
-import { percorso } from '../lib/testo';
 import galleria from '../content/galleria.json';
 import testi from '../content/testi.json';
 import Foto from './Foto.astro';
+import Icona from './Icona.astro';
+import { percorso } from '../lib/testo';
 const t = testi.galleria;
-// Colonne bilanciate per altezza (indici in galleria.json): niente buchi in fondo.
-const colonne = [[0, 2], [3, 6], [1, 4, 5]];
+// Icona per categoria: solo struttura.
+const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LED in cucina': 'fulmine', Fotovoltaico: 'sole' };
 ---
-<section class="sezione chiaro" id="lavori" aria-labelledby="titolo-lavori" data-accendi>
+<section class="sezione scuro lavori" id="lavori" aria-labelledby="titolo-lavori" data-accendi>
+  <!-- striscia LED sopra il titolo: si accende quando la miccia del filo a sinistra arriva qui -->
+  <div class="led" aria-hidden="true"><span class="led__barra"></span><span class="led__luce"></span></div>
+
   <div class="contenitore dentro">
     <h2 id="titolo-lavori">{t.titolo}</h2>
     <p class="intro">{t.intro}</p>
-    <div class="galleria">
-      {colonne.map((col) => (
-        <ul class="galleria__col">
-          {col.map((i) => { const f = galleria[i]; return (
-            <li class="galleria__voce">
-              <figure data-accendi-foto>
-                <button type="button" class="galleria__apri" data-indice={i} aria-label={`${t.apri}: ${f.didascalia}`}>
-                  <Foto file={f.file} alt={f.alt} larghezza={f.larghezza} altezza={f.altezza} sizes="(min-width: 900px) 380px, 92vw" eager={i === 0} />
-                </button>
-                <figcaption>{f.didascalia}</figcaption>
-              </figure>
-            </li>
-          ); })}
-        </ul>
+  </div>
+
+  <div class="carosello dentro" role="region" aria-roledescription="carosello" aria-label={t.etichettaCarosello}>
+    <ul class="carosello__pista" tabindex="0">
+      {galleria.map((f, i) => (
+        <li class="slide" data-indice={i}>
+          <figure>
+            <button type="button" class="slide__apri" aria-label={`${t.apri}: ${f.didascalia}`}>
+              <Foto file={f.file} alt={f.alt} larghezza={f.larghezza} altezza={f.altezza} sizes="(min-width: 900px) 760px, 84vw" eager={i === 0} />
+            </button>
+            <figcaption>
+              <span class="slide__cat"><Icona nome={iconaCategoria[f.categoria] ?? 'fulmine'} />{f.categoria}</span>
+              <span class="slide__testo">{f.didascalia}</span>
+            </figcaption>
+          </figure>
+        </li>
       ))}
+    </ul>
+
+    <div class="contenitore carosello__comandi">
+      <button type="button" class="tasto-giro" data-prec aria-label={t.precedente}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </button>
+      <div class="carosello__centro">
+        <ul class="spie">
+          {galleria.map((f, i) => (
+            <li><button type="button" class="spia" data-vai={i} aria-label={t.vai.replace('{n}', String(i + 1))}></button></li>
+          ))}
+        </ul>
+        <p class="contatore" aria-live="polite"></p>
+      </div>
+      <button type="button" class="tasto-giro" data-succ aria-label={t.successiva}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </button>
     </div>
   </div>
 
@@ -37,7 +60,7 @@ const colonne = [[0, 2], [3, 6], [1, 4, 5]];
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     </button>
     <figure class="lightbox__figura">
-      <img src={percorso(`/images/lavori/${galleria[0].file}.webp`)} alt="" loading="lazy" />
+      <img src="" alt="" />
       <figcaption></figcaption>
     </figure>
     <button type="button" class="lightbox__freccia lightbox__succ" data-succ aria-label={t.successiva}>
@@ -46,32 +69,105 @@ const colonne = [[0, 2], [3, 6], [1, 4, 5]];
   </dialog>
 </section>
 
-<script define:vars={{ foto: galleria, radice: percorso('/images/lavori/') }}>
-  const dlg = document.getElementById('lightbox');
-  if (dlg && typeof dlg.showModal === 'function') {
-    const img = dlg.querySelector('img');
-    const cap = dlg.querySelector('figcaption');
-    let i = 0;
-    const mostra = (n) => {
-      i = (n + foto.length) % foto.length;
-      const f = foto[i];
-      img.src = `${radice}${f.file}.webp`;
-      img.alt = f.alt;
-      img.width = f.larghezza; img.height = f.altezza;
-      cap.textContent = f.didascalia;
-    };
-    document.querySelectorAll('.galleria__apri').forEach((b) =>
-      b.addEventListener('click', () => { mostra(Number(b.dataset.indice)); dlg.showModal(); })
-    );
-    dlg.querySelector('[data-chiudi]').addEventListener('click', () => dlg.close());
-    dlg.querySelector('[data-prec]').addEventListener('click', () => mostra(i - 1));
-    dlg.querySelector('[data-succ]').addEventListener('click', () => mostra(i + 1));
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') mostra(i - 1);
-      if (e.key === 'ArrowRight') mostra(i + 1);
+<script define:vars={{ foto: galleria, radice: percorso('/images/lavori/'), contatore: t.contatore }}>
+  (function () {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var sezione = document.getElementById('lavori');
+    var pista = sezione.querySelector('.carosello__pista');
+    var slide = Array.prototype.slice.call(pista.children);
+    var spie = Array.prototype.slice.call(sezione.querySelectorAll('.spia'));
+    var prec = sezione.querySelector('.carosello [data-prec]');
+    var succ = sezione.querySelector('.carosello [data-succ]');
+    var cont = sezione.querySelector('.contatore');
+    var dlg = document.getElementById('lightbox');
+    var attivo = -1, mosso = false;
+
+    slide.forEach(function (s) { var im = s.querySelector('img'); if (im) im.draggable = false; });
+
+    function piuVicina() {
+      var c = pista.scrollLeft + pista.clientWidth / 2, best = 0, d = 1e9;
+      slide.forEach(function (s, i) {
+        var dd = Math.abs(s.offsetLeft + s.offsetWidth / 2 - c);
+        if (dd < d) { d = dd; best = i; }
+      });
+      return best;
+    }
+    function aggiorna() {
+      var i = piuVicina();
+      if (i === attivo) return;
+      attivo = i;
+      slide.forEach(function (s, k) { s.classList.toggle('attiva', k === i); });
+      spie.forEach(function (b, k) { b.classList.toggle('accesa', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      cont.textContent = contatore.replace('{n}', i + 1).replace('{tot}', slide.length);
+      prec.disabled = i === 0;
+      succ.disabled = i === slide.length - 1;
+    }
+    function vai(i) {
+      i = Math.max(0, Math.min(slide.length - 1, i));
+      var s = slide[i];
+      pista.scrollTo({ left: s.offsetLeft + s.offsetWidth / 2 - pista.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    var attesa = false;
+    pista.addEventListener('scroll', function () {
+      if (attesa) return; attesa = true;
+      requestAnimationFrame(function () { attesa = false; aggiorna(); });
+    }, { passive: true });
+    prec.addEventListener('click', function () { vai(attivo - 1); });
+    succ.addEventListener('click', function () { vai(attivo + 1); });
+    spie.forEach(function (b, k) { b.addEventListener('click', function () { vai(k); }); });
+    pista.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); vai(attivo - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); vai(attivo + 1); }
+      else if (e.key === 'Home') { e.preventDefault(); vai(0); }
+      else if (e.key === 'End') { e.preventDefault(); vai(slide.length - 1); }
     });
-  } else {
-    document.querySelectorAll('.galleria__apri').forEach((b) => b.setAttribute('disabled', ''));
-  }
+    addEventListener('resize', function () { attivo = -1; aggiorna(); }, { passive: true });
+
+    // trascinamento col mouse (col dito basta lo scroll nativo)
+    var giu = false, x0 = 0, s0 = 0;
+    pista.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      giu = true; mosso = false; x0 = e.clientX; s0 = pista.scrollLeft;
+    });
+    addEventListener('pointermove', function (e) {
+      if (!giu) return;
+      var dx = e.clientX - x0;
+      if (Math.abs(dx) > 5) { mosso = true; pista.classList.add('trascina'); }
+      if (mosso) pista.scrollLeft = s0 - dx;
+    });
+    addEventListener('pointerup', function () {
+      if (!giu) return;
+      giu = false;
+      if (mosso) { pista.classList.remove('trascina'); vai(piuVicina()); setTimeout(function () { mosso = false; }, 0); }
+    });
+
+    // lightbox
+    var supporta = dlg && typeof dlg.showModal === 'function';
+    var img = dlg.querySelector('img'), cap = dlg.querySelector('figcaption'), n = 0;
+    function mostra(k) {
+      n = (k + foto.length) % foto.length;
+      var f = foto[n];
+      img.src = radice + f.file + '.webp'; img.alt = f.alt; img.width = f.larghezza; img.height = f.altezza;
+      cap.textContent = f.didascalia;
+    }
+    slide.forEach(function (s, k) {
+      s.querySelector('.slide__apri').addEventListener('click', function () {
+        if (mosso) return;
+        if (k !== attivo) { vai(k); return; }
+        if (supporta) { mostra(k); dlg.showModal(); }
+      });
+    });
+    if (supporta) {
+      dlg.querySelector('[data-chiudi]').addEventListener('click', function () { dlg.close(); });
+      dlg.querySelector('[data-prec]').addEventListener('click', function () { mostra(n - 1); });
+      dlg.querySelector('[data-succ]').addEventListener('click', function () { mostra(n + 1); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') mostra(n - 1);
+        if (e.key === 'ArrowRight') mostra(n + 1);
+      });
+      dlg.addEventListener('close', function () { vai(n); });
+    }
+    aggiorna();
+  })();
 </script>

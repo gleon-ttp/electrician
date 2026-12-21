@@ -9,7 +9,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const html = document.documentElement;
 const main = document.querySelector('main');
-const bersagli = [...document.querySelectorAll('[data-accendi], [data-accendi-foto], [data-accendi-cavo]')];
+const bersagli = [...document.querySelectorAll('[data-accendi], [data-accendi-cavo]')];
 const accendi = (el) => el.classList.add('acceso');
 
 function accendiHero() {
@@ -187,10 +187,8 @@ function avviaMiccia() {
 
     // accensione sezioni
     if (restanti.length && fase === 'normale') {
-      let n = 0;
       restanti = restanti.filter((o) => {
         if (o.y > testa) return true;
-        if (o.el.hasAttribute('data-accendi-foto')) o.el.style.setProperty('--ritardo', `${n++ * 140}ms`);
         accendi(o.el);
         return false;
       });

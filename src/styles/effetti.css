@@ -8,6 +8,15 @@ main { position: relative; }
 .cavo-vivo .cavo { display: none; }
 .cavo-tela { position: fixed; left: 0; top: 0; width: 110px; height: 100vh; height: 100dvh; z-index: 15; pointer-events: none; }
 
+/* striscia LED sopra "Lavori": come i LED sottopensile delle foto. Si accende quando arriva la miccia. */
+.led { position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; }
+.led__barra { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, #5a554f 0 7px, #3a3733 7px 12px); }
+.led__barra::after { content: ''; position: absolute; inset: 0; transform-origin: left center;
+  background: repeating-linear-gradient(90deg, #fff4d6 0 7px, #e9bd62 7px 12px);
+  box-shadow: 0 0 14px 3px rgba(255, 214, 140, 0.75), 0 0 44px 10px rgba(229, 176, 79, 0.3); }
+.led__luce { position: absolute; left: 0; right: 0; top: 6px; height: min(60vw, 380px);
+  background: linear-gradient(to bottom, rgba(255, 224, 160, 0.2), rgba(229, 176, 79, 0.07) 45%, rgba(229, 176, 79, 0)); }
+
 /* raccordo a onda con cavo */
 .onda { height: clamp(28px, 4vw, 48px); margin-block: -1px; line-height: 0; }
 .onda svg { width: 100%; height: 100%; }
@@ -52,16 +61,6 @@ main { position: relative; }
     100% { opacity: 1;    filter: none; }
   }
 
-  /* foto: da spente a piene */
-  .js [data-accendi-foto] .galleria__apri img { filter: saturate(0.5) brightness(0.7); }
-  .js [data-accendi-foto].acceso .galleria__apri img { animation: foto-accesa 1000ms var(--ease) var(--ritardo, 0ms) both; }
-  @keyframes foto-accesa {
-    0%   { filter: saturate(0.5) brightness(0.7); }
-    35%  { filter: saturate(0.9) brightness(1.04); }
-    55%  { filter: saturate(0.7) brightness(0.88); }
-    100% { filter: saturate(1) brightness(1); }
-  }
-
   /* pulsanti: scatto da interruttore */
   .pulsante .tasto { transition: transform 120ms steps(2, end), background-color 120ms, color 120ms; }
   @media (hover: hover) {
@@ -75,6 +74,23 @@ main { position: relative; }
     60% { box-shadow: 0 3px 0 rgba(0,0,0,.28), 0 0 10px rgba(229,176,79,.3); }
     100% { box-shadow: 0 3px 0 rgba(0,0,0,.28), 0 0 28px rgba(229,176,79,.55); }
   }
+
+  /* striscia LED: spenta finché la miccia non arriva, poi si accende da sinistra con qualche sfarfallio */
+  .js .lavori:not(.acceso) .led__barra::after { transform: scaleX(0); }
+  .js .lavori:not(.acceso) .led__luce { opacity: 0; }
+  .js .lavori.acceso .led__barra::after { animation: led-accendi 1500ms linear both; }
+  .js .lavori.acceso .led__luce { animation: led-luce 2000ms linear 350ms both; }
+  @keyframes led-accendi {
+    0% { transform: scaleX(0); opacity: 1; } 55% { transform: scaleX(1); opacity: 1; }
+    62% { opacity: 0.35; } 70% { opacity: 1; } 78% { opacity: 0.55; } 86%, 100% { opacity: 1; }
+  }
+  @keyframes led-luce { 0% { opacity: 0; } 20% { opacity: 0.9; } 32% { opacity: 0.25; } 46% { opacity: 1; } 60% { opacity: 0.6; } 80%, 100% { opacity: 1; } }
+
+  /* foto del carosello: quando una diventa quella attiva "si accende" con un breve sfarfallio */
+  .slide.attiva .slide__apri img { animation: slide-accesa 650ms steps(1, end) both; }
+  @keyframes slide-accesa { 0% { filter: brightness(0.7); } 22% { filter: brightness(1.1); } 38% { filter: brightness(0.82); } 58% { filter: brightness(1.05); } 100% { filter: none; } }
+  .spia.accesa::before { animation: spia-on 500ms steps(1, end); }
+  @keyframes spia-on { 0% { opacity: 0.3; } 30% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
   /* l'accensione del logo SVG (fallback) */
   .hero-acceso .lampadina__svg { animation: logo-acceso 1300ms steps(1, end) both; }
