@@ -5,7 +5,7 @@
 import { gsap } from 'gsap';
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Mesh, InstancedMesh, Object3D, Shape, ExtrudeGeometry, CylinderGeometry, TorusGeometry, BoxGeometry,
-  LatheGeometry, PlaneGeometry, CircleGeometry, Vector2, CanvasTexture, RepeatWrapping, SRGBColorSpace, NoToneMapping, PCFSoftShadowMap, PMREMGenerator,
+  LatheGeometry, PlaneGeometry, CircleGeometry, Vector2, CanvasTexture, RepeatWrapping, SRGBColorSpace, NoToneMapping, PCFShadowMap, PMREMGenerator,
   MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShadowMaterial, AdditiveBlending, DirectionalLight, AmbientLight, PointLight,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -61,7 +61,7 @@ export async function avvia(bottoni) {
   renderer.toneMapping = NoToneMapping;
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
 
   const scena = new Scene();
   scena.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;

@@ -43,7 +43,7 @@ const ESCLUDI = 'script, style, button, canvas, svg, textarea, input, select, .c
 function preparaParole(sezione) {
   const radice = sezione.querySelector(':scope > .dentro');
   const tutte = [];
-  for (const dentro of sezione.querySelectorAll(':scope > .dentro')) {
+  for (const dentro of sezione.querySelectorAll(':scope > .dentro h2')) { // la luce segue solo i titoli, mai i paragrafi
     const camminatore = document.createTreeWalker(dentro, NodeFilter.SHOW_TEXT);
     const nodi = [];
     while (camminatore.nextNode()) {
@@ -611,6 +611,3 @@ if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     el.addEventListener('pointerleave', () => el.classList.remove('luce-attiva'));
   });
 }
-
-// Tornando alla pagina dalla cache del browser (indietro/avanti) in cima, si rifà l'intro ricaricando.
-addEventListener('pageshow', (e) => { if (e.persisted && !reduce && scrollY < innerHeight * 0.4) location.reload(); });
