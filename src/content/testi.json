@@ -41,7 +41,8 @@
   },
   "servizi": {
     "titolo": "Cosa facciamo",
-    "intro": "Dagli impianti di casa a quelli di un capannone."
+    "intro": "Dagli impianti di casa a quelli di un capannone.",
+    "foto": "sospensioni-sfere-vetro-sala-da-pranzo"
   },
   "comeLavoriamo": {
     "titolo": "Niente negozio: l'officina è nel furgone",
@@ -59,10 +60,11 @@
         "titolo": "Lavoriamo sul posto",
         "testo": "Il furgone è attrezzato: materiale e strumenti arrivano con noi."
       }
-    ]
+    ],
+    "foto": "faretti-cilindrici-cucina-controsoffitto"
   },
   "galleria": {
-    "titolo": "Alcuni lavori",
+    "titolo": "Altri lavori",
     "intro": "Scorri i lavori uno alla volta. Tocca una foto per ingrandirla.",
     "chiudi": "Chiudi",
     "precedente": "Lavoro precedente",
@@ -73,7 +75,8 @@
     "etichettaCarosello": "Carosello dei lavori"
   },
   "zone": {
-    "titolo": "Dove lavoriamo"
+    "titolo": "Dove lavoriamo",
+    "foto": "led-sottopensile-e-veletta-cucina"
   },
   "contatti": {
     "titolo": "Chiedi un preventivo",

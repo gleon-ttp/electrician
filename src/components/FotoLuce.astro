@@ -1,0 +1,27 @@
+---
+// Foto di un lavoro che si accende con la manopola della sezione.
+// Tre livelli sovrapposti, tutti della stessa foto:
+//   1. la stanza a luci spente (ricostruita da scripts/spegni-foto.py)
+//   2. la foto vera: compare in proporzione a --luce
+//   3. solo le lampade: si accendono un attimo prima della stanza, come con un dimmer vero
+// Senza JS, o con movimento ridotto, --luce vale 1: si vede la foto vera.
+import galleria from '../content/galleria.json';
+import Foto from './Foto.astro';
+import { percorso } from '../lib/testo';
+
+interface Props { file: string; sizes: string; classe?: string; didascalia?: boolean }
+const { file, sizes, classe = '', didascalia = true } = Astro.props;
+const f = galleria.find((g) => g.file === file);
+if (!f) throw new Error(`FotoLuce: foto "${file}" non trovata in galleria.json`);
+const base = percorso(`/images/lavori/${f.file}`);
+const set = (suff: string) => `${base}-${suff}-640.webp 640w, ${base}-${suff}.webp 1200w`;
+const luce = (f as { luce?: boolean }).luce === true;
+---
+<figure class={`foto-luce ${classe}`} style={`--ar:${(f.larghezza / f.altezza).toFixed(4)}`}>
+  <div class="foto-luce__quadro">
+    {luce && <img class="foto-luce__spenta" src={`${base}-spenta.webp`} srcset={set('spenta')} sizes={sizes} alt="" aria-hidden="true" width={f.larghezza} height={f.altezza} loading="lazy" decoding="async" />}
+    <Foto file={f.file} alt={f.alt} larghezza={f.larghezza} altezza={f.altezza} sizes={sizes} classe="foto-luce__accesa" />
+    {luce && <img class="foto-luce__lampade" src={`${base}-lampade.webp`} srcset={set('lampade')} sizes={sizes} alt="" aria-hidden="true" width={f.larghezza} height={f.altezza} loading="lazy" decoding="async" />}
+  </div>
+  {didascalia && <figcaption>{f.didascalia}</figcaption>}
+</figure>

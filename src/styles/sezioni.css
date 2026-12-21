@@ -73,7 +73,16 @@
 .servizio__icona svg { width: 30px; height: 30px; }
 .servizio h3 { padding-top: 8px; font-size: 1.5rem; }
 .servizio p { margin-top: 6px; color: var(--testo-secondario-chiaro); }
-@media (min-width: 760px) {
+/* la foto delle sospensioni: grande a sinistra, testo ed elenco a destra */
+@media (min-width: 900px) {
+  .servizi__griglia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 32px clamp(40px, 6vw, 88px); align-items: start; }
+  .servizi__foto { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 96px; }
+  .servizi__testa { grid-column: 2; }
+  .servizi__elenco { grid-column: 2; }
+  .servizio { padding: 18px 0; }
+  .servizio h3 { font-size: 1.3rem; }
+}
+@media (min-width: 1100px) {
   .servizi__elenco { grid-template-columns: 1fr 1fr; }
 }
 
@@ -86,8 +95,16 @@
 .passo__nodo::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--blu); }
 .passo p { margin-top: 8px; color: var(--testo-secondario-scuro); }
 .passo__nodo { background: var(--sfondo-sezione, var(--notte)); }
+/* la cucina con i faretti esce dal bordo destro; il testo resta sul fondo pieno, a sinistra */
+.come__griglia { gap: 40px; }
+.come__foto { margin: 48px var(--gutter) 0; }
+.come__foto .foto-luce__quadro { aspect-ratio: 4 / 3.4; }
 @media (min-width: 900px) {
-  .come__griglia { grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .come__scena { position: relative; }
+  .come__griglia { padding-right: calc(50% + 24px); }
+  .come__foto { position: absolute; top: 0; bottom: 0; left: 50%; right: 0; margin: 0; }
+  .come__foto .foto-luce__quadro { aspect-ratio: auto; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 18%); mask-image: linear-gradient(to right, transparent, #000 18%); }
+  .come__foto figcaption { position: absolute; right: var(--gutter); bottom: 14px; margin: 0; padding: 4px 10px; border-radius: var(--raggio); background: rgba(4, 7, 13, 0.72); color: #C3CDDD; }
 }
 
 /* ---------- lavori: carosello ---------- */
@@ -144,11 +161,20 @@
 @media (max-width: 559px) { .lightbox[open] { grid-template-columns: 44px 1fr 44px; } }
 
 /* ---------- zone ---------- */
-.zone__griglia { display: grid; gap: 24px; align-items: end; }
-.zone__testo { font-size: 1.25rem; max-width: 36ch; }
+/* la cucina con LED e veletta occupa tutta la larghezza; il testo sta in un riquadro del colore della sezione, sopra l'angolo in basso */
+.zone__scena { display: grid; }
+.zone__foto .foto-luce__quadro { aspect-ratio: 4 / 3.6; }
+.zone__pannello { padding-top: 28px; }
+.zone__testo { margin-top: 12px; font-size: 1.25rem; max-width: 36ch; }
 .zone__comuni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .zone__comuni li { padding: 8px 16px; background: var(--perla); color: var(--notte); font-weight: 800; font-stretch: 85%; font-size: 1.3rem; border-radius: var(--raggio); }
-@media (min-width: 900px) { .zone__griglia { grid-template-columns: 1fr 1fr; gap: 80px; } }
+@media (min-width: 900px) {
+  .zone__scena { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .zone__foto { grid-column: 1 / -1; grid-row: 1; }
+  .zone__foto .foto-luce__quadro { aspect-ratio: 16 / 9; }
+  .zone__foto img { object-position: 50% 30%; }
+  .zone__pannello { grid-column: 1 / span 6; grid-row: 1; align-self: end; position: relative; z-index: 1; margin-bottom: 30px; padding: 32px 40px 36px 0; background: var(--sfondo-sezione); border-top-right-radius: var(--raggio); }
+}
 
 /* ---------- contatti ---------- */
 .contatti__griglia { display: grid; gap: 48px; }
@@ -236,3 +262,16 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .interruttore[data-premium] .interruttore__base { background: linear-gradient(135deg, #848b96, #5d636d 45%, #7b828d); box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(255, 255, 255, 0.18); border-radius: 8px; }
 .interruttore[data-premium] .interruttore__anello { top: 50%; box-shadow: none; background: radial-gradient(circle, #05070b 55%, #b9c1cf 57% 72%, #4b5260 74%); }
 .interruttore[data-premium] .interruttore__leva { top: 50%; }
+
+/* ---------- foto che si accende con la manopola (FotoLuce.astro) ---------- */
+.foto-luce { margin: 0; }
+.foto-luce__quadro { position: relative; overflow: hidden; aspect-ratio: var(--ar); background: #05080f; border-radius: var(--raggio); }
+.foto-luce__quadro > img, .foto-luce__quadro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foto-luce__quadro picture { display: contents; }
+/* foto vera: in proporzione alla luce (un dimmer è già percettivo, quindi lineare);
+   lampade: crescono più in fretta, si vedono accese prima che la stanza si riempia di luce */
+.foto-luce__accesa { opacity: var(--luce, 1); }
+.foto-luce__lampade { opacity: var(--luce, 1); opacity: sqrt(var(--luce, 1)); }
+.foto-luce figcaption { margin-top: 10px; font-size: 0.95rem; line-height: 1.4; }
+.chiaro .foto-luce figcaption { color: var(--testo-secondario-chiaro); }
+.scuro .foto-luce figcaption { color: var(--testo-secondario-scuro); }

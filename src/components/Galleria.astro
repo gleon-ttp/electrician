@@ -6,6 +6,9 @@ import Icona from './Icona.astro';
 import Interruttore from './Interruttore.astro';
 import { percorso } from '../lib/testo';
 const t = testi.galleria;
+// le foto già mostrate grandi nelle sezioni (Servizi, Come lavoriamo, Zone) qui non si ripetono
+const giaMostrate = new Set([testi.servizi.foto, testi.comeLavoriamo.foto, testi.zone.foto]);
+const foto = galleria.filter((f) => !giaMostrate.has(f.file));
 // Icona per categoria: solo struttura.
 const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LED in cucina': 'fulmine', Fotovoltaico: 'sole' };
 ---
@@ -21,7 +24,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
 
   <div class="carosello dentro" role="region" aria-roledescription="carosello" aria-label={t.etichettaCarosello}>
     <ul class="carosello__pista" tabindex="0">
-      {galleria.map((f, i) => (
+      {foto.map((f, i) => (
         <li class="slide" data-indice={i} style={`--ar:${(f.larghezza / f.altezza).toFixed(4)}`}>
           <figure>
             <button type="button" class="slide__apri" aria-label={`${t.apri}: ${f.didascalia}`}>
@@ -42,7 +45,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
       </button>
       <div class="carosello__centro">
         <ul class="spie">
-          {galleria.map((f, i) => (
+          {foto.map((f, i) => (
             <li><button type="button" class="spia" data-vai={i} aria-label={t.vai.replace('{n}', String(i + 1))}></button></li>
           ))}
         </ul>
@@ -62,7 +65,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     </button>
     <figure class="lightbox__figura">
-      <img src={percorso(`/images/lavori/${galleria[0].file}.webp`)} alt="" loading="lazy" />
+      <img src={percorso(`/images/lavori/${foto[0].file}.webp`)} alt="" loading="lazy" />
       <figcaption></figcaption>
     </figure>
     <button type="button" class="lightbox__freccia lightbox__succ" data-succ aria-label={t.successiva}>
@@ -71,7 +74,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
   </dialog>
 </section>
 
-<script define:vars={{ foto: galleria, radice: percorso('/images/lavori/'), contatore: t.contatore }}>
+<script define:vars={{ foto: foto, radice: percorso('/images/lavori/'), contatore: t.contatore }}>
   (function () {
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var sezione = document.getElementById('lavori');

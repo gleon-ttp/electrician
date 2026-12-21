@@ -4,6 +4,7 @@ import testi from '../content/testi.json';
 import { ok } from '../lib/testo';
 import Icona from './Icona.astro';
 import Interruttore from './Interruttore.astro';
+import FotoLuce from './FotoLuce.astro';
 
 // Icona per servizio: solo struttura, nessun testo.
 const icone: Record<string, string> = {
@@ -24,6 +25,7 @@ const t = testi.servizi;
       <h2 id="titolo-servizi">{t.titolo}</h2>
       <p class="intro">{t.intro}</p>
     </div>
+    <FotoLuce file={t.foto} classe="servizi__foto" sizes="(min-width: 900px) 40vw, 100vw" />
     <ul class="servizi__elenco">
       {servizi.map((s) => (
         <li class="servizio">
