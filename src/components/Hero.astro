@@ -1,34 +1,31 @@
 ---
-import { percorso } from '../lib/testo';
 import azienda from '../content/azienda.json';
 import testi from '../content/testi.json';
 import Icona from './Icona.astro';
+import { percorso } from '../lib/testo';
 
 const h = testi.hero;
 const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
 ---
 <section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
-  <div class="contenitore hero__griglia">
-    <div class="hero__testo">
-      <h1 id="titolo-hero">{h.titolo}</h1>
-      <p class="hero__sotto">{h.sottotitolo}</p>
-      <div class="hero__cta">
-        <a class="pulsante" href={azienda.telefono.link}>
-          <span class="tasto"><Icona nome="telefono" /></span>{h.ctaChiama}
-        </a>
-        <a class="pulsante secondario" href={wa} rel="noopener">
-          <span class="tasto"><Icona nome="whatsapp" /></span>{h.ctaWhatsapp}
-        </a>
-      </div>
+  <div class="hero__scena">
+    <h1 id="titolo-hero" class="hero__titolo" data-testo={h.titolo}>{h.titolo}</h1>
+    <div class="lampadina" id="lampadina" data-acceso="no" data-logo={percorso('/images/brand/logo-marchio.svg')}>
+      <img class="lampadina__svg" src={percorso('/images/brand/logo-marchio.svg')} alt={h.logoAlt} width="196" height="324" />
+      <canvas class="lampadina__3d" aria-hidden="true"></canvas>
     </div>
+  </div>
 
-    <div class="hero__lampada">
-      <div class="lampadina" id="lampadina" data-acceso="no" data-logo={percorso('/images/brand/logo-marchio.svg')}>
-        <img class="lampadina__svg" src={percorso('/images/brand/logo-marchio.svg')} alt={h.logoAlt} width="196" height="324" />
-        <canvas class="lampadina__3d" aria-hidden="true"></canvas>
-      </div>
+  <div class="contenitore hero__basso">
+    <p class="hero__sotto">{h.sottotitolo}</p>
+    <div class="hero__cta">
+      <a class="pulsante" href={azienda.telefono.link}>
+        <span class="tasto"><Icona nome="telefono" /></span>{h.ctaChiama}
+      </a>
+      <a class="pulsante secondario" href={wa} rel="noopener">
+        <span class="tasto"><Icona nome="whatsapp" /></span>{h.ctaWhatsapp}
+      </a>
     </div>
-
   </div>
 </section>
 

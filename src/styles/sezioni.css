@@ -18,31 +18,37 @@
 }
 
 /* ---------- hero ---------- */
-.hero { position: relative; background: var(--antracite-fondo); color: var(--testo-sul-scuro); min-height: calc(100svh - 64px); display: grid; align-items: center; padding-block: clamp(16px, 4vw, 56px); overflow: hidden; }
-.hero__griglia { display: grid; gap: 20px; align-items: center; width: 100%; grid-template-areas: 'lamp' 'testo'; }
-.hero__lampada { grid-area: lamp; position: relative; display: flex; justify-content: center; align-self: stretch; }
-.hero__testo { grid-area: testo; }
-.hero h1 { font-size: clamp(3.4rem, 16vw, 7rem); line-height: 0.9; font-stretch: 68%; letter-spacing: -0.015em; text-transform: none; }
-.hero__sotto { margin-top: 16px; font-size: clamp(1.15rem, 3.4vw, 1.6rem); font-weight: 600; font-stretch: 90%; color: var(--giallo); max-width: 26ch; line-height: 1.25; }
-.hero__cta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 14px; }
-.hero__cta .pulsante { min-height: 60px; font-size: 1.25rem; }
+/* Poster: lampadina 3D enorme al centro, le parole dietro, illuminate dalla lampadina. */
+.hero { position: relative; background: var(--antracite-fondo); color: var(--testo-sul-scuro); min-height: calc(100svh - 64px); display: grid; grid-template-rows: 1fr auto; overflow: hidden; padding-bottom: clamp(20px, 3.5vw, 44px); }
+.hero__scena { position: relative; display: grid; place-items: center; min-height: 0; }
+.hero__scena > * { grid-area: 1 / 1; }
 
-.lampadina { position: relative; height: min(27svh, 250px); aspect-ratio: 196 / 324; cursor: grab; touch-action: pan-y; align-self: flex-end; }
+.hero__titolo { position: relative; z-index: 1; margin: 0; text-align: center; text-transform: uppercase; font-weight: 900; font-stretch: 62%;
+  font-size: min(19vw, 27svh); line-height: 0.86; letter-spacing: -0.01em; color: #5f5a55; max-width: 7em; text-wrap: balance; user-select: none; }
+.hero__titolo::after { content: attr(data-testo); position: absolute; inset: 0; color: var(--giallo); pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 46% 62% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 62% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%); }
+
+.lampadina { position: relative; z-index: 2; height: min(100%, 100svh); max-height: min(44svh, 420px); aspect-ratio: 196 / 324; cursor: grab; touch-action: pan-y; }
 .lampadina:active { cursor: grabbing; }
-.lampadina::before { content: ''; position: absolute; left: 50%; bottom: 97%; width: 2px; height: 100vh; margin-left: -1px; background: linear-gradient(to top, var(--antracite-rialzo), rgba(74, 70, 66, 0.3)); pointer-events: none; }
-.lampadina::after { content: ''; position: absolute; left: 50%; top: 46%; width: 170%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(229, 176, 79, 0.16), transparent 62%); pointer-events: none; z-index: -1; }
+.lampadina::before { content: ''; position: absolute; left: 50%; bottom: 99%; width: 2px; height: 100vh; margin-left: -1px; background: linear-gradient(to top, var(--antracite-rialzo), rgba(74, 70, 66, 0.3)); pointer-events: none; }
+.lampadina::after { content: ''; position: absolute; left: 50%; top: 46%; width: 230%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(229, 176, 79, 0.2), transparent 60%); pointer-events: none; z-index: -1; }
 .lampadina__svg, .lampadina__3d { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lampadina__svg { pointer-events: none; }
 .lampadina__3d { opacity: 0; transition: opacity 400ms var(--ease); }
 .lampadina[data-acceso='si'] .lampadina__3d { opacity: 1; }
 .lampadina[data-acceso='si'] .lampadina__svg { opacity: 0; }
 
+.hero__basso { position: relative; z-index: 3; display: grid; gap: 18px; align-items: end; }
+.hero__sotto { font-size: clamp(1.1rem, 3.4vw, 1.6rem); font-weight: 600; font-stretch: 90%; color: var(--giallo); max-width: 28ch; line-height: 1.25; }
+.hero__cta { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero__cta .pulsante { min-height: 60px; font-size: 1.2rem; }
+
 @media (min-width: 900px) {
-  .hero__griglia { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); grid-template-areas: 'testo lamp'; gap: 48px; }
-  .hero h1 { font-size: clamp(5.5rem, 11.5vw, 11rem); }
-  .hero__lampada { align-items: center; }
-  .lampadina { height: min(76svh, 640px); align-self: center; }
-  .lampadina::before { bottom: 96%; }
+  .hero__titolo { font-size: min(17vw, 30svh); max-width: none; }
+  .lampadina { max-height: min(78svh, 700px); }
+  .hero__basso { grid-template-columns: 1fr auto; gap: 32px; }
+  .hero__sotto { font-size: 1.7rem; max-width: 24ch; }
 }
 @media (max-width: 599px) {
   .hero__cta .pulsante { width: 100%; justify-content: flex-start; }
