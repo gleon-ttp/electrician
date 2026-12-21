@@ -92,3 +92,33 @@ for (const btn of bottoni) {
     if (sezione.classList.contains('acceso')) imposta(btn, 1, { auto: true });
   }
 }
+
+// Evidenziazione di passaggio: ogni volta che una sezione diventa quella al centro dello schermo,
+// le sue due onde (quella in cima, dentro la sezione, e quella in cima alla sezione successiva o al footer)
+// si illuminano per un attimo. Solo un segnale di dove sei: poi resta solo il filo a sinistra.
+const sezioni = [...document.querySelectorAll('[data-accendi]')];
+const ondeDi = (s) => {
+  const sopra = s.querySelector(':scope > .onda');
+  const i = sezioni.indexOf(s);
+  const dopo = sezioni[i + 1] || document.querySelector('.piede');
+  const sotto = dopo ? dopo.querySelector(':scope > .onda') : null;
+  return [sopra, sotto].filter(Boolean);
+};
+let corrente = null;
+const evidenzia = (voci) => {
+  for (const v of voci) {
+    if (!v.isIntersecting || v.target === corrente) continue;
+    corrente = v.target;
+    for (const o of ondeDi(v.target)) {
+      o.classList.remove('evidenzia');
+      void o.getBoundingClientRect(); // riparte l'animazione anche se era appena finita
+      o.classList.add('evidenzia');
+      clearTimeout(o.__fineEvidenzia);
+      o.__fineEvidenzia = setTimeout(() => o.classList.remove('evidenzia'), 2300);
+    }
+  }
+};
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const oss = new IntersectionObserver(evidenzia, { rootMargin: '-45% 0px -45% 0px' });
+  sezioni.forEach((s) => oss.observe(s));
+}

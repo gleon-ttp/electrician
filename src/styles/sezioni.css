@@ -116,7 +116,6 @@
 .slide__testo { color: var(--testo-secondario-scuro); }
 .chiaro .slide__testo, .chiaro .contatore { color: var(--testo-secondario-chiaro); }
 .chiaro .slide__cat { color: var(--blu-testo); }
-.chiaro .led__barra { background: var(--acciaio); }
 @media (hover: hover) { .slide.attiva .slide__apri:hover img { transform: scale(1.02); } .slide__apri img { transition: transform 600ms var(--ease); } }
 
 .carosello__comandi { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 28px); margin-top: 8px; }
