@@ -55,6 +55,7 @@ function controlloDaConfermare() {
 
 export default defineConfig({
   site,
+  base: process.env.BASE_PATH || '/',
   output: 'static',
   // three.js è un chunk separato caricato in lazy (solo logo 3D), quindi il limite di 500 kB non si applica.
   vite: { build: { chunkSizeWarningLimit: 700 } },

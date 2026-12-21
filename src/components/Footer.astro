@@ -1,4 +1,5 @@
 ---
+import { percorso } from '../lib/testo';
 import azienda from '../content/azienda.json';
 import testi from '../content/testi.json';
 const s = azienda.sedeLegale;
@@ -6,12 +7,12 @@ const t = testi.footer;
 ---
 <footer class="piede scuro">
   <div class="contenitore piede__dentro">
-    <img src="/images/brand/logo-marchio.svg" alt="" width="196" height="324" class="piede__logo" />
+    <img src={percorso('/images/brand/logo-marchio.svg')} alt="" width="196" height="324" class="piede__logo" />
     <div class="piede__dati">
       <p class="piede__nome">{azienda.ragioneSociale}</p>
       <p>{t.sedeLegale} {s.via}, {s.cap} {s.comune} ({s.provincia})</p>
       <p>{t.piva} {azienda.piva}</p>
-      <p><a href="/privacy">{t.privacy}</a></p>
+      <p><a href={percorso('/privacy')}>{t.privacy}</a></p>
     </div>
   </div>
 </footer>

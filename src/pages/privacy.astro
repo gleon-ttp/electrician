@@ -1,4 +1,5 @@
 ---
+import { percorso } from '../lib/testo';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -11,7 +12,7 @@ const p = testi.privacy;
     <div class="contenitore">
       <h1>{p.titolo}</h1>
       <p>{p.testo}</p>
-      <p><a href="/">{p.torna}</a></p>
+      <p><a href={percorso('/')}>{p.torna}</a></p>
     </div>
   </main>
   <Footer />

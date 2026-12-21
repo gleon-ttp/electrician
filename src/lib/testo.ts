@@ -19,3 +19,9 @@ export function pulisci(v: string | undefined): string {
 export function soloCifre(tel: string): string {
   return tel.replace(/\D/g, '');
 }
+
+/** Percorso che rispetta `base` (es. GitHub Pages sotto /electrician/). Esempio: percorso('/images/x.jpg') */
+export function percorso(p: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return `${base}${p}`;
+}

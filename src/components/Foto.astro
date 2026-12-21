@@ -1,8 +1,9 @@
 ---
+import { percorso } from '../lib/testo';
 // <picture> con webp 640/1200 e jpg di riserva. width/height sempre presenti.
 interface Props { file: string; alt: string; larghezza: number; altezza: number; sizes: string; eager?: boolean; classe?: string }
 const { file, alt, larghezza, altezza, sizes, eager = false, classe } = Astro.props;
-const base = `/images/lavori/${file}`;
+const base = percorso(`/images/lavori/${file}`);
 ---
 <picture>
   <source type="image/webp" srcset={`${base}-640.webp 640w, ${base}.webp 1200w`} sizes={sizes} />

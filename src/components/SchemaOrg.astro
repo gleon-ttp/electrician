@@ -1,10 +1,11 @@
 ---
+import { percorso } from '../lib/testo';
 import azienda from '../content/azienda.json';
 import zone from '../content/zone.json';
 import testi from '../content/testi.json';
 import { ok } from '../lib/testo';
 
-const site = Astro.site!.href.replace(/\/$/, '');
+const site = new URL(percorso('/'), Astro.site).href.replace(/\/$/, '');
 const dati: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'Electrician',

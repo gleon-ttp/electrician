@@ -8,7 +8,6 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 
-const URL_LOGO = '/images/brand/logo-marchio.svg';
 const GIALLO = new Color('#E5B04F');
 
 function infittisci(punti, passo = 2) {
@@ -33,7 +32,7 @@ function tubo(subPath, raggio, z) {
 
 export async function avvia(contenitore) {
   const canvas = contenitore.querySelector('canvas');
-  const testo = await (await fetch(URL_LOGO)).text();
+  const testo = await (await fetch(contenitore.dataset.logo)).text();
   const dati = new SVGLoader().parse(testo);
 
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });

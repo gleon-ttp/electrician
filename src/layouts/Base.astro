@@ -6,11 +6,12 @@ import '../styles/sezioni.css';
 import '../styles/effetti.css';
 import SchemaOrg from '../components/SchemaOrg.astro';
 import testi from '../content/testi.json';
+import { percorso } from '../lib/testo';
 
 interface Props { title?: string; description?: string; immagine?: string; noindex?: boolean; schema?: boolean }
 const { title = testi.seo.title, description = testi.seo.description, immagine, noindex = false, schema = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const og = new URL(immagine ?? '/images/lavori/sospensioni-sfere-vetro-sala-da-pranzo.jpg', Astro.site).href;
+const og = new URL(percorso(immagine ?? '/images/lavori/sospensioni-sfere-vetro-sala-da-pranzo.jpg'), Astro.site).href;
 ---
 <!doctype html>
 <html lang="it">
@@ -22,7 +23,7 @@ const og = new URL(immagine ?? '/images/lavori/sospensioni-sfere-vetro-sala-da-p
     <meta name="theme-color" content="#2F2D2A" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={percorso('/favicon.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="it_IT" />
     <meta property="og:title" content={title} />
