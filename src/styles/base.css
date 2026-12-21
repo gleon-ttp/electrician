@@ -31,9 +31,12 @@ a { color: inherit; }
 
 .contenitore { width: 100%; max-width: calc(var(--larghezza) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 
-h1, h2, h3 { font-weight: 800; font-stretch: 78%; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
-h2 { font-size: clamp(2.1rem, 5.4vw, 3.6rem); }
-h3 { font-size: 1.35rem; line-height: 1.15; font-stretch: 85%; }
+h1, h2, h3 { font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.8vw, 3.4rem); }
+h3 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.015em; }
+.accento { color: var(--blu); }
+.chiaro .accento, .grigio .accento { color: #1f5fd6; }
+.giallo .accento { color: #1c3f9e; }
 p { text-wrap: pretty; max-width: 62ch; }
 
 .sezione { position: relative; padding-block: var(--passo); }

@@ -3,6 +3,7 @@ import servizi from '../content/servizi.json';
 import testi from '../content/testi.json';
 import { ok } from '../lib/testo';
 import Icona from './Icona.astro';
+import { accentoUltima } from '../lib/testo';
 import Interruttore from './Interruttore.astro';
 
 // Icona per servizio: solo struttura, nessun testo.
@@ -17,10 +18,10 @@ const icone: Record<string, string> = {
 const t = testi.servizi;
 ---
 <section class="sezione scuro servizi-notte" id="servizi" aria-labelledby="titolo-servizi" data-accendi>
-  <Interruttore nome={t.titolo} premium />
+  <Interruttore nome={t.titolo} modello="magnetotermico" />
   <div class="contenitore dentro servizi__griglia">
     <div class="servizi__testa">
-      <h2 id="titolo-servizi">{t.titolo}</h2>
+      <h2 id="titolo-servizi">{accentoUltima(t.titolo).inizio} <span class="accento">{accentoUltima(t.titolo).ultima}</span></h2>
       <p class="intro">{t.intro}</p>
     </div>
     <ul class="servizi__elenco">

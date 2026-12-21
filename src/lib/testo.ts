@@ -25,3 +25,9 @@ export function percorso(p: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return `${base}${p}`;
 }
+
+/** Divide un titolo in "inizio" e ultima parola, per dare l'accento di colore all'ultima. */
+export function accentoUltima(t: string): { inizio: string; ultima: string } {
+  const i = t.lastIndexOf(' ');
+  return i < 0 ? { inizio: '', ultima: t } : { inizio: t.slice(0, i), ultima: t.slice(i + 1) };
+}

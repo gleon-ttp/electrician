@@ -106,7 +106,9 @@ main { position: relative; }
 
   /* l'accensione del logo SVG (fallback) */
   .hero-acceso .lampadina__svg { animation: logo-acceso 1300ms steps(1, end) both; }
-  .hero-acceso .hero__titolo span { animation: titolo-acceso 1100ms steps(1, end) 150ms both; }
+  .hero-acceso .hero__titolo > span { animation: titolo-acceso 1100ms steps(1, end) 150ms both; }
+  .hero-acceso .hero__titolo .accento-hero { animation: accento-acceso 1100ms steps(1, end) 150ms both; }
+  @keyframes accento-acceso { 0% { color: #1b2538; } 14% { color: #ffb52e; } 26% { color: #3a4660; } 42% { color: #ffb52e; } 54% { color: #7487a8; } 70%, 100% { color: #ffb52e; } }
   @keyframes titolo-acceso {
     0% { color: #1b2538; } 14% { color: #eaf0fa; } 26% { color: #3a4660; } 42% { color: #eaf0fa; } 54% { color: #7487a8; } 70%, 100% { color: #eaf0fa; }
   }

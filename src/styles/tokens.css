@@ -21,7 +21,7 @@
   --blu: #4DA3FF;
   --blu-intenso: #2F7BFF;
   --ciano: #3BE3FF;               /* plasma: dettagli tecnici, focus, stato di attesa */
-  --font: 'Saira Variable', 'Saira', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --gutter: clamp(16px, 5vw, 56px);
   --larghezza: 1180px;

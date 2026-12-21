@@ -4,18 +4,19 @@ import testi from '../content/testi.json';
 import Foto from './Foto.astro';
 import Icona from './Icona.astro';
 import Interruttore from './Interruttore.astro';
+import { accentoUltima } from '../lib/testo';
 import { percorso } from '../lib/testo';
 const t = testi.galleria;
 // Icona per categoria: solo struttura.
 const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LED in cucina': 'fulmine', Fotovoltaico: 'sole' };
 ---
 <section class="sezione scuro lavori" id="lavori" aria-labelledby="titolo-lavori" data-accendi data-luce>
-  <Interruttore nome={t.titolo} />
+  <Interruttore nome={t.titolo} modello="manopola" />
   <!-- striscia LED sopra il titolo: si accende quando la miccia del filo a sinistra arriva qui -->
   <div class="led" aria-hidden="true"><span class="led__barra"></span><span class="led__luce"></span></div>
 
   <div class="contenitore dentro">
-    <h2 id="titolo-lavori">{t.titolo}</h2>
+    <h2 id="titolo-lavori">{accentoUltima(t.titolo).inizio} <span class="accento">{accentoUltima(t.titolo).ultima}</span></h2>
     <p class="intro">{t.intro}</p>
   </div>
 
