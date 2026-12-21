@@ -65,30 +65,53 @@ function avviaMiccia() {
   let testa = cima; // posizione della testa lungo il filo (coordinate documento)
   const scintille = [];
   const impulsi = [];
-  const filo = []; // tratto orizzontale + giro attorno alla base (coordinate documento)
-  let filoAlfa = 1;
+  let percorsoVisibile = [];
   let hx = cx, hy = 0; // testa in coordinate schermo, per scintille e bagliore
   let ultimo = performance.now(), prossimoImpulso = 0, ultimoScroll = scrollY, velScroll = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-  const durate = { giu: 0.9, filo: 0.6, giro: 1.15, accendi: 1.1, ritorno: 0.7 };
-  const prossima = { giu: 'filo', filo: 'giro', giro: 'accendi', accendi: 'ritorno', ritorno: 'normale' };
+  // Percorso dell'intro (coordinate schermo, a pagina ferma in cima): dal filo a sinistra lungo il bordo alto,
+  // giù lungo il cavo da cui pende la lampadina, poi avvolto a spirale attorno all'attacco giallo (la base).
+  let pc = []; // punti
+  let lun = []; // lunghezze cumulate
+  let sy0 = 0;
+  const costruisci = () => {
+    const r = lamp.getBoundingClientRect();
+    sy0 = scrollY;
+    const lx = r.left + r.width / 2, h = r.height;
+    const ty = Math.max(0, cima - sy0) + 6;
+    const capSu = r.top + h * 0.15, capGiu = r.top + h * 0.355;
+    const rx = h * 0.108, ry = h * 0.028, giri = 3.2;
+    pc = [[cx, ty], [lx, ty], [lx, capSu]];
+    const n = 90;
+    for (let k = 0; k <= n; k++) {
+      const v = k / n, th = Math.PI + v * giri * 2 * Math.PI;
+      pc.push([lx + rx * Math.cos(th), capSu + (capGiu - capSu) * v + ry * Math.sin(th)]);
+    }
+    lun = [0];
+    for (let k = 1; k < pc.length; k++) lun.push(lun[k - 1] + Math.hypot(pc[k][0] - pc[k - 1][0], pc[k][1] - pc[k - 1][1]));
+  };
+  const finoA = (s) => { // punti del percorso fino alla distanza s, con l'ultimo punto interpolato
+    const out = [pc[0]];
+    for (let k = 1; k < pc.length; k++) {
+      if (lun[k] <= s) out.push(pc[k]);
+      else { const f = (s - lun[k - 1]) / Math.max(1e-6, lun[k] - lun[k - 1]); out.push([pc[k - 1][0] + (pc[k][0] - pc[k - 1][0]) * f, pc[k - 1][1] + (pc[k][1] - pc[k - 1][1]) * f]); break; }
+    }
+    return out;
+  };
+  const durate = { giu: 2.2, accendi: 1.1, ritorno: 1.0 };
+  const prossima = { giu: 'accendi', accendi: 'ritorno', ritorno: 'normale' };
   const vai = (f, ora) => {
     fase = f; t0 = ora;
+    if (f === 'giu') { costruisci(); durate.giu = Math.min(2.8, Math.max(1.6, lun[lun.length - 1] / 1000)); }
     if (f === 'accendi') accendiHero();
-    if (f === 'normale') { filo.length = 0; misura(); }
-  };
-
-  // geometria della base (attacco) della lampadina, in coordinate schermo
-  const base = () => {
-    const r = lamp.getBoundingClientRect();
-    return { lx: r.left + r.width / 2, ny: r.top + r.height * 0.335, rx: r.height * 0.118, ry: r.height * 0.03 };
+    if (f === 'normale') { misura(); }
   };
 
   const finisciIntro = (ora) => { accendiHero(); vai('normale', ora); };
 
-  // l'intro parte quando il 3D è pronto (o dopo un attesa massima) e solo se siamo in cima alla pagina
+  // l'intro parte quando il 3D è pronto (o dopo un'attesa massima) e solo se siamo in cima alla pagina
   const parteIntro = () => { if (fase === 'attesa') vai(scrollY < 80 && lamp ? 'giu' : 'normale', performance.now()); if (fase === 'normale') accendiHero(); };
   if (!lamp || scrollY > 80) { fase = 'normale'; accendiHero(); misura(); }
   else if (!html.classList.contains('lamp-attesa')) setTimeout(parteIntro, 500);
@@ -126,28 +149,17 @@ function avviaMiccia() {
       hx = cx; hy = testa - sy;
       ritmo = 18 + Math.min(velScroll, 3000) * 0.012;
     } else if (fase !== 'attesa') {
-      const b = base();
       const u = Math.min(1, (ora - t0) / 1000 / durate[fase]);
-      const eu = ease(u);
-      const yb = b.ny + sy;
-      if (fase === 'giu') {
-        testa = cima + (yb - cima) * eu; hx = cx; hy = testa - sy; ritmo = 40;
-      } else if (fase === 'filo') {
-        testa = yb; hx = cx + (b.lx - b.rx - cx) * eu; hy = b.ny; ritmo = 55;
-        filo.length = 0; filo.push([cx, yb], [hx, yb]);
-      } else if (fase === 'giro') {
-        const ang = Math.PI - u * Math.PI * 2.1;
-        hx = b.lx + b.rx * Math.cos(ang); hy = b.ny + b.ry * Math.sin(ang);
-        const p = [hx, hy + sy];
-        if (!filo.length || Math.hypot(p[0] - filo[filo.length - 1][0], p[1] - filo[filo.length - 1][1]) > 2) filo.push(p);
-        ritmo = 90;
-      } else if (fase === 'accendi') {
-        hx = b.lx + b.rx * Math.cos(Math.PI - Math.PI * 2.1); hy = b.ny + b.ry * Math.sin(Math.PI - Math.PI * 2.1);
-        ritmo = 70 * Math.max(0, 1 - u * 1.3);
-      } else if (fase === 'ritorno') {
-        hx = (b.lx - b.rx) + (cx - (b.lx - b.rx)) * eu; hy = b.ny; ritmo = 45;
-        filoAlfa = 1 - eu;
-      }
+      const L = lun[lun.length - 1];
+      let s = L;
+      if (fase === 'giu') { s = L * ease(u); ritmo = 70; }
+      else if (fase === 'accendi') { ritmo = 80 * Math.max(0, 1 - u * 1.3); }
+      else if (fase === 'ritorno') { s = L * (1 - ease(u)); ritmo = 40; }
+      const ptsT = finoA(s);
+      const ult = ptsT[ptsT.length - 1];
+      hx = ult[0]; hy = ult[1] + (sy0 - sy);
+      testa = cima; // il filo di sinistra si accende solo a intro finita
+      percorsoVisibile = ptsT;
       if (u >= 1) vai(prossima[fase], ora);
     }
 
@@ -195,8 +207,8 @@ function avviaMiccia() {
         }
       }
     }
-    // filo attorno alla base della lampadina (solo intro)
-    if (filo.length > 1 && fase !== 'normale') traccia(filo.map(([x, y]) => [x, y - sy]), fase === 'ritorno' ? filoAlfa : 1);
+    // miccia dell'intro: bordo alto, cavo, spirale attorno alla base
+    if (fase !== 'normale' && fase !== 'attesa' && percorsoVisibile.length > 1) traccia(percorsoVisibile.map(([x, y]) => [x, y + (sy0 - sy)]));
 
     // testa incandescente + scintille (niente archi: solo scintille)
     const visibileTesta = fase !== 'attesa' && hy > -30 && hy < H + 30 && !(fase === 'normale' && testa >= fondo - 0.5);

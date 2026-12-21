@@ -5,12 +5,15 @@ import Icona from './Icona.astro';
 import { percorso } from '../lib/testo';
 
 const h = testi.hero;
-const [prima, ...resto] = h.titolo.split(' ');
+// Il titolo si divide alla prima virgola: una metà a sinistra della lampadina, l'altra a destra.
+const i = h.titolo.indexOf(', ');
+const prima = i > 0 ? h.titolo.slice(0, i + 1) : h.titolo;
+const resto = i > 0 ? h.titolo.slice(i + 2) : '';
 const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
 ---
 <section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
   <div class="hero__scena">
-    <h1 id="titolo-hero" class="hero__titolo"><span class="hero__a">{prima}</span> <span class="hero__b">{resto.join(' ')}</span></h1>
+    <h1 id="titolo-hero" class="hero__titolo"><span class="hero__a">{prima}</span> <span class="hero__b">{resto}</span></h1>
     <div class="lampadina" id="lampadina" data-acceso="no" data-logo={percorso('/images/brand/logo-marchio.svg')}>
       <img class="lampadina__svg" src={percorso('/images/brand/logo-marchio.svg')} alt={h.logoAlt} width="196" height="324" />
       <canvas class="lampadina__3d" aria-hidden="true"></canvas>

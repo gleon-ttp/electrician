@@ -23,12 +23,12 @@
 .hero { position: relative; background: var(--antracite-fondo); color: var(--testo-sul-scuro); min-height: calc(100svh - 64px); display: grid; grid-template-rows: 1fr auto; overflow: hidden; padding-bottom: clamp(20px, 3.5vw, 44px); transition: background-color 900ms ease; }
 .hero__scena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 6px; min-height: 0; padding-top: 8px; }
 .hero__titolo { display: contents; }
-.hero__titolo span { display: block; text-transform: uppercase; font-weight: 900; font-stretch: 62%; font-size: min(22vw, 12svh); line-height: 0.88; letter-spacing: -0.005em; color: var(--testo-sul-scuro); }
+.hero__titolo span { display: block; text-transform: uppercase; font-weight: 900; font-stretch: 62%; font-size: min(10vw, 5.4svh); line-height: 0.92; letter-spacing: -0.005em; text-align: center; text-wrap: balance; color: var(--testo-sul-scuro); max-width: 14em; padding-inline: 4px; }
 .hero__a { grid-row: 2; }
 .hero__b { grid-row: 3; }
 .lampadina { grid-row: 1; }
 
-.lampadina { position: relative; z-index: 2; height: min(40svh, 340px); aspect-ratio: 196 / 324; cursor: grab; touch-action: pan-y; }
+.lampadina { position: relative; z-index: 2; height: min(36svh, 320px); aspect-ratio: 196 / 324; cursor: grab; touch-action: pan-y; }
 .lampadina:active { cursor: grabbing; }
 .lampadina::before { content: ''; position: absolute; left: 50%; bottom: 99%; width: 2px; height: 100vh; margin-left: -1px; background: linear-gradient(to top, var(--antracite-rialzo), rgba(74, 70, 66, 0.3)); pointer-events: none; }
 .lampadina::after { content: ''; position: absolute; left: 50%; top: 46%; width: 230%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(229, 176, 79, 0.2), transparent 60%); pointer-events: none; z-index: -1; transition: opacity 900ms ease; }
@@ -52,10 +52,10 @@
 
 @media (min-width: 900px) {
   .hero__scena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-content: stretch; align-items: center; padding-top: 0; }
-  .hero__titolo span { font-size: clamp(3rem, 8.2vw, 9rem); }
-  .hero__a { grid-row: 1; grid-column: 1; justify-self: end; }
+  .hero__titolo span { font-size: clamp(2.4rem, 5.2vw, 6.2rem); }
+  .hero__a { grid-row: 1; grid-column: 1; justify-self: end; text-align: right; }
   .lampadina { grid-column: 2; grid-row: 1; height: min(78svh, 700px); }
-  .hero__b { grid-row: 1; grid-column: 3; justify-self: start; }
+  .hero__b { grid-row: 1; grid-column: 3; justify-self: start; text-align: left; }
   .hero__basso { grid-template-columns: 1fr auto; gap: 32px; }
   .hero__sotto { font-size: 1.7rem; max-width: 24ch; }
   .hero__cta .pulsante { min-height: 60px; font-size: 1.2rem; }
