@@ -216,9 +216,9 @@ function avviaMiccia() {
     const rx = h * 0.108, ry = h * 0.028, giri = 3.2;
     const a3 = api3d();
     if (a3) {
-      // il cavo arriva all'inizio della scanalatura a elica scolpita sull'attacco giallo
-      const p0 = a3.punta(0);
-      pc = [[cx, ty], [p0.x, ty], [p0.x, p0.y]];
+      // giù lungo il cavo fino al contatto, poi all'inizio della filettatura dell'attacco
+      const p0 = a3.punta(0), c0 = a3.cavo();
+      pc = [[cx, ty], [c0.x, ty], [c0.x, c0.y], [p0.x, p0.y]];
     } else {
       // senza 3D resta la spirale disegnata sopra l'SVG
       const capSu = r.top + h * 0.15, capGiu = r.top + h * 0.355;
@@ -232,7 +232,7 @@ function avviaMiccia() {
     lun = [0];
     for (let k = 1; k < pc.length; k++) lun.push(lun[k - 1] + Math.hypot(pc[k][0] - pc[k - 1][0], pc[k][1] - pc[k - 1][1]));
     const L2 = lun[lun.length - 1];
-    quota2D = a3 ? L2 / (L2 + 4.2 * 2 * Math.PI * rx * 0.9) : 1;
+    quota2D = a3 ? L2 / (L2 + a3.giri * 2 * Math.PI * rx * 0.9) : 1;
   };
   const finoA = (s) => { // punti del percorso fino alla distanza s, con l'ultimo punto interpolato
     const out = [pc[0]];
@@ -592,19 +592,8 @@ function avviaMiccia() {
   addEventListener('luce-valore', sveglia);
 }
 
-// Luce calda che segue il cursore sulle superfici scure (solo mouse, non reduced-motion).
-if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  document.querySelectorAll('[data-luce]').forEach((el) => {
-    el.addEventListener(
-      'pointermove',
-      (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        el.style.setProperty('--my', `${e.clientY - r.top}px`);
-        el.classList.add('luce-attiva');
-      },
-      { passive: true },
-    );
-    el.addEventListener('pointerleave', () => el.classList.remove('luce-attiva'));
-  });
+// Barra fissa su telefono: finché i due pulsanti grandi dell'hero sono in vista sarebbe un doppione che li copre.
+const cta = document.querySelector('.hero__cta');
+if (cta && 'IntersectionObserver' in window) {
+  new IntersectionObserver((v) => html.classList.toggle('cta-in-vista', v[0].isIntersecting), { threshold: 0.9 }).observe(cta);
 }

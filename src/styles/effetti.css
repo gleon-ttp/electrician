@@ -8,8 +8,6 @@ main { position: relative; }
 .cavo-vivo .cavo { display: none; }
 .cavo-tela { position: fixed; left: 0; top: 0; width: 110px; height: 100vh; height: 100dvh; z-index: 15; pointer-events: none; }
 
-/* linea di luce sopra "Lavori": 2px continui che si accendono da sinistra quando arriva la miccia */
-
 /* raccordo a onda con cavo: sta dentro la sezione sotto e sporge verso l'alto sopra quella precedente.
    Il riempimento è il fondo della sezione stessa, quindi segue la sua manopola. */
 .onda { position: absolute; left: 0; right: 0; top: 1px; transform: translateY(-100%); height: clamp(28px, 4vw, 48px); line-height: 0; z-index: 3; pointer-events: none; }
@@ -57,12 +55,7 @@ main { position: relative; }
 
   /* l'accensione del logo SVG (fallback) */
   .hero-acceso .lampadina__svg { animation: logo-acceso 1300ms steps(1, end) both; }
-  .hero-acceso .hero__titolo > span { animation: titolo-acceso 1100ms steps(1, end) 150ms both; }
-  .hero-acceso .hero__titolo .accento-hero { animation: accento-acceso 1100ms steps(1, end) 150ms both; }
-  @keyframes accento-acceso { 0% { color: #1b2538; } 14% { color: #9CC8FF; } 26% { color: #3a4660; } 42% { color: #9CC8FF; } 54% { color: #7487a8; } 70%, 100% { color: #9CC8FF; } }
-  @keyframes titolo-acceso {
-    0% { color: #1b2538; } 14% { color: #eaf0fa; } 26% { color: #3a4660; } 42% { color: #eaf0fa; } 54% { color: #7487a8; } 70%, 100% { color: #eaf0fa; }
-  }
+  .hero__titolo > span, .hero__titolo .accento-hero { transition: color 900ms var(--ease); }
   @keyframes logo-acceso {
     0% { filter: brightness(0.5); } 15% { filter: brightness(1.25); } 28% { filter: brightness(0.55); }
     44% { filter: brightness(1.2); } 58% { filter: brightness(0.8); } 100% { filter: none; }
@@ -90,16 +83,4 @@ main { position: relative; }
   @keyframes sezione-accende {
     0% { --luce: 0; } 12% { --luce: 0.85; } 20% { --luce: 0.15; } 34% { --luce: 1; } 44% { --luce: 0.45; } 62%, 100% { --luce: 1; }
   }
-}
-
-/* luce che segue il cursore (solo desktop con mouse) */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-luce] { position: relative; }
-  [data-luce]::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 400ms;
-    background:
-      radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgba(156, 200, 255, 0.14), transparent 100%),
-      radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(61, 139, 255, 0.12), transparent 70%);
-  }
-  [data-luce].luce-attiva::after { opacity: 1; }
 }

@@ -28,8 +28,7 @@ import BarraContattiMobile from '../components/BarraContattiMobile.astro';
   <script>
     // Gli interruttori 3D si caricano solo quando il primo si avvicina allo schermo; prima c'è la versione CSS.
     const premium = [...document.querySelectorAll('[data-interruttore]')];
-    function haWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
-    if (premium.length && haWebGL()) {
+    if (premium.length && document.documentElement.classList.contains('con-webgl')) {
       const ip = new IntersectionObserver((voci) => {
         if (!voci.some((v) => v.isIntersecting)) return;
         ip.disconnect();

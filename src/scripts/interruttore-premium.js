@@ -1,235 +1,214 @@
-// Manopola dimmer 3D, la stessa in tutte e cinque le sezioni: placca nera avvitata al muro, manopola zigrinata,
-// scala di tacche luminose e anello blu. È un vero dimmer: angolo, tacche accese e intensità della luce sono lo stesso valore (S.v).
-// Il valore cambia con GSAP quando si preme (0 ↔ 100) e direttamente, senza tween, mentre si trascina o si usano le frecce.
-// Un solo renderer WebGL fuori schermo; il risultato finisce nel canvas 2D del <button>.
-import { gsap } from 'gsap';
+// Manopola dimmer 3D, la stessa in tutte le sezioni. Misure in millimetri: placca italiana a 3 moduli (scatola 503),
+// inserto grafite con i tre moduli, manopola in alluminio tornito con zigrinatura vera, anello LED che segue il valore.
+// È un vero dimmer: angolo, anello e luce della sezione sono lo stesso valore (S.v). Lo stato lo tiene interruttori-stato.js:
+// 'cambio-interruttore' = valore da raggiungere con animazione, 'valore-interruttore' = valore diretto (trascinamento, tasti).
+// Il disegno passa dallo studio condiviso (un solo contesto WebGL) e avviene solo quando qualcosa cambia.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Mesh, InstancedMesh, Object3D, CylinderGeometry, TorusGeometry, BoxGeometry,
-  PlaneGeometry, CircleGeometry, CanvasTexture, RepeatWrapping, SRGBColorSpace, NoToneMapping, PCFShadowMap, PMREMGenerator,
-  MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShadowMaterial, AdditiveBlending, DirectionalLight, AmbientLight, PointLight,
+  Scene, PerspectiveCamera, Group, Color, Mesh, Shape, Path, ExtrudeGeometry, ShapeGeometry, PlaneGeometry, CapsuleGeometry, CanvasTexture,
+  MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, AdditiveBlending, DirectionalLight, DoubleSide, RepeatWrapping, SRGBColorSpace,
 } from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { studio, superficie, tornito } from './studio3d.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tocco = matchMedia('(pointer: coarse)').matches;
-const BLU = 0x2f9bff;
-const lerp = (a, b, t) => a + (b - a) * t;
+const LP = 122, HP = 84;      // placca
+const LARGO = 130;            // millimetri coperti dalla larghezza del pulsante
+const SBORDO = 0.16;          // quanto la tela esce dal pulsante per far posto alle ombre
+const CORSA = Math.PI * 1.5;  // 270 gradi
 
-function texSpazzolato(ripeti = 0.014) {
-  const c = document.createElement('canvas'); c.width = c.height = 512;
-  const x = c.getContext('2d');
-  x.fillStyle = '#9a9a9a'; x.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 2600; i++) {
-    const v = 90 + Math.random() * 120;
-    x.strokeStyle = `rgba(${v},${v},${v},${0.05 + Math.random() * 0.16})`;
-    x.lineWidth = 0.4 + Math.random() * 0.9;
-    const y = Math.random() * 512, l = 80 + Math.random() * 420, x0 = Math.random() * 512;
-    x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + l, y + (Math.random() - 0.5) * 1.5); x.stroke();
-  }
-  const t = new CanvasTexture(c);
-  t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(ripeti, ripeti);
-  return t;
+function rettangolo(F, l, h, r) {
+  const f = new F(), x = -l / 2, y = -h / 2;
+  f.moveTo(x + r, y); f.lineTo(x + l - r, y); f.absarc(x + l - r, y + r, r, -Math.PI / 2, 0); f.lineTo(x + l, y + h - r); f.absarc(x + l - r, y + h - r, r, 0, Math.PI / 2);
+  f.lineTo(x + r, y + h); f.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); f.lineTo(x, y + r); f.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  return f;
 }
-export async function avvia(bottoni) {
-  try { await document.fonts.load('700 40px "Manrope Variable"'); } catch { /* font di sistema */ }
+/** Texture disegnata; `fn(ctx, n)` riempie un quadrato n × n. */
+function disegno(n, fn, colore = true) {
+  const c = document.createElement('canvas'); c.width = c.height = n; fn(c.getContext('2d'), n);
+  const t = new CanvasTexture(c); if (colore) t.colorSpace = SRGBColorSpace; return t;
+}
 
-  const glCanvas = document.createElement('canvas');
-  const renderer = new WebGLRenderer({ canvas: glCanvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = NoToneMapping;
-  renderer.setClearColor(0x000000, 0);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-
+function costruisci(st) {
   const scena = new Scene();
-  scena.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scena.environmentIntensity = 1.05;
-  const camera = new PerspectiveCamera(30, 1, 10, 2500);
+  // stanza chiara: finestra morbida in alto a sinistra, parete di fronte, luce fredda di taglio a destra
+  scena.environment = st.ambiente('#4b515c', [
+    [22, 20, [-15, 17, 18], '#ffffff', 4.6], [40, 12, [0, 28, 6], '#eef3ff', 2.6], [8, 40, [28, 0, 8], '#cfe0ff', 2.2],
+    [30, 10, [6, -24, 16], '#8a8f9a', 1], [12, 30, [-28, -2, 4], '#ffffff', 1.4],
+  ]);
+  const g = new Group(); scena.add(g);
+  const metti = (geo, mat, z = 0, padre = g) => { const m = new Mesh(geo, mat); m.position.z = z; padre.add(m); return m; };
 
-  // ---- materiali comuni ----
-  const spazz = texSpazzolato();
-  const acciaio = new MeshPhysicalMaterial({ color: 0x8b9099, metalness: 1, roughness: 0.42, roughnessMap: spazz, bumpMap: spazz, bumpScale: 0.35, anisotropy: 0.85, envMapIntensity: 1.15 });
-  const acciaioScuro = new MeshPhysicalMaterial({ color: 0x3a3e46, metalness: 1, roughness: 0.38, roughnessMap: spazz, envMapIntensity: 1.0 });
-  const nero = new MeshStandardMaterial({ color: 0x07090c, roughness: 0.82, metalness: 0.1 });
-  const neroOpaco = new MeshPhysicalMaterial({ color: 0x0c0f14, roughness: 0.7, metalness: 0.15, clearcoat: 0.15, clearcoatRoughness: 0.6, envMapIntensity: 0.6 });
-  const emissivo = (colore = BLU) => new MeshStandardMaterial({ color: 0x06182b, roughness: 0.3, emissive: new Color(colore), emissiveIntensity: 0 });
-
-  // ---- modelli: ognuno restituisce { gruppo, w, h, durata, ease, applica(S) } ----
-  const modelli = {};
-
-  // MANOPOLA / DIMMER: placca nera spessa montata sul muro, manopola zigrinata alta, scala luminosa, anello blu che illumina la placca
-  modelli.manopola = () => {
-    const g = new Group(), L = 112, z0 = 8;
-    const placca = new Mesh(new RoundedBoxGeometry(L, L, 16, 6, 10), neroOpaco); placca.castShadow = placca.receiveShadow = true; g.add(placca);
-    // viti di fissaggio ai quattro angoli (la placca è avvitata al muro)
-    for (const [x, y] of [[-48, 48], [48, 48], [-48, -48], [48, -48]]) {
-      const v = new Mesh(new CylinderGeometry(3.4, 3.4, 1.6, 24), acciaioScuro); v.rotation.x = Math.PI / 2; v.position.set(x, y, z0 + 0.7); v.castShadow = true;
-      const f = new Mesh(new BoxGeometry(4.6, 0.9, 0.4), nero); f.position.set(x, y, z0 + 1.6); f.rotation.z = (x * y > 0 ? 0.6 : -0.4); g.add(v, f);
+  // ombra morbida sulla parete: rettangolo sfocato, scostato verso il basso a destra (la luce viene da in alto a sinistra)
+  const ombra = disegno(256, (x, n) => {
+    const k = n / 170; x.shadowOffsetX = 1000; x.translate(-1000, 0);
+    for (const [sf, a, dx, dy] of [[20, 0.34, 3, 6], [10, 0.4, 2, 3.6], [3.5, 0.5, 0.6, 1]]) {
+      x.shadowBlur = sf * k; x.shadowColor = `rgba(4,8,18,${a})`; x.fillRect(n / 2 + (dx - LP / 2 + 2) * k, n / 2 + (dy - HP / 2 + 2) * k, (LP - 4) * k, (HP - 4) * k);
     }
-    // alone luminoso sulla placca (luce dell'anello che si posa sulla superficie)
-    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-    const cx2 = cv.getContext('2d'); const gr = cx2.createRadialGradient(128, 128, 20, 128, 128, 128);
-    gr.addColorStop(0, 'rgba(70,160,255,0.55)'); gr.addColorStop(0.55, 'rgba(47,123,255,0.18)'); gr.addColorStop(1, 'rgba(47,123,255,0)');
-    cx2.fillStyle = gr; cx2.fillRect(0, 0, 256, 256);
-    const aloMat = new MeshBasicMaterial({ map: new CanvasTexture(cv), transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending });
-    const alo = new Mesh(new PlaneGeometry(112, 112), aloMat); alo.position.z = z0 + 0.15; g.add(alo);
-    // scala di indicatori luminosi lungo 270 gradi
-    const N = 28, tacche = new InstancedMesh(new BoxGeometry(2.2, 6.4, 1.6), new MeshBasicMaterial({ color: 0xffffff }), N);
-    const o = new Object3D();
-    for (let i = 0; i < N; i++) {
-      const th = ((225 - (270 * i) / (N - 1)) * Math.PI) / 180;
-      o.position.set(Math.cos(th) * 47, Math.sin(th) * 47, z0 + 0.5); o.rotation.set(0, 0, th - Math.PI / 2); o.updateMatrix(); tacche.setMatrixAt(i, o.matrix);
-    }
-    g.add(tacche);
-    const spento = new Color(0x2a3850), acceso = new Color(0x4db0ff);
-    // manopola alta e zigrinata
-    const manopola = new Group(); manopola.position.z = z0; g.add(manopola);
-    const H = 32;
-    const corpo = new Mesh(new CylinderGeometry(34, 35.4, H, 112), new MeshPhysicalMaterial({ color: 0x23272e, metalness: 1, roughness: 0.32, roughnessMap: spazz, envMapIntensity: 1.2 }));
-    corpo.rotation.x = Math.PI / 2; corpo.position.z = H / 2; corpo.castShadow = corpo.receiveShadow = true; manopola.add(corpo);
-    const zig = new InstancedMesh(new BoxGeometry(2.8, 1.9, H - 1), new MeshStandardMaterial({ color: 0x14171c, metalness: 1, roughness: 0.4 }), 108);
-    for (let i = 0; i < 108; i++) { const th = (i / 108) * Math.PI * 2; o.position.set(Math.cos(th) * 35.2, Math.sin(th) * 35.2, H / 2); o.rotation.set(0, 0, th); o.updateMatrix(); zig.setMatrixAt(i, o.matrix); }
-    manopola.add(zig);
-    const faccia = new Mesh(new CircleGeometry(31, 96), new MeshPhysicalMaterial({ color: 0x737984, metalness: 1, roughness: 0.46, roughnessMap: spazz, bumpMap: spazz, bumpScale: 0.3, anisotropy: 0.9, envMapIntensity: 0.55 }));
-    faccia.position.z = H + 0.05; manopola.add(faccia);
-    const bordo = new Mesh(new TorusGeometry(31, 1.5, 14, 112), acciaioScuro); bordo.position.z = H; bordo.castShadow = true; manopola.add(bordo);
-    const indicatore = new Mesh(new CylinderGeometry(1.9, 1.9, 1.2, 20), new MeshStandardMaterial({ color: 0xffffff, emissive: new Color(0x9ad0ff), emissiveIntensity: 0.9 }));
-    indicatore.rotation.x = Math.PI / 2; indicatore.position.set(0, 24, H + 0.4); manopola.add(indicatore);
-    const anelloMat = emissivo();
-    const anello = new Mesh(new TorusGeometry(40, 1.5, 14, 112), anelloMat); anello.position.z = z0 + 0.8; g.add(anello);
-    const luce = new PointLight(BLU, 0, 200, 1.5); luce.position.z = z0 + 14; g.add(luce);
-    return { gruppo: g, w: L, h: L, durata: 1.5, ease: 'power2.inOut',
-      applica(S) {
-        const forza = 0.3 + 0.7 * S.v; // l'anello e l'alone seguono il valore del dimmer
-        manopola.rotation.z = (1 - 2 * S.v) * 2.356; manopola.scale.setScalar(1 - 0.03 * S.press); manopola.position.z = z0 - S.press * 1.4;
-        for (let i = 0; i < N; i++) tacche.setColorAt(i, (i / (N - 1)) <= S.v + 1e-3 ? acceso.clone().multiplyScalar(0.6 + S.glow * 0.9) : spento);
-        tacche.instanceColor.needsUpdate = true;
-        anelloMat.emissiveIntensity = S.glow * forza * 2.4; aloMat.opacity = S.glow * forza * 0.9; luce.intensity = S.glow * forza * 900;
-      } };
-  };
+  });
+  const ombraMat = new MeshBasicMaterial({ map: ombra, transparent: true, depthWrite: false, toneMapped: false });
+  metti(new PlaneGeometry(170, 170), ombraMat, 0);
 
-  const parete = new Mesh(new PlaneGeometry(900, 900), new ShadowMaterial({ opacity: 0.22 }));
-  parete.position.z = -8.05; parete.receiveShadow = true;
-  scena.add(parete);
-  // ombra di contatto: una macchia sfumata subito sotto la placca, al posto dell'ombra staccata a lato
-  const ccv = document.createElement('canvas'); ccv.width = ccv.height = 128;
-  const cc = ccv.getContext('2d'), cg = cc.createRadialGradient(64, 64, 30, 64, 64, 64);
-  cg.addColorStop(0, 'rgba(0,0,0,0.9)'); cg.addColorStop(0.6, 'rgba(0,0,0,0.45)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
-  cc.fillStyle = cg; cc.fillRect(0, 0, 128, 128);
-  const contatto = new Mesh(new PlaneGeometry(112 * 1.18, 112 * 1.18), new MeshBasicMaterial({ map: new CanvasTexture(ccv), transparent: true, opacity: 0.35, depthWrite: false }));
-  contatto.position.set(2, -5, -7.9); scena.add(contatto);
-  const chiave = new DirectionalLight(0xffffff, 1.7);
-  chiave.position.set(-60, 110, 220); chiave.castShadow = true;
-  chiave.shadow.mapSize.set(tocco ? 512 : 1024, tocco ? 512 : 1024);
-  Object.assign(chiave.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 60, far: 520 });
-  chiave.shadow.radius = 6; chiave.shadow.bias = -0.0006;
+  // placca bianca: tecnopolimero satinato, bordo stondato, finestra per i moduli
+  const forma = rettangolo(Shape, LP - 5, HP - 5, 5.5); forma.holes.push(rettangolo(Path, 84, 65, 2.5));
+  const bianca = new MeshPhysicalMaterial({ color: '#e9eaec', roughness: 0.36, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.8 });
+  const placca = metti(new ExtrudeGeometry(forma, { depth: 4, bevelEnabled: true, bevelThickness: 2.6, bevelSize: 2.5, bevelSegments: 7, curveSegments: 14 }), bianca, 1.6);
+  placca.receiveShadow = true; // l'ombra sulla parete è già disegnata: proietta solo la manopola
+
+  // inserto grafite: supporto e tre moduli, separati da fughe sottili
+  const grafite = new MeshPhysicalMaterial({ color: '#23272e', roughness: 0.48, clearcoat: 0.2, clearcoatRoughness: 0.5, envMapIntensity: 0.6 });
+  metti(new PlaneGeometry(92, 72), new MeshStandardMaterial({ color: '#07090c', roughness: 0.9 }), 3.2);
+  const Z = 6.4; // superficie dei moduli, poco sotto la placca
+  for (const [cx, l] of [[-37.4, 15], [0, 59.4], [37.4, 15]]) {
+    const m = metti(new ShapeGeometry(rettangolo(Shape, l - 0.5, 70, 0.8), 5), grafite, Z - 0.02); // facce piane: i fianchi non si vedono e di taglio bucherebbero la placca
+    m.position.x = cx; m.receiveShadow = true;
+  }
+
+  // anello: guida opaca e sopra il tratto acceso, da -135° a +135°
+  const RA = 28.6, angolo = (t) => Math.PI * 1.25 - t * CORSA;
+  const arco = (r0, r1, z, da, a) => superficie(160, 4, (u, v) => {
+    const th = angolo(da + (a - da) * u), t = v * Math.PI, r = (r0 + r1) / 2 - Math.cos(t) * (r1 - r0) * 0.5;
+    return [Math.cos(th) * r, Math.sin(th) * r, z + Math.sin(t) * 0.5];
+  }, { chiusa: false });
+  metti(arco(RA - 1.15, RA + 1.15, Z, -0.005, 1.005), new MeshStandardMaterial({ color: '#4a5464', roughness: 0.55, envMapIntensity: 0.7 }));
+  const accesoMat = new MeshBasicMaterial({ color: '#ffffff', side: DoubleSide });
+  const NA = 160, geoAcceso = superficie(4, NA, (u, v) => {
+    const th = angolo(v), t = u * Math.PI, r = RA - Math.cos(t) * 1.0;
+    return [Math.cos(th) * r, Math.sin(th) * r, Z + 0.12 + Math.sin(t) * 0.62];
+  }, { chiusa: false });
+  const anello = metti(geoAcceso, accesoMat);
+  // la luce dell'anello si posa sull'inserto, solo accanto al tratto acceso
+  const spargi = metti(superficie(8, NA, (u, v) => { const th = angolo(v), r = RA - 5 + u * 10; return [Math.cos(th) * r, Math.sin(th) * r, Z + 0.06]; }, { chiusa: false }),
+    new MeshBasicMaterial({ map: disegno(64, (x, n) => { const q = x.createLinearGradient(0, 0, n, 0); [[0, 0], [0.3, 0.22], [0.5, 1], [0.7, 0.22], [1, 0]].forEach(([p, a]) => q.addColorStop(p, `rgb(${a * 255},${a * 255},${a * 255})`)); x.fillStyle = q; x.fillRect(0, 0, n, n); }), color: 0, transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
+
+  // manopola: alluminio. Fianco zigrinato (denti veri), smussi, faccia tornita appena concava con riflesso a ventaglio
+  const manopola = new Group(); manopola.position.z = Z; g.add(manopola);
+  const R = 25.4, A = 17.5, DENTI = 60;
+  const alluminio = new MeshPhysicalMaterial({ color: '#c3c7cd', metalness: 1, roughness: 0.34, envMapIntensity: 0.95 });
+  const fianco = metti(superficie(DENTI * 6, 14, (u, v) => {
+    const z = v * A, th = u * Math.PI * 2, dente = Math.abs(((u * DENTI) % 1) * 2 - 1);
+    const zona = Math.min(1, Math.max(0, (z - 2.4) / 0.7)) * Math.min(1, Math.max(0, (A - 2.2 - z) / 0.7));
+    const smusso = z > A - 1.3 ? (z - (A - 1.3)) * 0.75 : 0;
+    const r = R - smusso - zona * (0.25 + dente * 1);
+    return [Math.cos(th) * r, Math.sin(th) * r, z];
+  }), alluminio, 0, manopola);
+  fianco.castShadow = true;
+  const solchi = disegno(128, (x, n) => { let s = 5; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; const v = 150 + (s / 2147483647) * 80; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(0, i, n, 1); } }, false);
+  solchi.wrapS = solchi.wrapT = RepeatWrapping;
+  const tornita = new MeshPhysicalMaterial({ color: '#cdd1d7', metalness: 1, roughness: 0.4, roughnessMap: solchi, bumpMap: solchi, bumpScale: 0.25, anisotropy: 0.85, envMapIntensity: 0.95 });
+  const RF = R - 0.98;
+  metti(superficie(96, 12, (u, v) => { const th = u * Math.PI * 2, r = 0.02 + (1 - v) * (RF - 0.02), c = Math.min(1, (RF - r) / 1.4); return [Math.cos(th) * r, Math.sin(th) * r, A - 0.55 * c * c * (3 - 2 * c)]; }), tornita, 0, manopola);
+  // tacca di riferimento: incisione smaltata bianca sulla faccia
+  const tacca = metti(new CapsuleGeometry(0.95, 5.4, 4, 12), new MeshStandardMaterial({ color: '#12161d', roughness: 0.5 }), A - 0.5, manopola);
+  tacca.position.y = R - 6.6; tacca.scale.z = 0.25;
+  // ombra di contatto alla base della manopola
+  metti(new PlaneGeometry(72, 72), new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: disegno(128, (x, n) => { const q = x.createRadialGradient(n / 2 + 2, n / 2 + 3, n * 0.3, n / 2 + 2, n / 2 + 3, n * 0.47); q.addColorStop(0, 'rgba(0,0,0,0.75)'); q.addColorStop(0.35, 'rgba(0,0,0,0.38)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, n, n); }) }), Z + 0.03);
+
+  const chiave = new DirectionalLight('#ffffff', 1.9);
+  chiave.position.set(-70, 95, 150); chiave.castShadow = true;
+  chiave.shadow.mapSize.setScalar(tocco ? 512 : 1024);
+  Object.assign(chiave.shadow.camera, { left: -70, right: 70, top: 60, bottom: -60, near: 60, far: 320 });
+  chiave.shadow.radius = 5; chiave.shadow.bias = -0.0008; chiave.shadow.normalBias = 0.4;
   scena.add(chiave);
-  const taglio = new DirectionalLight(0xb9d6ff, 0.8); taglio.position.set(150, -30, 70); scena.add(taglio);
-  scena.add(new AmbientLight(0xffffff, 0.1));
 
-  // ---- uno stato per interruttore, animato con GSAP ----
-  const costruiti = {};
-  const modello = new Group(); scena.add(modello);
+  const blu = new Color('#3d8bff'), chiaro = new Color('#8cc4ff');
+  return { scena, applica(S) {
+    manopola.rotation.z = CORSA / 2 - S.v * CORSA;
+    manopola.position.z = Z - S.press * 0.9;
+    const n = Math.max(6, Math.round(S.v * NA)) * 4 * 6; // a zero resta accesa solo la spia: serve a trovare il comando al buio
+    geoAcceso.setDrawRange(0, n); spargi.geometry.setDrawRange(0, Math.max(6, Math.round(S.v * NA)) * 8 * 6);
+    accesoMat.color.copy(blu).lerp(chiaro, 0.35 + 0.3 * S.glow).multiplyScalar(1.4 + 0.5 * S.glow);
+    spargi.material.color.copy(blu).multiplyScalar(S.glow * 0.55);
+    // la placca sta nella stanza: quando la sezione è al buio si scurisce anche lei
+    const l = 0.42 + 0.58 * S.v * (0.4 + 0.6 * S.glow);
+    scena.environmentIntensity = l; chiave.intensity = 1.9 * l; ombraMat.opacity = 0.45 + 0.55 * l;
+  } };
+}
+
+export async function avvia(bottoni) {
+  const st = studio(), { scena, applica } = costruisci(st);
+  const camera = new PerspectiveCamera(24, 1, 20, 1500);
   const stati = bottoni.map((btn) => {
-    const nome = 'manopola';
-    if (!costruiti[nome]) { const m = modelli[nome](); m.gruppo.visible = false; modello.add(m.gruppo); costruiti[nome] = m; }
-    const on = (btn.__v ?? 0) > 0;
-    const c2 = btn.querySelector('canvas');
-    return { btn, c2, ctx: c2.getContext('2d'), m: costruiti[nome], on, S: { v: btn.__v ?? 0, press: 0, glow: on ? 1 : 0, tx: 0, ty: 0, shake: 0 }, visibile: false, sporco: true, w: 0, h: 0 };
+    const tela = btn.querySelector('canvas'), v = btn.__v ?? 0;
+    return { btn, tela, ctx: tela.getContext('2d'), S: { v, press: 0, glow: v > 0 ? 1 : 0, tx: 0, ty: 0 }, meta: { v, press: 0, tx: 0, ty: 0 }, anim: null, tGlow: null, visibile: false, sporco: true, w: 0, h: 0 };
   });
 
-  function misura(st) {
-    const r = st.btn.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 2), margine = 14;
-    st.w = Math.round(r.width + margine * 2); st.h = Math.round(r.height + margine * 2);
-    st.c2.width = Math.round(st.w * dpr); st.c2.height = Math.round(st.h * dpr);
-    st.dpr = dpr; st.margine = margine; st.sporco = true;
+  function misura(s) {
+    const lw = s.btn.clientWidth, lh = s.btn.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2), m = lw * SBORDO;
+    s.w = Math.round((lw + 2 * m) * dpr); s.h = Math.round((lh + 2 * m) * dpr);
+    s.tela.width = s.w; s.tela.height = s.h; s.sporco = true;
   }
-  function disegna(st) {
-    const S = st.S;
-    Object.values(costruiti).forEach((m) => { m.gruppo.visible = m === st.m; });
-    st.m.applica(S);
-        const ar = st.w / st.h, fov = (camera.fov * Math.PI) / 180;
-    camera.aspect = ar;
-    // la placca occupa circa l'80% del riquadro del pulsante: la tela è più grande solo del margine per le ombre
-    const riquadro = st.h - st.margine * 2, hV = st.m.h * (st.h / (riquadro * 0.8)), wV = st.m.w * (st.w / (riquadro * 0.8));
-    const dist = Math.max((hV / 2) / Math.tan(fov / 2), (wV / 2) / (Math.tan(fov / 2) * ar));
-    const yaw = 0.28 - S.tx, pit = 0.22 + S.ty, bersaglio = 14; // il punto guardato è a metà altezza della manopola
-    camera.position.set(Math.sin(yaw) * Math.cos(pit) * dist, Math.sin(pit) * dist, bersaglio + Math.cos(yaw) * Math.cos(pit) * dist);
-    camera.lookAt(0, 0, bersaglio);
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(1);
-    renderer.setSize(Math.round(st.w * st.dpr), Math.round(st.h * st.dpr), false);
-    renderer.render(scena, camera);
-    st.ctx.clearRect(0, 0, st.c2.width, st.c2.height);
-    st.ctx.drawImage(glCanvas, 0, 0);
-    st.sporco = false;
+  function disegna(s) {
+    applica(s.S);
+    camera.aspect = s.w / s.h;
+    const dist = (LARGO * (1 + 2 * SBORDO)) / 2 / (Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+    const yaw = -0.2 - s.S.tx, pit = 0.26 + s.S.ty, c = 6; // si guarda da poco più in alto e di lato: si vede il fianco zigrinato
+    camera.position.set(Math.sin(yaw) * Math.cos(pit) * dist, Math.sin(pit) * dist, c + Math.cos(yaw) * Math.cos(pit) * dist);
+    camera.lookAt(0, 0, c); camera.updateProjectionMatrix();
+    st.disegna(scena, camera, s.ctx, s.w, s.h);
+    s.sporco = false;
   }
 
-  const tick = () => {
+  // ---- un solo ciclo per tutte: gira finché c'è qualcosa che si muove ----
+  const morbido = (x) => x * x * (3 - 2 * x);
+  const sfarfalla = (t) => (t < 0.12 ? (t / 0.12) * 0.75 : t < 0.24 ? 0.75 - ((t - 0.12) / 0.12) * 0.5 : Math.min(1, 0.25 + ((t - 0.24) / 0.4) * 0.75));
+  let attivo = false, ultimo = 0;
+  function ciclo(ora) {
+    const dt = Math.min(0.05, (ora - (ultimo || ora)) / 1000); ultimo = ora;
     let vivo = false;
-    for (const st of stati) {
-      if (!st.visibile) continue;
-      if (st.sporco) disegna(st);
-      if (gsap.isTweening(st.S)) vivo = true;
+    for (const s of stati) {
+      const { S, meta } = s;
+      if (s.anim) {
+        const k = Math.min(1, (ora - s.anim.t0) / s.anim.dur);
+        S.v = s.anim.da + (s.anim.a - s.anim.da) * morbido(k); s.sporco = true;
+        if (k >= 1) s.anim = null; else vivo = true;
+      }
+      if (s.tGlow) {
+        const t = (ora - s.tGlow.t0) / 1000;
+        S.glow = t < 0 ? S.glow : s.tGlow.su ? sfarfalla(t) : Math.max(0, S.glow - dt / 0.4);
+        s.sporco = true;
+        if (t > 0 && (s.tGlow.su ? S.glow >= 1 : S.glow <= 0)) s.tGlow = null; else vivo = true;
+      }
+      for (const q of ['press', 'tx', 'ty']) {
+        const d = meta[q] - S[q]; if (!d) continue;
+        S[q] = Math.abs(d) < 0.002 ? meta[q] : S[q] + d * (1 - Math.exp(-dt * (q === 'press' ? 22 : 7)));
+        s.sporco = true; if (S[q] !== meta[q]) vivo = true;
+      }
+      if (s.sporco && s.visibile) disegna(s);
     }
-    if (!vivo) gsap.ticker.remove(tick);
-  };
-  const sveglia = () => { gsap.ticker.remove(tick); gsap.ticker.add(tick); };
-  const sporca = (st) => () => { st.sporco = true; };
-
-  // valore diretto (trascinamento, frecce): nessun tween, la manopola segue il dito
-  function valoreDiretto(st, v) {
-    const S = st.S, up = sporca(st);
-    gsap.killTweensOf(S, 'v');
-    S.v = v; st.sporco = true;
-    const g = v > 0 ? 1 : 0;
-    if (st.gt !== g) { st.gt = g; gsap.killTweensOf(S, 'glow'); if (reduce) S.glow = g; else gsap.to(S, { glow: g, duration: 0.25, onUpdate: up }); }
-    sveglia();
+    if (vivo && st.vivo) requestAnimationFrame(ciclo); else attivo = false;
   }
+  const sveglia = () => { if (!attivo) { attivo = true; ultimo = 0; requestAnimationFrame(ciclo); } };
 
-  function scatta(st, v) {
-    const S = st.S, up = sporca(st), cfg = st.m, acceso = v > 0;
-    st.gt = acceso ? 1 : 0;
-    gsap.killTweensOf(S, 'v,press,shake,glow');
-    if (reduce) { S.v = v; S.press = 0; S.glow = acceso ? 1 : 0; st.sporco = true; sveglia(); return; }
-    // la leva si sposta piano e con decisione, senza contraccolpi
-    gsap.to(S, { press: 0, duration: 0.3, ease: 'power2.out', onUpdate: up });
-    gsap.to(S, { v, duration: cfg.durata * Math.max(0.35, Math.abs(v - S.v)), ease: cfg.ease, onUpdate: up });
-    if (acceso) {
-      gsap.timeline({ onUpdate: up, delay: cfg.durata * 0.55 })
-        .to(S, { glow: 0.7, duration: 0.12 }).to(S, { glow: 0.2, duration: 0.14 }).to(S, { glow: 1, duration: 0.5, ease: 'power2.out' });
-    } else gsap.to(S, { glow: 0, duration: 0.5, ease: 'power2.in', onUpdate: up });
-    sveglia();
+  function luceAnello(s, su, ritardo = 0) {
+    if (s.su === su) return; s.su = su;
+    if (reduce) { s.S.glow = su ? 1 : 0; s.sporco = true; } else s.tGlow = { su, t0: performance.now() + ritardo };
   }
 
   const io = new IntersectionObserver((voci) => {
-    for (const v of voci) {
-      const st = stati.find((s) => s.btn === v.target);
-      st.visibile = v.isIntersecting;
-      if (st.visibile) { misura(st); sveglia(); }
-    }
+    for (const v of voci) { const s = stati.find((q) => q.btn === v.target); s.visibile = v.isIntersecting; if (s.visibile) { misura(s); sveglia(); } }
   }, { rootMargin: '120px' });
 
-  for (const st of stati) {
-    const b = st.btn, S = st.S, up = sporca(st);
-    b.classList.add('pronto');
+  for (const s of stati) {
+    const b = s.btn; s.su = s.S.v > 0;
     io.observe(b);
-    b.addEventListener('cambio-interruttore', (e) => scatta(st, e.detail.v));
-    b.addEventListener('valore-interruttore', (e) => valoreDiretto(st, e.detail.v));
-    b.addEventListener('pointerdown', () => { if (!reduce) { gsap.to(S, { press: 1, duration: 0.25, ease: 'power2.out', onUpdate: up }); sveglia(); } });
-    const rilascia = () => { if (S.press) { gsap.to(S, { press: 0, duration: 0.3, ease: 'power2.out', onUpdate: up }); sveglia(); } };
-    b.addEventListener('pointerup', rilascia);
-    b.addEventListener('pointercancel', rilascia);
-    const rx = gsap.quickTo(S, 'tx', { duration: 0.6, ease: 'power3.out', onUpdate: up });
-    const ry = gsap.quickTo(S, 'ty', { duration: 0.6, ease: 'power3.out', onUpdate: up });
+    b.classList.add('pronto');
+    b.addEventListener('cambio-interruttore', (e) => {
+      const { v } = e.detail; luceAnello(s, v > 0, v > 0 ? 250 : 0);
+      if (reduce) { s.S.v = v; s.anim = null; s.sporco = true; } else s.anim = { da: s.S.v, a: v, t0: performance.now(), dur: 1100 * Math.max(0.35, Math.abs(v - s.S.v)) };
+      sveglia();
+    });
+    b.addEventListener('valore-interruttore', (e) => { s.anim = null; s.S.v = e.detail.v; luceAnello(s, e.detail.v > 0); s.sporco = true; sveglia(); });
+    const premi = (v) => () => { if (reduce) return; s.meta.press = v; sveglia(); };
+    b.addEventListener('pointerdown', premi(1));
+    b.addEventListener('pointerup', premi(0));
+    b.addEventListener('pointercancel', premi(0));
     b.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || reduce || b.__trascina) return;
       const r = b.getBoundingClientRect();
-      rx(((e.clientX - r.left) / r.width - 0.5) * 0.32); ry(((e.clientY - r.top) / r.height - 0.5) * 0.24); sveglia();
+      s.meta.tx = ((e.clientX - r.left) / r.width - 0.5) * 0.3; s.meta.ty = ((e.clientY - r.top) / r.height - 0.5) * 0.2; sveglia();
     });
-    b.addEventListener('pointerleave', () => { if (!reduce) { rx(0); ry(0); rilascia(); sveglia(); } });
+    b.addEventListener('pointerleave', () => { s.meta.tx = s.meta.ty = s.meta.press = 0; sveglia(); });
   }
   addEventListener('resize', () => { stati.forEach((s) => { if (s.visibile) misura(s); }); sveglia(); }, { passive: true });
+  st.allaPerdita.push(() => stati.forEach((s) => s.btn.classList.remove('pronto'))); // torna la manopola disegnata in CSS
 }

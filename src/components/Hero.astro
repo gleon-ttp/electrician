@@ -14,11 +14,12 @@ const restoInizio = j > 0 ? resto.slice(0, j) : '';
 const restoUltima = j > 0 ? resto.slice(j + 1) : resto; // l'ultima parola prende l'accento in blu chiaro
 const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
 ---
-<section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
+<section class="hero scuro" aria-labelledby="titolo-hero">
   <div class="hero__scena">
     <h1 id="titolo-hero" class="hero__titolo"><span class="hero__a">{prima}</span> <span class="hero__b">{restoInizio} <span class="accento-hero">{restoUltima}</span></span></h1>
-    <div class="lampadina" id="lampadina" data-acceso="no" data-logo={percorso('/images/brand/logo-marchio.svg')}>
+    <div class="lampadina" id="lampadina" data-acceso="no" data-t-nome={h.lampadinaNome} data-t-gradi={h.lampadinaGradi}>
       <img class="lampadina__svg" src={percorso('/images/brand/logo-marchio.svg')} alt={h.logoAlt} width="196" height="324" />
+      <img class="lampadina__attesa" src={percorso('/images/brand/lampadina-spenta.webp')} alt="" width="720" height="725" />
       <canvas class="lampadina__3d" aria-hidden="true"></canvas>
     </div>
   </div>
@@ -37,23 +38,27 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.
 </section>
 
 <script is:inline>
-  // Intro: se il 3D può partire, la lampadina SVG resta nascosta finché non è pronto il 3D (niente salto di dimensioni).
+  // Con WebGL si vede subito un fermo immagine della lampadina 3D spenta, poi arriva quella vera nello stesso punto.
+  // Senza WebGL (o senza JS) resta l'SVG del marchio.
   (function () {
     var h = document.documentElement;
-    if (!h.classList.contains('intro')) return;
     try {
-      var c = document.createElement('canvas');
-      if (!(c.getContext('webgl2') || c.getContext('webgl'))) { h.classList.remove('intro'); return; }
+      var c = document.createElement('canvas'), gl = c.getContext('webgl2');
+      if (!gl) throw 0;
+      var ext = gl.getExtension('WEBGL_lose_context'); // il contesto di prova si libera subito: in pagina ne resta uno solo
+      if (ext) ext.loseContext();
     } catch (e) { h.classList.remove('intro'); return; }
+    h.classList.add('con-webgl');
+    if (!h.classList.contains('intro')) return;
     h.classList.add('lamp-attesa');
-    setTimeout(function () { h.classList.remove('lamp-attesa'); }, 5000); // se il 3D non arriva, si vede l'SVG
+    setTimeout(function () { h.classList.remove('lamp-attesa'); }, 8000); // se il 3D non arriva, si vede l'SVG
   })();
 </script>
 <script>
   // Il 3D si carica subito dopo il primo paint (resta fuori dal bundle iniziale).
   const el = document.getElementById('lampadina');
   const h = document.documentElement;
-  if (el && h.classList.contains('lamp-attesa')) {
+  if (el && h.classList.contains('con-webgl')) {
     const parti = () => {
       import('../scripts/lampadina3d.js')
         .then((m) => m.avvia(el))

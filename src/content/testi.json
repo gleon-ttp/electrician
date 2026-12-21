@@ -37,7 +37,9 @@
     "ctaChiama": "Chiama ora",
     "ctaWhatsapp": "Scrivici su WhatsApp",
     "foto": "sospensioni-sfere-vetro-sala-da-pranzo",
-    "logoAlt": "Marchio di Galdiolo Ivano: una lampadina con le lettere G e i"
+    "logoAlt": "Marchio di Galdiolo Ivano: una lampadina con le lettere G e i",
+    "lampadinaNome": "Lampadina con il marchio di Galdiolo Ivano: girala trascinando o con le frecce",
+    "lampadinaGradi": "Girata di {n} gradi"
   },
   "servizi": {
     "titolo": "Cosa facciamo",

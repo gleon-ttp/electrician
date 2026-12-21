@@ -20,7 +20,7 @@
 /* ---------- hero ---------- */
 /* Poster: lampadina 3D enorme al centro, le parole ai lati. All'inizio è tutto spento (html.intro):
    la miccia arriva, gira attorno alla base, la lampadina si accende e con lei le parole. */
-.hero { position: relative; background: var(--notte); color: var(--testo-sul-scuro); min-height: calc(100svh - 64px); display: grid; grid-template-rows: 1fr auto; overflow: hidden; padding-bottom: calc(clamp(20px, 3.5vw, 44px) + clamp(28px, 4vw, 48px)); /* + altezza dell'onda della sezione sotto */ transition: background-color 900ms ease; }
+.hero { position: relative; background: var(--notte); color: var(--testo-sul-scuro); min-height: calc(100svh - 64px); display: grid; grid-template-rows: 1fr auto; overflow: hidden; padding-bottom: calc(clamp(20px, 3.5vw, 44px) + clamp(28px, 4vw, 48px)); /* + altezza dell'onda della sezione sotto */ }
 .hero__scena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 6px; min-height: 0; padding-top: 8px; }
 .hero__titolo { display: contents; }
 .hero__titolo > span { display: block; font-weight: 700; font-size: min(8vw, 4.3svh); line-height: 1.08; letter-spacing: -0.03em; text-align: center; text-wrap: balance; color: var(--testo-sul-scuro); max-width: 14em; padding-inline: 4px; }
@@ -28,20 +28,25 @@
 .hero__b { grid-row: 3; }
 .lampadina { grid-row: 1; }
 
-.lampadina { position: relative; z-index: 2; height: min(36svh, 320px); aspect-ratio: 196 / 324; cursor: grab; touch-action: pan-y; }
+.lampadina { position: relative; z-index: 2; height: min(36svh, 320px); aspect-ratio: 196 / 324; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .lampadina:active { cursor: grabbing; }
-.lampadina::before { content: ''; position: absolute; left: 50%; bottom: 86%; width: 3px; height: 100vh; margin-left: -1.5px; background: linear-gradient(to top, #5b6b8c, rgba(91, 107, 140, 0.35)); pointer-events: none; }
+/* il cavo a cui è appesa: arriva sul contatto della lampadina 3D (perno in lampadina3d.js) */
+.lampadina::before { content: ''; position: absolute; left: 49.13%; bottom: 98%; width: 1.74%; height: 100vh; background: linear-gradient(90deg, #333f57, #7b89a5 42%, #2b364c); pointer-events: none; }
+.lampadina:focus-visible { outline-offset: 10px; border-radius: 12px; }
 
-.lampadina__svg, .lampadina__3d { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lampadina__svg { pointer-events: none; }
-.lampadina__3d { opacity: 0; transition: opacity 300ms var(--ease); }
+.lampadina__svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* tela e fermo immagine escono dal riquadro del 42% ai lati e del 6% sopra e sotto (SBORDO_X, SBORDO_Y in lampadina3d.js) */
+.lampadina__3d, .lampadina__attesa { position: absolute; left: -42%; top: -6%; width: 184%; height: 112%; max-width: none; pointer-events: none; }
+.lampadina__attesa { display: none; }
+.lamp-attesa .lampadina__attesa { display: block; }
+.lampadina__3d { opacity: 0; }
 .lampadina[data-acceso='si'] .lampadina__3d { opacity: 1; }
 .lampadina[data-acceso='si'] .lampadina__svg { opacity: 0; }
 .lamp-attesa .lampadina__svg { opacity: 0; }
 
 /* intro: tutto spento finché la lampadina non si accende */
-.intro:not(.hero-acceso) .hero { background-color: #131b29; }
-.intro:not(.hero-acceso) .hero__titolo span { color: #1b2538; }
+/* prima dell'accensione le parole sono in penombra ma si leggono già (oltre 4,5:1): chi ha fretta non aspetta l'animazione */
+.intro:not(.hero-acceso) .hero__titolo span { color: #8B98B0; }
 .hero__titolo .accento-hero { color: var(--blu-luce); display: inline; }
 .intro:not(.hero-acceso) .lampadina__svg { filter: brightness(0.3); }
 
@@ -55,7 +60,7 @@
   .hero__titolo > span { font-size: clamp(2rem, 3.3vw, 3.8rem); max-width: 9em; }
   .hero__a { padding-left: clamp(24px, 4vw, 64px); }
   .hero__a { grid-row: 1; grid-column: 1; justify-self: end; text-align: right; }
-  .lampadina { grid-column: 2; grid-row: 1; height: min(78svh, 700px); }
+  .lampadina { grid-column: 2; grid-row: 1; height: min(66svh, 640px); }
   .hero__b { grid-row: 1; grid-column: 3; justify-self: start; text-align: left; }
   .hero__basso { grid-template-columns: 1fr auto; gap: 32px; }
   .hero__sotto { font-size: 1.7rem; max-width: 24ch; }
@@ -117,10 +122,10 @@
 .carosello__pista.trascina { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 .slide { flex: 0 0 auto; width: min(var(--mw), calc(var(--mh) * var(--ar, 1.5))); scroll-snap-align: center; scroll-snap-stop: always; }
 /* le foto non attive si abbassano di tono, ma le didascalie restano a piena leggibilità */
-.slide .slide__apri { transition: opacity 500ms var(--ease), filter 500ms var(--ease), box-shadow 500ms var(--ease); }
+.slide .slide__apri { transition: opacity 500ms var(--ease), filter 500ms var(--ease); }
 .slide:not(.attiva) .slide__apri { opacity: 0.6; filter: saturate(0.6) brightness(0.78); }
-/* la manopola di Lavori regola anche la foto attiva: luminosità e un alone caldo (le foto sono interni serali) */
-.slide.attiva .slide__apri { filter: brightness(calc(0.75 + 0.3 * var(--luce, 1))); box-shadow: 0 0 calc(70px * var(--luce, 1)) calc(6px * var(--luce, 1)) rgba(255, 190, 110, calc(0.3 * var(--luce, 1))); }
+/* la manopola di Lavori regola anche la luminosità della foto attiva */
+.slide.attiva .slide__apri { filter: brightness(calc(0.75 + 0.3 * var(--luce, 1))); }
 .slide figure { margin: 0; display: grid; width: 100%; }
 .slide figcaption { justify-self: stretch; }
 .slide__apri { display: block; width: 100%; padding: 0; border: 0; background: var(--notte-rialzo); cursor: zoom-in; overflow: hidden; border-radius: var(--raggio); }
@@ -211,12 +216,15 @@
 .piede a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- barra mobile ---------- */
-.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--notte); border-top: 1px solid rgba(169, 184, 210, 0.2); }
+.barra { transition: transform 260ms var(--ease), visibility 260ms; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--notte); border-top: 1px solid rgba(169, 184, 210, 0.2); }
 .barra a { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-weight: 800; font-stretch: 90%; font-size: 1.1rem; text-decoration: none; border-radius: var(--raggio); }
 .barra svg { width: 22px; height: 22px; }
 .barra__chiama { background: var(--giallo); color: var(--antracite); }
 .barra__wa { border: 2px solid var(--perla); color: var(--testo-sul-scuro); }
 body { padding-bottom: var(--altezza-barra); }
+/* i pulsanti grandi dell'hero sono in vista: la barra aspetta sotto (classe messa da effetti.js) */
+.cta-in-vista .barra { transform: translateY(105%); visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .barra { transition: none; } }
 @media (min-width: 768px) { .barra { display: none; } body { padding-bottom: 0; } }
 
 /* ---------- pagina privacy ---------- */
@@ -236,12 +244,15 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .pagina.sezione { padding-top: var(--passo); }
 .interruttore-riga { display: none; align-items: center; gap: clamp(14px, 3vw, 24px); margin-bottom: clamp(14px, 3vw, 28px); position: relative; z-index: 4; }
 .js .interruttore-riga { display: flex; }
-.interruttore { --iw: 96px; --ih: 96px; position: relative; flex: none; display: block; width: var(--iw); height: var(--ih); padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; touch-action: none; }
-@media (min-width: 900px) { .interruttore { --iw: 120px; --ih: 120px; } }
-.interruttore__3d { position: absolute; left: -18px; top: -18px; width: calc(100% + 36px); height: calc(100% + 36px); display: none; pointer-events: none; }
+.interruttore { --iw: 156px; position: relative; flex: none; display: block; width: var(--iw); aspect-ratio: 3 / 2; padding: 0; border: 0; background: transparent; cursor: grab; border-radius: 10px; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+.interruttore:active { cursor: grabbing; }
+@media (min-width: 900px) { .interruttore { --iw: 198px; } }
+/* la tela esce dal pulsante del 16% della larghezza su ogni lato (SBORDO in interruttore-premium.js): lì cade l'ombra */
+.interruttore__3d { position: absolute; left: -16%; top: -24%; width: 132%; height: 148%; max-width: none; display: none; pointer-events: none; }
 .interruttore.pronto .interruttore__3d { display: block; }
 .interruttore.pronto .interruttore__base { display: none; }
-.interruttore:focus-visible { outline: 3px solid var(--blu); outline-offset: 5px; }
+.interruttore:focus-visible { outline: 3px solid var(--blu-testo); outline-offset: 5px; border-radius: 10px; }
+.scuro .interruttore:focus-visible { outline-color: var(--blu-luce); }
 .interruttore__stato { display: grid; gap: 2px; line-height: 1.2; max-width: 22ch; }
 .interruttore__stato strong { font-weight: 600; font-size: 1.15rem; color: var(--testo-secondario-scuro); }
 .interruttore-riga.acceso .interruttore__stato strong { color: var(--blu); }
@@ -249,19 +260,13 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .chiaro .interruttore-riga.acceso .interruttore__stato strong { color: var(--blu-testo); }
 .interruttore__stato span { font-size: 0.95rem; }
 
-/* versione CSS (prima del 3D, senza WebGL, o con movimento ridotto) */
-.interruttore__base { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(160deg, #1f2a42, #0c1220); box-shadow: 0 10px 16px -6px rgba(0, 0, 0, 0.6), inset 0 0 0 2px #8f9bb3, inset 0 1px 0 rgba(255, 255, 255, 0.18); perspective: 200px; }
-.interruttore__anello { position: absolute; left: 50%; top: 40%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #05080f 55%, #aeb9cf 57% 72%, #4b566e 74%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); transition: box-shadow 200ms; }
-.interruttore__leva { position: absolute; left: 50%; top: 40%; width: 12%; height: 30%; margin-left: -6%; border-radius: 999px; background: linear-gradient(90deg, #8f9bb3, #f4f7fc 45%, #8f9bb3); transform-origin: 50% 90%; transform: translateY(-86%) rotate(24deg); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-.interruttore.acceso .interruttore__leva { transform: translateY(-86%) rotate(-24deg); }
-.interruttore.acceso .interruttore__anello { box-shadow: 0 0 0 2px var(--blu), 0 1px 2px rgba(0, 0, 0, 0.5); }
-
-.interruttore[data-premium] .interruttore__3d { left: -14px; top: -14px; width: calc(100% + 28px); height: calc(100% + 28px); }
-.interruttore[data-premium]:focus-visible { outline-color: var(--blu); }
-/* segnaposto in attesa del 3D: una placca d'acciaio, niente animazioni finte */
-.interruttore[data-premium] .interruttore__base { background: linear-gradient(135deg, #848b96, #5d636d 45%, #7b828d); box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(255, 255, 255, 0.18); border-radius: 8px; }
-.interruttore[data-premium] .interruttore__anello { top: 50%; box-shadow: none; background: radial-gradient(circle, #05070b 55%, #b9c1cf 57% 72%, #4b5260 74%); }
-.interruttore[data-premium] .interruttore__leva { top: 50%; }
+/* versione CSS (prima del 3D o senza WebGL): la stessa placca vista di fronte. Anche qui la manopola segue --luce. */
+.interruttore__base { position: absolute; inset: 1.5% 3%; border-radius: 9px; background: linear-gradient(160deg, #f4f5f7, #d3d6db); box-shadow: 0 6px 12px -4px rgba(4, 8, 18, 0.45), inset 0 -1px 1px rgba(4, 8, 18, 0.2); filter: brightness(calc(0.6 + 0.4 * var(--luce, 1))); }
+.interruttore__base::before { content: ''; position: absolute; inset: 11.5% 15.5%; border-radius: 3px; background: linear-gradient(90deg, #262a31 17.6%, #0b0d11 17.6% 18.4%, #262a31 18.4% 81.6%, #0b0d11 81.6% 82.4%, #262a31 82.4%); }
+.interruttore__anello { position: absolute; left: 50%; top: 50%; height: 71%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: conic-gradient(from 225deg, #6fb0ff calc(8deg + 262deg * var(--luce, 0)), #4a5464 0 270deg, transparent 0); }
+.interruttore__anello::before { content: ''; position: absolute; inset: 3.6%; border-radius: 50%; background: #1b1f26; }
+.interruttore__leva { position: absolute; left: 50%; top: 50%; height: 61%; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 45deg, #f3f5f8, #7f868f 24%, #5f6670 32%, #f3f5f8 50%, #7f868f 74%, #5f6670 82%, #f3f5f8); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55), 0 0 0 2px #878d96; transform: translate(-50%, -50%); }
+.interruttore__leva::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 5% 11% at 50% 16%, #12161d 98%, transparent); transform: rotate(calc(-135deg + 270deg * var(--luce, 0))); }
 
 /* ---------- foto che si accende con la manopola (FotoLuce.astro) ---------- */
 .foto-luce { margin: 0; }
