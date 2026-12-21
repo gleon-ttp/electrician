@@ -5,11 +5,12 @@ import Icona from './Icona.astro';
 import { percorso } from '../lib/testo';
 
 const h = testi.hero;
+const [prima, ...resto] = h.titolo.split(' ');
 const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
 ---
 <section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
   <div class="hero__scena">
-    <h1 id="titolo-hero" class="hero__titolo" data-testo={h.titolo}>{h.titolo}</h1>
+    <h1 id="titolo-hero" class="hero__titolo"><span class="hero__a">{prima}</span> <span class="hero__b">{resto.join(' ')}</span></h1>
     <div class="lampadina" id="lampadina" data-acceso="no" data-logo={percorso('/images/brand/logo-marchio.svg')}>
       <img class="lampadina__svg" src={percorso('/images/brand/logo-marchio.svg')} alt={h.logoAlt} width="196" height="324" />
       <canvas class="lampadina__3d" aria-hidden="true"></canvas>
@@ -29,27 +30,29 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.
   </div>
 </section>
 
-<script>
-  // Il 3D si carica solo dopo il primo paint, quando l'hero è visibile, senza reduced-motion e con WebGL.
-  const el = document.getElementById('lampadina');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function haWebGL() {
+<script is:inline>
+  // Intro: se il 3D può partire, la lampadina SVG resta nascosta finché non è pronto il 3D (niente salto di dimensioni).
+  (function () {
+    var h = document.documentElement;
+    if (!h.classList.contains('intro')) return;
     try {
-      const c = document.createElement('canvas');
-      return !!(c.getContext('webgl2') || c.getContext('webgl'));
-    } catch { return false; }
-  }
-  if (el && !reduce && haWebGL()) {
+      var c = document.createElement('canvas');
+      if (!(c.getContext('webgl2') || c.getContext('webgl'))) { h.classList.remove('intro'); return; }
+    } catch (e) { h.classList.remove('intro'); return; }
+    h.classList.add('lamp-attesa');
+    setTimeout(function () { h.classList.remove('lamp-attesa'); }, 5000); // se il 3D non arriva, si vede l'SVG
+  })();
+</script>
+<script>
+  // Il 3D si carica subito dopo il primo paint (resta fuori dal bundle iniziale).
+  const el = document.getElementById('lampadina');
+  const h = document.documentElement;
+  if (el && h.classList.contains('lamp-attesa')) {
     const parti = () => {
-      import('../scripts/lampadina3d.js').then((m) => m.avvia(el)).catch(() => { /* resta l'SVG */ });
+      import('../scripts/lampadina3d.js')
+        .then((m) => m.avvia(el))
+        .catch(() => { h.classList.remove('lamp-attesa'); });
     };
-    const quando = () => {
-      const io = new IntersectionObserver((voci) => {
-        if (voci.some((v) => v.isIntersecting)) { io.disconnect(); parti(); }
-      });
-      io.observe(el);
-    };
-    const dopoPaint = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(quando, { timeout: 2500 }) : setTimeout(quando, 600));
-    if (document.readyState === 'complete') dopoPaint(); else addEventListener('load', dopoPaint, { once: true });
+    requestAnimationFrame(() => setTimeout(parti, 30));
   }
 </script>

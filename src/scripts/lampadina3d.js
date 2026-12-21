@@ -103,7 +103,8 @@ export async function avvia(contenitore) {
   perno.add(asse);
   scena.add(perno);
 
-  scena.add(new AmbientLight(0xfff3e0, 0.12));
+  const ambiente = new AmbientLight(0xfff3e0, 0.12);
+  scena.add(ambiente);
   const chiave = new DirectionalLight(0xffffff, 0.55);
   chiave.position.set(-220, 260, 420);
   scena.add(chiave);
@@ -167,6 +168,11 @@ export async function avvia(contenitore) {
     return 1.2;
   };
 
+  // la lampadina resta spenta finché la miccia non la accende (evento 'lampada-accendi')
+  let accesa = !!window.__lampadaAccesa, tAcc = performance.now();
+  addEventListener('lampada-accendi', () => { accesa = true; tAcc = performance.now(); });
+  setTimeout(() => { if (!accesa) { accesa = true; tAcc = performance.now(); } }, 9000);
+
   let visibile = true, attivo = false, inizio = 0, primo = true;
   let ultimo = 0;
   const ciclo = (ora) => {
@@ -180,12 +186,19 @@ export async function avvia(contenitore) {
     if (!trascina) { extra += vel; vel *= 0.94; extra *= 0.985; }
     perno.rotation.y = y + extra + Math.sin(t * 0.55) * 0.32;
     perno.rotation.x = x + Math.sin(t * 0.4 + 1) * 0.06;
-    const e = intensita(Math.max(0, t - 0.35));
+    const e = accesa ? intensita((ora - tAcc) / 1000) : 0;
+    const k = 0.3 + 0.7 * Math.min(1, e); // spenta: luci ridotte
+    ambiente.intensity = 0.12 * k; chiave.intensity = 0.55 * k; controluce.intensity = 0.25 * k; scena.environmentIntensity = 0.3 * k;
     materialiLuce.forEach((m) => { m.emissiveIntensity = e * 0.35; });
     vetroMat.emissiveIntensity = Math.min(0.72, 0.05 + e * 0.6);
     filamento.intensity = e * 3500;
     renderer.render(scena, camera);
-    if (primo) { primo = false; contenitore.dataset.acceso = 'si'; }
+    if (primo) {
+      primo = false;
+      contenitore.dataset.acceso = 'si';
+      document.documentElement.classList.remove('lamp-attesa');
+      dispatchEvent(new Event('lampada-pronta'));
+    }
     requestAnimationFrame(ciclo);
   };
   const parti = () => { if (!attivo) { attivo = true; requestAnimationFrame(ciclo); } };

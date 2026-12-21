@@ -32,7 +32,17 @@ const og = new URL(percorso(immagine ?? '/images/lavori/sospensioni-sfere-vetro-
     <meta property="og:image" content={og} />
     <meta property="og:image:alt" content={testi.seo.immagineAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+        h.classList.add('js');
+        // Intro "tutto spento": solo senza reduced-motion. Se qualcosa non parte, dopo 9 s si accende comunque.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          h.classList.add('intro');
+          setTimeout(function () { h.classList.add('hero-acceso'); }, 9000);
+        }
+      })();
+    </script>
     {schema && <SchemaOrg />}
   </head>
   <body>
