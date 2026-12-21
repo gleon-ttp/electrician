@@ -36,6 +36,7 @@ function avviaMiccia() {
   html.classList.add('cavo-vivo');
 
   const lamp = document.getElementById('lampadina');
+  let giro = null; // giro sulla foto: { el, t0, stato: 'vai' | 'sosta' | 'torna', traccia }
   let fase = 'attesa'; // attesa → giu → filo → giro → accendi → ritorno → normale
   let t0 = 0;
   let W = 110, H = innerHeight, dpr = 1, cx = 20;
@@ -44,7 +45,7 @@ function avviaMiccia() {
 
   const misura = () => {
     const stretta = Math.round(innerWidth < 600 ? Math.min(innerWidth * 0.45, 170) : Math.min(innerWidth * 0.3, 380));
-    W = fase === 'normale' ? stretta : innerWidth;
+    W = fase === 'normale' && !giro ? stretta : innerWidth; // durante un giro sulla foto la tela è larga come lo schermo
     H = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
     tela.style.width = `${W}px`;
@@ -148,7 +149,6 @@ function avviaMiccia() {
   // GIRO SULLA FOTO: a ogni cambio di foto nel carosello (avanti o indietro) la miccia lascia il filo a sinistra,
   // fa un giro veloce attorno al riquadro della foto attiva e poi torna dov'era.
   const elLavori = document.getElementById('lavori');
-  let giro = null; // { el, t0, stato: 'vai' | 'sosta' | 'torna', dur, ... }
   let giroInAttesa = null;
   const lunghezzaPunti = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return l; };
   const tronca = (pts, d) => {
@@ -180,7 +180,8 @@ function avviaMiccia() {
     const r = el.getBoundingClientRect();
     if (r.bottom < 0 || r.top > H) return; // il riquadro non si vede: niente giro
     if (fase !== 'normale' || giro) { giroInAttesa = el; return; }
-    giro = { el, t0: performance.now(), stato: 'vai', dur: 1, tot: 1 };
+    giro = { el, t0: performance.now(), stato: 'vai', traccia: null };
+    misura(); // tela larga quanto lo schermo, altrimenti il giro verrebbe tagliato a metà foto
   };
   addEventListener('lavoro-attivo', (e) => { if (elLavori && elLavori.classList.contains('acceso')) avviaGiro(e.detail && e.detail.el); });
 
@@ -207,12 +208,12 @@ function avviaMiccia() {
         const pts = percorsoGiro(giro.el, yh);
         const tot = lunghezzaPunti(pts);
         const dtG = (ora - giro.t0) / 1000;
-        const dVai = Math.min(1.3, Math.max(0.8, tot / 1700)), dSosta = 0.3, dTorna = dVai * 0.45;
+        const dVai = Math.min(2.0, Math.max(1.2, tot / 800)), dSosta = 0.4, dTorna = dVai * 0.5; // più lento: si vede bene anche su telefono
         let q; // frazione del percorso percorsa
         if (dtG < dVai) { q = ease(dtG / dVai); giro.stato = 'vai'; }
         else if (dtG < dVai + dSosta) { q = 1; giro.stato = 'sosta'; }
         else if (dtG < dVai + dSosta + dTorna) { q = 1 - ease((dtG - dVai - dSosta) / dTorna); giro.stato = 'torna'; }
-        else { giro = null; }
+        else { giro = null; misura(); }
         if (giro) {
           giro.traccia = tronca(pts, tot * q);
           const ult = giro.traccia[giro.traccia.length - 1];

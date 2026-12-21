@@ -109,7 +109,9 @@ main { position: relative; }
   [data-luce] { position: relative; }
   [data-luce]::after {
     content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 400ms;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(229, 176, 79, 0.11), transparent 70%);
+    background:
+      radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 220, 150, 0.2), transparent 100%),
+      radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(229, 176, 79, 0.2), transparent 70%);
   }
   [data-luce].luce-attiva::after { opacity: 1; }
 }
