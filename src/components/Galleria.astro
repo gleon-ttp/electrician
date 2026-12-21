@@ -60,7 +60,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     </button>
     <figure class="lightbox__figura">
-      <img src="" alt="" />
+      <img src={percorso(`/images/lavori/${galleria[0].file}.webp`)} alt="" loading="lazy" />
       <figcaption></figcaption>
     </figure>
     <button type="button" class="lightbox__freccia lightbox__succ" data-succ aria-label={t.successiva}>
