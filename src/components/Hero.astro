@@ -12,7 +12,6 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.
 <section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
   <div class="contenitore hero__griglia">
     <div class="hero__testo">
-      <p class="hero__nome">{azienda.ragioneSociale}</p>
       <h1 id="titolo-hero">{h.titolo}</h1>
       <p class="hero__sotto">{h.sottotitolo}</p>
       <div class="hero__cta">
@@ -25,14 +24,15 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.
       </div>
     </div>
 
-    <div class="hero__scena">
-      <div class="hero__foto">
-        <Foto file={foto.file} alt={foto.alt} larghezza={foto.larghezza} altezza={foto.altezza} sizes="(min-width: 900px) 460px, 90vw" eager />
-      </div>
+    <div class="hero__lampada">
       <div class="lampadina" id="lampadina" data-acceso="no">
         <img class="lampadina__svg" src="/images/brand/logo-marchio.svg" alt={h.logoAlt} width="196" height="324" />
         <canvas class="lampadina__3d" aria-hidden="true"></canvas>
       </div>
+    </div>
+
+    <div class="hero__foto">
+      <Foto file={foto.file} alt={foto.alt} larghezza={foto.larghezza} altezza={foto.altezza} sizes="(min-width: 900px) 340px, 90vw" eager />
     </div>
   </div>
 </section>

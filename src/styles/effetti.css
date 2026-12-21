@@ -11,20 +11,18 @@
 .onda.a-chiaro .onda__fondo { fill: var(--bianco); }
 .onda.a-giallo .onda__fondo { fill: var(--giallo); }
 .onda.a-grigio .onda__fondo { fill: var(--grigio-chiaro); }
-.onda__cavo, .onda__corrente { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.onda__cavo, .onda__corrente { fill: none; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
 .onda__cavo { stroke-width: 2px; stroke: var(--giallo); }
 .onda.da-giallo .onda__cavo { stroke: var(--antracite); }
 .onda.da-chiaro.a-giallo .onda__cavo { stroke: var(--giallo); }
-.onda__corrente { stroke-width: 3px; stroke: var(--bianco); opacity: 0.9; stroke-dasharray: 5 95; stroke-dashoffset: 5; }
-.onda.da-giallo .onda__corrente { stroke: var(--giallo); }
-.onda.da-chiaro .onda__corrente { stroke: var(--antracite); }
+.onda__corrente { stroke-width: 3px; stroke: #F7DFA8; stroke-dasharray: 10 90; stroke-dashoffset: 10; }
 
 @media (prefers-reduced-motion: no-preference) {
   .js .onda__cavo { stroke-dasharray: 100; stroke-dashoffset: 100; }
   .js .onda.acceso .onda__cavo { stroke-dashoffset: 0; transition: stroke-dashoffset 1400ms var(--ease); }
   .js .onda__corrente { opacity: 0; }
-  .js .onda.acceso .onda__corrente { opacity: 0.9; animation: corrente 5.5s linear 1.4s infinite; }
-  @keyframes corrente { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -95; } }
+  .js .onda.acceso .onda__corrente { opacity: 0.6; animation: corrente 5.5s linear 1.4s infinite; }
+  @keyframes corrente { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
 
   /* sezioni "spente" finché non entrano in vista, poi accensione a sfarfallio, una volta sola */
   .js [data-accendi]:not(.acceso) > .dentro { opacity: 0.12; filter: brightness(0.55); }

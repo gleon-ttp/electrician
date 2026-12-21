@@ -3,8 +3,9 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Vector3, Box3,
   MeshStandardMaterial, Mesh, AmbientLight, DirectionalLight, PointLight,
-  ExtrudeGeometry, TubeGeometry, CurvePath, LineCurve3, SRGBColorSpace,
+  ExtrudeGeometry, TubeGeometry, CurvePath, LineCurve3, SRGBColorSpace, PMREMGenerator, NoToneMapping,
 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 
 const URL_LOGO = '/images/brand/logo-marchio.svg';
@@ -38,8 +39,13 @@ export async function avvia(contenitore) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = NoToneMapping; // niente tone mapping: l'ocra resta #E5B04F
 
   const scena = new Scene();
+  // luce d'ambiente semplice (stanza) per dare volume ai materiali; resta lazy come il resto
+  const pmrem = new PMREMGenerator(renderer);
+  scena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scena.environmentIntensity = 0.3;
   const camera = new PerspectiveCamera(26, 1, 10, 3000);
 
   const logo = new Group();
@@ -51,13 +57,13 @@ export async function avvia(contenitore) {
     const ombra = i === 0; // primo tracciato: ombra antracite dietro il contorno giallo
     if (st.fill && st.fill !== 'none') {
       const colore = new Color(st.fill);
-      const mat = new MeshStandardMaterial({ color: colore, roughness: 0.45, metalness: 0.1 });
+      const mat = new MeshStandardMaterial({ color: colore, roughness: 0.38, metalness: 0.2 });
       const eIlPunto = i === 4; // il punto della "i": è il cerchio giallo nel logo
       if (eIlPunto) { mat.emissive = GIALLO.clone(); mat.emissiveIntensity = 0; materialiLuce.push(mat); }
       for (const forma of path.toShapes()) {
         const alto = colore.getHex() === GIALLO.getHex();
-        const spessore = eIlPunto ? 12 : alto ? 14 : 8;
-        const g = new ExtrudeGeometry(forma, { depth: spessore, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1.2, bevelSegments: 2, curveSegments: 18 });
+        const spessore = eIlPunto ? 14 : alto ? 22 : 10;
+        const g = new ExtrudeGeometry(forma, { depth: spessore, bevelEnabled: true, bevelThickness: 2.4, bevelSize: 2, bevelSegments: 4, curveSegments: 18 });
         const m = new Mesh(g, mat);
         m.position.z = -spessore / 2;
         logo.add(m);
@@ -66,8 +72,7 @@ export async function avvia(contenitore) {
     }
     if (st.stroke && st.stroke !== 'none') {
       const colore = new Color(st.stroke);
-      const mat = new MeshStandardMaterial({ color: colore, roughness: 0.4, metalness: 0.1 });
-      if (colore.getHex() === GIALLO.getHex()) { mat.emissive = GIALLO.clone(); mat.emissiveIntensity = 0; materialiLuce.push(mat); }
+      const mat = new MeshStandardMaterial({ color: colore, roughness: 0.34, metalness: 0.25 });
       const r = Math.max(1.1, (st.strokeWidth ?? 2) / 2);
       for (const sp of path.subPaths) {
         const m = new Mesh(tubo(sp, r, ombra ? -9 : 0), mat);
@@ -88,11 +93,11 @@ export async function avvia(contenitore) {
   perno.add(asse);
   scena.add(perno);
 
-  scena.add(new AmbientLight(0xfff3e0, 0.7));
-  const chiave = new DirectionalLight(0xffffff, 2.4);
+  scena.add(new AmbientLight(0xfff3e0, 0.12));
+  const chiave = new DirectionalLight(0xffffff, 0.55);
   chiave.position.set(-220, 260, 420);
   scena.add(chiave);
-  const controluce = new DirectionalLight(0xffd9a0, 1.1);
+  const controluce = new DirectionalLight(0xffd9a0, 0.25);
   controluce.position.set(300, -80, -260);
   scena.add(controluce);
   const filamento = new PointLight(0xffc062, 0, 420, 1.4);
@@ -106,8 +111,8 @@ export async function avvia(contenitore) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const fov = (camera.fov * Math.PI) / 180;
-    const perAltezza = (altezza * 0.62) / Math.tan(fov / 2);
-    const perLarghezza = (altezza * 0.62 * 0.6 * 1.25) / (Math.tan(fov / 2) * camera.aspect);
+    const perAltezza = (altezza * 0.56) / Math.tan(fov / 2);
+    const perLarghezza = (altezza * 0.56 * 0.6 * 1.25) / (Math.tan(fov / 2) * camera.aspect);
     camera.position.set(0, 0, Math.max(perAltezza, perLarghezza));
     camera.updateProjectionMatrix();
   }
@@ -151,8 +156,8 @@ export async function avvia(contenitore) {
     perno.rotation.y = y + Math.sin(t * 0.55) * 0.32;
     perno.rotation.x = x + Math.sin(t * 0.4 + 1) * 0.06;
     const e = intensita(Math.max(0, t - 0.35));
-    materialiLuce.forEach((m) => { m.emissiveIntensity = e * 0.22; });
-    filamento.intensity = e * 30000;
+    materialiLuce.forEach((m) => { m.emissiveIntensity = e * 0.35; });
+    filamento.intensity = e * 3500;
     renderer.render(scena, camera);
     if (primo) { primo = false; contenitore.dataset.acceso = 'si'; }
     requestAnimationFrame(ciclo);

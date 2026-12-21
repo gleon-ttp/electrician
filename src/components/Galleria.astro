@@ -3,23 +3,29 @@ import galleria from '../content/galleria.json';
 import testi from '../content/testi.json';
 import Foto from './Foto.astro';
 const t = testi.galleria;
+// Colonne bilanciate per altezza (indici in galleria.json): niente buchi in fondo.
+const colonne = [[0, 2], [3, 6], [1, 4, 5]];
 ---
 <section class="sezione chiaro" id="lavori" aria-labelledby="titolo-lavori" data-accendi>
   <div class="contenitore dentro">
     <h2 id="titolo-lavori">{t.titolo}</h2>
     <p class="intro">{t.intro}</p>
-    <ul class="galleria">
-      {galleria.map((f, i) => (
-        <li class="galleria__voce">
-          <figure data-accendi-foto>
-            <button type="button" class="galleria__apri" data-indice={i} aria-label={`${t.apri}: ${f.didascalia}`}>
-              <Foto file={f.file} alt={f.alt} larghezza={f.larghezza} altezza={f.altezza} sizes="(min-width: 900px) 380px, (min-width: 560px) 45vw, 92vw" eager={i === 0} />
-            </button>
-            <figcaption>{f.didascalia}</figcaption>
-          </figure>
-        </li>
+    <div class="galleria">
+      {colonne.map((col) => (
+        <ul class="galleria__col">
+          {col.map((i) => { const f = galleria[i]; return (
+            <li class="galleria__voce">
+              <figure data-accendi-foto>
+                <button type="button" class="galleria__apri" data-indice={i} aria-label={`${t.apri}: ${f.didascalia}`}>
+                  <Foto file={f.file} alt={f.alt} larghezza={f.larghezza} altezza={f.altezza} sizes="(min-width: 900px) 380px, 92vw" eager={i === 0} />
+                </button>
+                <figcaption>{f.didascalia}</figcaption>
+              </figure>
+            </li>
+          ); })}
+        </ul>
       ))}
-    </ul>
+    </div>
   </div>
 
   <dialog class="lightbox scuro" id="lightbox" aria-label={t.titolo}>
@@ -30,7 +36,7 @@ const t = testi.galleria;
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     </button>
     <figure class="lightbox__figura">
-      <img src="" alt="" />
+      <img src={`/images/lavori/${galleria[0].file}.webp`} alt="" loading="lazy" />
       <figcaption></figcaption>
     </figure>
     <button type="button" class="lightbox__freccia lightbox__succ" data-succ aria-label={t.successiva}>
