@@ -21,6 +21,8 @@
   --blu: #4DA3FF;
   --blu-intenso: #2F7BFF;
   --acciaio-chiaro: #D3DCEA;
+  --blu-luce: #9CC8FF;            /* impulsi, scintille, alone */
+  --blu-testo: #1f5fd6;           /* blu leggibile su fondo chiaro */
   --ciano: #3BE3FF;               /* plasma: dettagli tecnici, focus, stato di attesa */
   --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 

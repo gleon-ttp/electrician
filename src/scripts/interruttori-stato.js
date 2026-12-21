@@ -17,6 +17,7 @@ function imposta(btn, acceso, auto) {
   }
   btn.dispatchEvent(new CustomEvent('cambio-interruttore', { detail: { acceso, auto } }));
   const sezione = btn.closest('[data-accendi]');
+  if (sezione) sezione.style.setProperty('--luce', acceso ? '1' : '0');
   if (!auto) window.dispatchEvent(new CustomEvent('interruttore', { detail: { sezione, acceso, el: btn } }));
 }
 

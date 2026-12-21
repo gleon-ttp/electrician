@@ -135,10 +135,11 @@
   },
   "interruttori": {
     "etichetta": "Luce della sezione: {nome}",
-    "acceso": "Accesa",
-    "spento": "Spenta",
-    "accendi": "Tocca per accendere",
-    "spegni": "Tocca per spegnere",
+    "acceso": "Luce accesa",
+    "spento": "Luce spenta",
+    "accendi": "Accendi la luce",
+    "spegni": "Ruota per regolare",
+    "valore": "Luce al {n}%",
     "on": "ON",
     "off": "OFF"
   }
