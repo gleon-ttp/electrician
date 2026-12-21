@@ -221,3 +221,21 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .interruttore__leva { position: absolute; left: 50%; top: 40%; width: 12%; height: 30%; margin-left: -6%; border-radius: 999px; background: linear-gradient(90deg, #8f9bb3, #f4f7fc 45%, #8f9bb3); transform-origin: 50% 90%; transform: translateY(-86%) rotate(24deg); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .interruttore.acceso .interruttore__leva { transform: translateY(-86%) rotate(-24deg); }
 .interruttore.acceso .interruttore__anello { box-shadow: 0 0 14px 3px rgba(255, 181, 46, 0.8); }
+
+/* ---------- prototipo: sezione Servizi in versione "notte" con interruttore premium ---------- */
+.servizi-notte { background: var(--antracite-fondo); color: var(--bianco-freddo); }
+.servizi-notte .intro { color: var(--acciaio); }
+.servizi-notte .servizi__elenco { border-top-color: rgba(142, 153, 171, 0.45); }
+.servizi-notte .servizio { border-bottom-color: rgba(142, 153, 171, 0.2); }
+.servizi-notte .servizio__icona { color: var(--blu); }
+.servizi-notte .servizio p { color: var(--acciaio); }
+.interruttore--premium { --iw: 92px; --ih: 140px; }
+@media (min-width: 900px) { .interruttore--premium { --iw: 112px; --ih: 171px; } }
+.interruttore--premium .interruttore__3d { left: -22px; top: -22px; width: calc(100% + 44px); height: calc(100% + 44px); }
+.interruttore--premium:focus-visible { outline-color: var(--blu); }
+.servizi-notte .interruttore__stato strong { color: var(--acciaio); }
+.servizi-notte .interruttore-riga.acceso .interruttore__stato strong { color: var(--blu); }
+/* segnaposto in attesa del 3D: una placca d'acciaio, niente animazioni finte */
+.interruttore--premium .interruttore__base { background: linear-gradient(135deg, #848b96, #5d636d 45%, #7b828d); box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(255, 255, 255, 0.18); border-radius: 8px; }
+.interruttore--premium .interruttore__anello { top: 50%; box-shadow: none; background: radial-gradient(circle, #05070b 55%, #b9c1cf 57% 72%, #4b5260 74%); }
+.interruttore--premium .interruttore__leva { top: 50%; }

@@ -224,10 +224,11 @@ function avviaMiccia() {
   else { addEventListener('lampada-pronta', () => setTimeout(parteIntro, 450), { once: true }); setTimeout(parteIntro, 4500); }
 
   const strati = [[7, 0.1, '#e5b04f'], [3.4, 0.28, '#e5a13d'], [1.5, 0.95, '#ffd98a'], [0.7, 1, '#fff6e0']];
-  const traccia = (pts, alfa = 1) => {
+  const stratiBlu = [[7, 0.09, '#2f7bff'], [3.4, 0.26, '#4da3ff'], [1.5, 0.95, '#bfe0ff'], [0.7, 1, '#f4faff']];
+  const traccia = (pts, alfa = 1, blu = false) => {
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineJoin = 'round';
-    for (const [w, a, c] of strati) {
+    for (const [w, a, c] of (blu ? stratiBlu : strati)) {
       ctx.strokeStyle = c; ctx.globalAlpha = a * alfa; ctx.lineWidth = w;
       ctx.beginPath();
       pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -275,18 +276,34 @@ function avviaMiccia() {
   };
   addEventListener('lavoro-attivo', (e) => { if (elLavori && elLavori.classList.contains('acceso')) avviaGiro(e.detail && e.detail.el); });
 
-  // filo laterale: sottile, con luminosità più calda verso la testa e un alone molto discreto
+  // filo laterale: un conduttore LED premium, sottile. Blu-bianco, più chiaro verso la testa, alone discretissimo.
   const tracciaCavo = (y0, y1) => {
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'butt';
-    const g = ctx.createLinearGradient(0, y1 - Math.min(160, y1 - y0), 0, y1);
-    g.addColorStop(0, 'rgba(229,162,52,0.9)'); g.addColorStop(1, 'rgba(255,238,196,1)');
-    const livelli = [[6, 0.055, '#e5b04f'], [3, 0.14, '#e5a13d'], [1.5, 0.9, g], [0.6, 0.85, '#fff6e0']];
+    const g = ctx.createLinearGradient(0, y1 - Math.min(180, y1 - y0), 0, y1);
+    g.addColorStop(0, 'rgba(64,140,255,0.85)'); g.addColorStop(1, 'rgba(226,241,255,1)');
+    const livelli = [[6, 0.05, '#2f7bff'], [3, 0.13, '#4da3ff'], [1.5, 0.9, g], [0.6, 0.85, '#f4faff']];
     for (const [w, a, c] of livelli) {
       ctx.strokeStyle = c; ctx.globalAlpha = a; ctx.lineWidth = w;
       ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y1); ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  };
+
+  // guaina in acciaio spazzolato sotto al conduttore, con piccole fascette di fissaggio
+  const guaina = (y0, y1, sy) => {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(54, 64, 82, 0.95)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y1); ctx.stroke();
+    ctx.strokeStyle = 'rgba(176, 192, 220, 0.5)'; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(cx - 0.6, y0); ctx.lineTo(cx - 0.6, y1); ctx.stroke();
+    const passo = 260, inizio = Math.ceil((sy + y0 - cima) / passo) * passo + cima;
+    for (let d = inizio; d - sy < y1; d += passo) {
+      const y = d - sy;
+      ctx.fillStyle = 'rgba(126, 140, 166, 0.95)'; ctx.fillRect(cx - 3.4, y - 1.6, 6.8, 3.2);
+      ctx.fillStyle = 'rgba(214, 226, 246, 0.55)'; ctx.fillRect(cx - 3.4, y - 1.6, 6.8, 0.8);
+    }
   };
 
   let filamentiAttivi = false;
@@ -366,13 +383,7 @@ function avviaMiccia() {
     const yFondo = Math.min(H, fondo - sy);
     const yTesta = testa - sy;
     if (yFondo > yCima) {
-      // tratto ancora spento: cordino sottile
-      ctx.lineCap = 'butt';
-      ctx.strokeStyle = 'rgba(125, 138, 163, 0.7)';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([5, 2]);
-      ctx.beginPath(); ctx.moveTo(cx, Math.max(yCima, yTesta)); ctx.lineTo(cx, yFondo); ctx.stroke();
-      ctx.setLineDash([]);
+      guaina(yCima, yFondo, sy); // conduttore in acciaio, sempre presente sotto la luce
       // tratto acceso
       const fine = Math.min(yTesta, yFondo);
       if (fine > yCima) {
@@ -385,7 +396,7 @@ function avviaMiccia() {
           p.y += (470 + velScroll * 0.2) * dt;
           if (p.y >= fine || p.y > H) { impulsi.splice(i, 1); continue; }
           const g = ctx.createLinearGradient(0, p.y - 34, 0, p.y);
-          g.addColorStop(0, 'rgba(255,230,160,0)'); g.addColorStop(1, `rgba(255,246,224,${(0.85 * p.a).toFixed(2)})`);
+          g.addColorStop(0, 'rgba(120,180,255,0)'); g.addColorStop(1, `rgba(228,243,255,${(0.85 * p.a).toFixed(2)})`);
           ctx.globalCompositeOperation = 'lighter';
           ctx.strokeStyle = g; ctx.lineWidth = 1.9;
           ctx.beginPath(); ctx.moveTo(cx, p.y - 34); ctx.lineTo(cx, p.y); ctx.stroke();
@@ -400,12 +411,12 @@ function avviaMiccia() {
       b.__lum = (b.__lum || 0) + ((acceso ? 1 : 0) - (b.__lum || 0)) * (1 - Math.exp(-dt * 6)); // si accende progressivamente
       const lum = b.__lum;
       ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = 'rgba(125, 138, 163, 0.65)'; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(70, 82, 104, 0.95)'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(r.left, y); ctx.stroke();
       if (lum > 0.02) {
         ctx.globalCompositeOperation = 'lighter';
         const x1 = cx + (r.left - cx) * Math.min(1, lum * 1.25);
-        for (const [w, a, c] of [[4, 0.1, '#e5b04f'], [1.4, 0.85, '#ffd98a'], [0.6, 0.9, '#fff6e0']]) {
+        for (const [w, a, c] of [[4, 0.1, '#2f7bff'], [1.4, 0.85, '#8cc4ff'], [0.6, 0.9, '#f4faff']]) {
           ctx.strokeStyle = c; ctx.globalAlpha = a * lum; ctx.lineWidth = w;
           ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(x1, y); ctx.stroke();
         }
@@ -423,7 +434,7 @@ function avviaMiccia() {
       const k = p.t / dur, d = (p.su ? -1 : 1) * 360 * (1 - Math.pow(1 - k, 2));
       const y = p.y - sy + d, dir = p.su ? 1 : -1;
       const g = ctx.createLinearGradient(0, y + dir * 60, 0, y);
-      g.addColorStop(0, 'rgba(255,230,160,0)'); g.addColorStop(1, `rgba(255,248,230,${((p.su ? 0.45 : 0.95) * (1 - k)).toFixed(2)})`);
+      g.addColorStop(0, 'rgba(120,180,255,0)'); g.addColorStop(1, `rgba(228,243,255,${((p.su ? 0.45 : 0.95) * (1 - k)).toFixed(2)})`);
       ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = g; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(cx, y + dir * 60); ctx.lineTo(cx, y); ctx.stroke();
@@ -449,19 +460,19 @@ function avviaMiccia() {
           const t = (k / N) * e, m = 1 - t;
           pts.push([m * m * m * x0 + 3 * m * m * t * c1x + 3 * m * t * t * c2x + t * t * t * x1, m * m * m * ya + 3 * m * m * t * c1y + 3 * m * t * t * c2y + t * t * t * y1]);
         }
-        for (const [w, a, c] of [[4, 0.07, '#ffb52e'], [1.3, 0.8, '#ffe3a6'], [0.6, 0.9, '#ffffff']]) {
+        for (const [w, a, c] of [[4, 0.07, '#2f7bff'], [1.3, 0.8, '#a9d3ff'], [0.6, 0.9, '#ffffff']]) {
           ctx.strokeStyle = c; ctx.globalAlpha = a * alfa; ctx.lineWidth = w;
           ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
         }
         const [hx2, hy2] = pts[pts.length - 1];
         if (u < 1) {
           const g = ctx.createRadialGradient(hx2, hy2, 0, hx2, hy2, 9);
-          g.addColorStop(0, 'rgba(255,250,235,0.95)'); g.addColorStop(1, 'rgba(255,181,46,0)');
+          g.addColorStop(0, 'rgba(240,248,255,0.95)'); g.addColorStop(1, 'rgba(60,130,255,0)');
           ctx.globalAlpha = 1; ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(hx2, hy2, 9, 0, 6.2832); ctx.fill();
         } else if (!f.arrivato) {
           f.arrivato = true;
-          for (let k = 0; k < 3; k++) scintille.push({ x: hx2, y: hy2, vx: rnd(-60, 120), vy: rnd(-90, 40), vita: rnd(0.25, 0.5), t: 0, s: rnd(0.8, 1.5) });
+          for (let k = 0; k < 3; k++) scintille.push({ x: hx2, y: hy2, vx: rnd(-60, 120), vy: rnd(-90, 40), vita: rnd(0.25, 0.5), t: 0, s: rnd(0.8, 1.5), blu: true });
         }
       }
       ctx.globalAlpha = 1;
@@ -471,7 +482,7 @@ function avviaMiccia() {
     // miccia dell'intro: bordo alto, cavo, spirale attorno alla base
     if (fase !== 'normale' && fase !== 'attesa' && percorsoVisibile.length > 1) traccia(percorsoVisibile.map(([x, y]) => [x, y + (sy0 - sy)]));
 
-    if (giro && giro.traccia && giro.traccia.length > 1) traccia(giro.traccia);
+    if (giro && giro.traccia && giro.traccia.length > 1) traccia(giro.traccia, 1, true);
 
     // testa incandescente + scintille (niente archi: solo scintille)
     const visibileTesta = fase !== 'attesa' && hy > -30 && hy < H + 30 && !(fase === 'normale' && testa >= fondo - 0.5);
@@ -480,8 +491,13 @@ function avviaMiccia() {
       const sfarfalla = rnd(0.85, 1.2), R = (discreta ? 19 : 26) * sfarfalla;
       ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
-      g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.18, `rgba(255,214,120,${discreta ? 0.7 : 0.85})`);
-      g.addColorStop(0.5, `rgba(229,150,40,${discreta ? 0.15 : 0.25})`); g.addColorStop(1, 'rgba(229,150,40,0)');
+      if (fase === 'normale') { // sul filo la luce è blu-bianca; l'intro intorno al logo resta ambra
+        g.addColorStop(0, 'rgba(244,250,255,1)'); g.addColorStop(0.18, `rgba(130,190,255,${discreta ? 0.7 : 0.85})`);
+        g.addColorStop(0.5, `rgba(50,120,255,${discreta ? 0.15 : 0.25})`); g.addColorStop(1, 'rgba(50,120,255,0)');
+      } else {
+        g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.18, `rgba(255,214,120,${discreta ? 0.7 : 0.85})`);
+        g.addColorStop(0.5, `rgba(229,150,40,${discreta ? 0.15 : 0.25})`); g.addColorStop(1, 'rgba(229,150,40,0)');
+      }
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(hx, hy, R, 0, 6.2832); ctx.fill();
 
@@ -491,7 +507,7 @@ function avviaMiccia() {
         const a = fase === 'normale' ? rnd(-1.5, 1.2) : rnd(0, 6.283); // sul filo: verso destra; in intro: tutte le direzioni
         const v = rnd(fase === 'normale' && !giro ? 40 : 70, vmax);
         const dis = fase === 'normale' && !giro;
-        scintille.push({ x: hx, y: hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, vita: dis ? rnd(0.3, 0.7) : rnd(0.45, 1.0), t: 0, s: dis ? rnd(0.8, 1.6) : rnd(1, 2.3) });
+        scintille.push({ x: hx, y: hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, vita: dis ? rnd(0.3, 0.7) : rnd(0.45, 1.0), t: 0, s: dis ? rnd(0.8, 1.6) : rnd(1, 2.3), blu: fase === 'normale' });
       }
     }
     ctx.globalCompositeOperation = 'lighter';
@@ -503,7 +519,7 @@ function avviaMiccia() {
       p.vy += 260 * dt; p.vx *= 0.99;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const k = p.t / p.vita;
-      ctx.strokeStyle = k < 0.35 ? '#fff0c0' : k < 0.7 ? '#ffb43d' : '#d0641a';
+      ctx.strokeStyle = p.blu ? (k < 0.35 ? '#eef7ff' : k < 0.7 ? '#7dbaff' : '#2f6fd0') : (k < 0.35 ? '#fff0c0' : k < 0.7 ? '#ffb43d' : '#d0641a');
       ctx.globalAlpha = 1 - k;
       ctx.lineWidth = p.s * (1 - k * 0.5);
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(p.x, p.y); ctx.stroke();

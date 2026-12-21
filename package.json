@@ -16,6 +16,7 @@
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/saira": "^5.3.1",
     "astro": "^7.5.2",
+    "gsap": "^3.15.1",
     "three": "^0.188.0"
   }
 }

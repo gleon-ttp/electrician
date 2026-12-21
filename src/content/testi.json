@@ -138,6 +138,8 @@
     "acceso": "Accesa",
     "spento": "Spenta",
     "accendi": "Tocca per accendere",
-    "spegni": "Tocca per spegnere"
+    "spegni": "Tocca per spegnere",
+    "on": "ON",
+    "off": "OFF"
   }
 }

@@ -16,9 +16,9 @@ import BarraContattiMobile from '../components/BarraContattiMobile.astro';
   <main id="contenuto">
     <div class="cavo" aria-hidden="true"></div>
     <Hero />
-    <Onda da="scuro" a="chiaro" />
+    <Onda da="scuro" a="scuro" cavo={false} />
     <Servizi />
-    <Onda da="chiaro" a="grigio" />
+    <Onda da="scuro" a="grigio" />
     <ComeLavoriamo />
     <Onda da="grigio" a="scuro" />
     <Galleria />
@@ -32,8 +32,18 @@ import BarraContattiMobile from '../components/BarraContattiMobile.astro';
   <script>import '../scripts/effetti.js';</script>
   <script>
     // Gli interruttori 3D si caricano solo quando il primo si avvicina allo schermo; prima c'è la versione CSS.
-    const bottoni = [...document.querySelectorAll('[data-interruttore]')];
+    const tutti = [...document.querySelectorAll('[data-interruttore]')];
+    const bottoni = tutti.filter((b) => !b.hasAttribute('data-premium'));
+    const premium = tutti.filter((b) => b.hasAttribute('data-premium'));
     function haWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
+    if (premium.length && haWebGL()) {
+      const ip = new IntersectionObserver((voci) => {
+        if (!voci.some((v) => v.isIntersecting)) return;
+        ip.disconnect();
+        import('../scripts/interruttore-premium.js').then((m) => m.avvia(premium)).catch(() => {});
+      }, { rootMargin: '700px' });
+      premium.forEach((b) => ip.observe(b));
+    }
     if (bottoni.length && haWebGL()) {
       const io = new IntersectionObserver((voci) => {
         if (!voci.some((v) => v.isIntersecting)) return;

@@ -12,6 +12,14 @@
   --testo-secondario-scuro: #A9B8D2;
   --testo-secondario-chiaro: #4A5872;
 
+  /* direzione 'studio di design tecnologico' (prototipo): nero, grafite, acciaio, bianco freddo, blu elettrico */
+  --nero: #05070B;
+  --grafite: #0E1219;
+  --grafite-2: #161C26;
+  --acciaio: #8E99AB;
+  --bianco-freddo: #E8EEF8;
+  --blu: #4DA3FF;
+  --blu-intenso: #2F7BFF;
   --ciano: #3BE3FF;               /* plasma: dettagli tecnici, focus, stato di attesa */
   --font: 'Saira Variable', 'Saira', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
