@@ -166,7 +166,13 @@ function avviaMiccia() {
   // dal filo (all'altezza della testa) su fino al bordo alto del riquadro, poi il perimetro in senso orario
   const percorsoGiro = (el, yh) => {
     const r = el.getBoundingClientRect(), m = 5;
-    const L = r.left - m, R = r.right + m, T = r.top - m, B = r.bottom + m;
+    // il giro resta sempre dentro la parte visibile: sotto l'intestazione e sopra la barra dei contatti
+    const testata = document.querySelector('header.testata');
+    const barra = document.querySelector('.barra');
+    const sopra = (testata ? testata.getBoundingClientRect().bottom : 0) + 4;
+    const sotto = (barra && getComputedStyle(barra).display !== 'none' ? barra.getBoundingClientRect().top : H) - 6;
+    const L = Math.max(cx + 4, r.left - m), R = Math.min(innerWidth - 4, r.right + m);
+    const T = Math.max(sopra, r.top - m), B = Math.min(sotto, r.bottom + m);
     return [[cx, yh], [cx, T], [L, T], [R, T], [R, B], [L, B], [L, T]];
   };
   const avviaGiro = (el) => {

@@ -166,10 +166,20 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
       s.querySelector('.slide__apri').addEventListener('click', function () {
         if (mosso) return;
         if (k !== attivo) { vai(k); return; }
-        if (supporta) { mostra(k); dlg.showModal(); }
+        if (supporta) { mostra(k); blocca(); dlg.showModal(); }
       });
     });
+    var radiceHtml = document.documentElement;
+    function blocca() {
+      radiceHtml.style.setProperty('--sb', Math.max(0, innerWidth - radiceHtml.clientWidth) + 'px');
+      radiceHtml.classList.add('blocca');
+    }
+    function sblocca() { radiceHtml.classList.remove('blocca'); }
     if (supporta) {
+      // con l'ingrandimento aperto il sito sotto non deve scorrere (neanche su iPhone/iPad)
+      dlg.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      dlg.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+      dlg.addEventListener('close', sblocca);
       dlg.querySelector('[data-chiudi]').addEventListener('click', function () { dlg.close(); });
       dlg.querySelector('[data-prec]').addEventListener('click', function () { mostra(n - 1); });
       dlg.querySelector('[data-succ]').addEventListener('click', function () { mostra(n + 1); });
