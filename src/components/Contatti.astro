@@ -4,7 +4,6 @@ import testi from '../content/testi.json';
 import { ok } from '../lib/testo';
 import Icona from './Icona.astro';
 import Interruttore from './Interruttore.astro';
-import { accentoUltima } from '../lib/testo';
 
 const t = testi.contatti;
 const f = t.form;
@@ -22,7 +21,7 @@ if (azienda.instagram.confermato && ok(azienda.instagram.url) && ok(azienda.inst
   <Interruttore nome={t.titolo} />
   <div class="contenitore dentro contatti__griglia">
     <div>
-      <h2 id="titolo-contatti">{accentoUltima(t.titolo).inizio} <span class="accento">{accentoUltima(t.titolo).ultima}</span></h2>
+      <h2 id="titolo-contatti">{t.titolo}</h2>
       <p class="intro">{t.testo}</p>
       <ul class="recapiti">
         {voci.map((v) => (

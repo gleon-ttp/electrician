@@ -5,7 +5,7 @@
 // segue lo scroll: lascia dietro di sé il filo acceso e lancia scintille. Quando la testa arriva a una
 // sezione (o foto, o onda) quella si accende, una volta sola.
 //
-// Con prefers-reduced-motion niente intro né scintille: filo giallo fermo, tutto acceso.
+// Con prefers-reduced-motion niente intro né scintille: filo blu fermo, tutto acceso.
 import './interruttori-stato.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -262,12 +262,11 @@ function avviaMiccia() {
   else if (!html.classList.contains('lamp-attesa')) setTimeout(parteIntro, 500);
   else { addEventListener('lampada-pronta', () => setTimeout(parteIntro, 450), { once: true }); setTimeout(parteIntro, 4500); }
 
-  const strati = [[7, 0.1, '#e5b04f'], [3.4, 0.28, '#e5a13d'], [1.5, 0.95, '#ffd98a'], [0.7, 1, '#fff6e0']];
   const stratiBlu = [[5, 0.08, '#2f7bff'], [3, 0.2, '#2f7bff'], [1.5, 0.95, '#3d8bff'], [0.6, 0.9, '#eaf4ff']];
-  const traccia = (pts, alfa = 1, blu = false) => {
-    ctx.globalCompositeOperation = blu ? 'source-over' : 'lighter';
+  const traccia = (pts, alfa = 1, blu = true) => { // la miccia è sempre blu-bianca
+    ctx.globalCompositeOperation = 'source-over';
     ctx.lineJoin = 'round';
-    for (const [w, a, c] of (blu ? stratiBlu : strati)) {
+    for (const [w, a, c] of stratiBlu) {
       ctx.strokeStyle = c; ctx.globalAlpha = a * alfa; ctx.lineWidth = w;
       ctx.beginPath();
       pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -380,7 +379,7 @@ function avviaMiccia() {
       testa += (bersaglio - testa) * (1 - Math.exp(-dt * 12)); // inseguimento morbido: niente scatti
       scarto = Math.abs(bersaglio - testa);
       hx = cx; hy = testa - sy;
-      ritmo = velScroll > 30 ? 0.5 * (3.5 + Math.min(velScroll, 3000) * 0.004) : 0; // scintille solo mentre si scorre, dimezzate; a pagina ferma niente
+      ritmo = velScroll > 30 ? 3.5 + Math.min(velScroll, 3000) * 0.004 : 0; // scintille solo mentre si scorre, dimezzate; a pagina ferma niente
       if (giro) {
         const yh = Math.max(80, Math.min(H - 20, hy));
         const pts = percorsoGiro(giro.el, yh);
@@ -549,25 +548,22 @@ function avviaMiccia() {
     if (visibileTesta) {
       const discreta = fase === 'normale' && !giro; // sul filo l'effetto è sobrio; intro e giri restano come prima
       const sfarfalla = rnd(0.85, 1.2), R = (discreta ? 19 : 26) * sfarfalla;
-      ctx.globalCompositeOperation = fase === 'normale' ? 'source-over' : 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
-      if (fase === 'normale') { // sul filo la luce è blu-bianca; l'intro intorno al logo resta ambra
+      { // la luce della testa è sempre blu-bianca
         g.addColorStop(0, 'rgba(244,250,255,1)'); g.addColorStop(0.2, `rgba(70,146,255,${discreta ? 0.8 : 0.9})`);
         g.addColorStop(0.55, `rgba(47,123,255,${discreta ? 0.12 : 0.2})`); g.addColorStop(1, 'rgba(47,123,255,0)');
-      } else {
-        g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.18, `rgba(255,214,120,${discreta ? 0.7 : 0.85})`);
-        g.addColorStop(0.5, `rgba(229,150,40,${discreta ? 0.15 : 0.25})`); g.addColorStop(1, 'rgba(229,150,40,0)');
       }
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(hx, hy, R, 0, 6.2832); ctx.fill();
 
-      const n = ritmo * dt;
+      const n = ritmo * dt * 0.5; // scintille dimezzate
       const vmax = fase === 'normale' && !giro ? 170 : 360;
       for (let k = 0, m = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); k < m && scintille.length < 200; k++) {
         const a = fase === 'normale' ? rnd(-1.5, 1.2) : rnd(0, 6.283); // sul filo: verso destra; in intro: tutte le direzioni
         const v = rnd(fase === 'normale' && !giro ? 40 : 70, vmax);
         const dis = fase === 'normale' && !giro;
-        scintille.push({ x: hx, y: hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, vita: dis ? rnd(0.3, 0.7) : rnd(0.45, 1.0), t: 0, s: dis ? rnd(0.8, 1.6) : rnd(1, 2.3), blu: fase === 'normale' });
+        scintille.push({ x: hx, y: hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, vita: dis ? rnd(0.3, 0.7) : rnd(0.45, 1.0), t: 0, s: dis ? rnd(0.8, 1.6) : rnd(1, 2.3), blu: true });
       }
     }
     for (let i = scintille.length - 1; i >= 0; i--) {

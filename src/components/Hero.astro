@@ -5,13 +5,13 @@ import Icona from './Icona.astro';
 import { percorso } from '../lib/testo';
 
 const h = testi.hero;
-// Il titolo si divide alla prima virgola: una metà a sinistra della lampadina, l'altra a destra.
-const i = h.titolo.indexOf(', ');
+// Il titolo si divide alla prima frase (punto o virgola): una metà a sinistra della lampadina, l'altra a destra.
+const i = h.titolo.search(/[.,] /);
 const prima = i > 0 ? h.titolo.slice(0, i + 1) : h.titolo;
 const resto = i > 0 ? h.titolo.slice(i + 2) : '';
 const j = resto.lastIndexOf(' ');
 const restoInizio = j > 0 ? resto.slice(0, j) : '';
-const restoUltima = j > 0 ? resto.slice(j + 1) : resto; // l'ultima parola prende l'accento in ambra
+const restoUltima = j > 0 ? resto.slice(j + 1) : resto; // l'ultima parola prende l'accento in blu chiaro
 const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
 ---
 <section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
@@ -26,7 +26,7 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.
   <div class="contenitore hero__basso">
     <p class="hero__sotto">{h.sottotitolo}</p>
     <div class="hero__cta">
-      <a class="pulsante" href={azienda.telefono.link}>
+      <a class="pulsante chiama" href={azienda.telefono.link}>
         <span class="tasto"><Icona nome="telefono" /></span>{h.ctaChiama}
       </a>
       <a class="pulsante secondario" href={wa} rel="noopener">

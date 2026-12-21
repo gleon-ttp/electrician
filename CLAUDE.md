@@ -21,7 +21,7 @@ Fonte di verità sui dati del cliente: `docs/info-cliente.md`. Leggila prima di 
 
 - **Astro** (ultima versione stabile), output statico (`output: 'static'`), zero JS di framework.
 - CSS puro con custom properties in `src/styles/` (niente Tailwind: il sito è piccolo).
-- Font self-hosted via `@fontsource-variable/saira` (grotesk con asse di larghezza, simile al lettering del biglietto). Licenza OFL. Nessun Google Fonts esterno.
+- Font self-hosted via `@fontsource-variable/manrope`. Licenza OFL. Nessun Google Fonts esterno.
 - JS solo per: menu mobile (se serve), lightbox galleria leggera, form → WhatsApp. Tutto vanilla, `defer`.
 - Node 22.
 
@@ -68,21 +68,26 @@ Su mobile: **barra fissa in basso** con "Chiama" e "WhatsApp" sempre visibile (c
 
 ## Design
 
-> **Aggiornamento (richiesta del cliente):** palette e font sono stati cambiati per un look più elettrico/tecnologico: blu notte `#0A0F1A`, ambra elettrico `#FFB52E`, ciano plasma `#3BE3FF`, ghiaccio `#DCE4F0`/`#F2F6FC`; font **Saira** (variabile, asse larghezza). Le variabili CSS hanno ancora i vecchi nomi (`--antracite`, `--giallo`...) ma i valori sono quelli nuovi, in `src/styles/tokens.css`. Il logo resta con i colori del biglietto.
+> **Aggiornamento (revisione SWITCH ON, approvata dal cliente):** palette chiara e sobria con blu elettrico; font **Manrope** (variabile, `@fontsource-variable/manrope`, self-hosted). Il vecchio "Saira" e le vecchie variabili (`--antracite-fondo`, `--grigio-chiaro`...) non esistono più.
 
 Modalità *Persuade* (impeccable): il visitatore deve decidere e chiamare. Mobile-first, prima vista leggibile in 3 secondi.
 
-Token colore (dal biglietto, vedi `docs/info-cliente.md` §2):
+Token in `src/styles/tokens.css`:
 ```css
---giallo:        #E5B04F;  /* superfici, pulsante principale, dettagli */
---antracite:     #3F3C39;  /* testo, fondo sezioni scure, ombra */
---grigio-chiaro: #D9D6D2;  /* bordi, superfici secondarie */
---bianco:        #FAF8F5;  /* fondo pagina */
+--bianco: #F7F9FC;   --perla: #E9EDF3;   --acciaio: #C9D3E3;
+--antracite: #2A2F37;  /* testo */      --notte: #0E1626;  /* fondi scuri */
+--blu: #3D8BFF;      /* focus, anelli, filo, pulsanti */
+--blu-luce: #9CC8FF; /* impulsi, scintille, alone, accenti su fondo scuro */
+--blu-testo: #1f5fd6; /* blu leggibile su fondo chiaro */
+--giallo: #F2B23A;   /* SOLO: pulsante "Chiama ora", punto della "i" del logo, indicatore del carosello */
 ```
-- **Mai testo giallo su fondo chiaro** (contrasto 2,1:1). Testo sul giallo sempre antracite (5,1:1). Su fondo antracite il giallo va bene anche per testo grande.
-- Il biglietto ha una banda antracite in basso con un'onda gialla/grigia: si può riprendere come elemento di raccordo tra sezioni, senza esagerare.
+- Il giallo resta su tre elementi: così "Chiama ora" è l'unico punto caldo della pagina. Non usarlo altrove.
+- Titoli `h2` tutti di un solo colore (niente parola colorata). L'accento blu chiaro resta solo nell'`h1` dell'hero.
+- Onde: tratto `--acciaio` tra sezioni chiare, `--blu` al 40% se c'è un fondo scuro. Scintille e nodi dei passi in blu.
+- Il contenuto è **sempre leggibile**: le manopole (slider dimmer 0-100) aggiungono luce (anello, alone sul bordo sezione, impulso sul filo, alone della foto attiva in Lavori) ma non riducono mai opacità o contrasto del testo.
+- Mai testo giallo su fondo chiaro. Testo sul giallo e sul blu: `--notte`.
 - Le foto sono interni caldi illuminati di sera: lasciale respirare, niente filtri o overlay colorati pesanti.
-- Da evitare (skill taste/unslop): gradienti viola, glow, testo sfumato, badge "Nuovo", trio di card identiche, eyebrow in maiuscolo spaziato, numeri 01/02/03 decorativi, icone a colori/emoji, finte statistiche.
+- Da evitare (skill taste/unslop): gradienti viola, glow decorativi, testo sfumato, badge "Nuovo", trio di card identiche, eyebrow in maiuscolo spaziato, numeri 01/02/03 decorativi, icone a colori/emoji, finte statistiche.
 - Icone: monocromatiche, SVG inline (telefono, WhatsApp, email, Instagram).
 - Accessibilità: contrasto AA, focus visibile, target touch ≥ 44px, `prefers-reduced-motion`, `lang="it"`.
 

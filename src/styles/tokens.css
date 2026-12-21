@@ -1,36 +1,26 @@
 :root {
-  --giallo: #FFB52E;
-  --antracite: #0B1220;
-  --grigio-chiaro: #E2E8F1;
-  --bianco: #F5F8FC;
+  /* palette: bianco, perla, acciaio, antracite (testo), blu notte (fondi scuri), blu elettrico. Il giallo è solo un dettaglio. */
+  --bianco: #F7F9FC;
+  --perla: #E9EDF3;
+  --acciaio: #C9D3E3;
+  --antracite: #2A2F37;          /* testo */
+  --notte: #0E1626;              /* fondi scuri */
+  --notte-rialzo: #1B2740;
+  --blu: #3D8BFF;                /* focus, anelli, filo, pulsanti */
+  --blu-luce: #9CC8FF;           /* impulsi, scintille, alone, accenti su fondo scuro */
+  --blu-testo: #1f5fd6;          /* blu leggibile su fondo chiaro */
+  --giallo: #F2B23A;             /* SOLO: pulsante "Chiama", punto della "i" del logo, indicatore del carosello */
 
-  /* derivati dai quattro colori del biglietto */
-  --antracite-fondo: #202A3C;      /* antracite più scuro, per il fondo "di sera" */
-  --antracite-rialzo: #2D3A52;
-  --giallo-caldo: rgba(229, 176, 79, 0.55);
   --testo-sul-scuro: #EAF0FA;
   --testo-secondario-scuro: #A9B8D2;
   --testo-secondario-chiaro: #4A5872;
-
-  /* direzione 'studio di design tecnologico' (prototipo): nero, grafite, acciaio, bianco freddo, blu elettrico */
-  --nero: #05070B;
-  --grafite: #0E1219;
-  --grafite-2: #161C26;
-  --acciaio: #8E99AB;
-  --bianco-freddo: #E8EEF8;
-  --blu: #4DA3FF;
-  --blu-intenso: #2F7BFF;
-  --acciaio-chiaro: #D3DCEA;
-  --blu-luce: #9CC8FF;            /* impulsi, scintille, alone */
-  --blu-testo: #1f5fd6;           /* blu leggibile su fondo chiaro */
-  --ciano: #3BE3FF;               /* plasma: dettagli tecnici, focus, stato di attesa */
   --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --gutter: clamp(16px, 5vw, 56px);
   --larghezza: 1180px;
   --passo: clamp(64px, 10vw, 128px);
   --raggio: 4px;
-  --ombra: 0 1px 0 rgba(11, 18, 32, 0.08), 0 10px 24px -12px rgba(11, 18, 32, 0.35);
+  --ombra: 0 1px 0 rgba(14, 22, 38, 0.08), 0 10px 24px -12px rgba(14, 22, 38, 0.35);
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --altezza-barra: 68px;
