@@ -60,11 +60,11 @@ scripts/install-skills.sh     reinstalla le skill di design
 2. **Servizi** – da `servizi.json`. Quelli con `confermato: false` restano visibili solo se il testo non contiene `[DA CONFERMARE]`; altrimenti mostra solo il titolo.
 3. **Come lavoriamo** – il furgone attrezzato, niente sede aperta al pubblico, 3 passi.
 4. **Galleria lavori** – 7 foto da `galleria.json`, `<picture>` con webp 640/1200 + jpg, `width`/`height` sempre, `loading="lazy"` tranne la prima, didascalia breve, filtro per categoria opzionale.
-5. **Zone servite** – da `zone.json` (oggi solo Zanè certo).
+5. **Zone servite** – da `zone.json` (oggi solo Zanè certo: l'elenco compare da due comuni in su) e pulsante WhatsApp "Chiedi se arriviamo da te".
 6. **Contatti / preventivo** – telefono, WhatsApp, email, Instagram (solo se confermato). Form di 3 campi che **non** invia dati a server: compone il messaggio e apre WhatsApp (fallback `mailto:`). Nessun cookie, nessun tracking.
 7. **Footer** – logo, ragione sociale, "Sede legale: Via C. Battisti 79, 36010 Zanè (VI)", P.IVA 02750390243, link privacy/cookie (segnaposto).
 
-Su mobile: **barra fissa in basso** con "Chiama" e "WhatsApp" sempre visibile (con `padding-bottom` sul body per non coprire il footer).
+Su mobile: **barra fissa in basso** con "Chiama" e "WhatsApp" sempre visibile, tranne finché sono in vista gli stessi due pulsanti grandi dell'hero (`.cta-in-vista`) (con `padding-bottom` sul body per non coprire il footer).
 
 ## Design
 
@@ -89,6 +89,11 @@ Token in `src/styles/tokens.css`:
 - **Niente bordi o strisce dritte fisse** (le sezioni sono delimitate da onde). Quando entri in una sezione, le sue due onde (sopra e sotto) si illuminano di blu per ~2 s (`.onda.evidenzia`, `interruttori-stato.js`) e poi si spengono. Resta acceso solo il filo a sinistra.
 - **Foto che si accendono** (`FotoLuce.astro`): in Servizi (sospensioni in vetro), Come lavoriamo (faretti, esce dal bordo destro) e Zone (cucina LED, grande con il testo in un riquadro). Tre livelli: stanza spenta ricostruita, foto vera con `opacity: var(--luce)`, solo lampade con `sqrt(--luce)` (si accendono prima della stanza, come un dimmer). Le versioni spente si rigenerano con `python3 scripts/spegni-foto.py <slug>` (serve `numpy` e `opencv-python-headless`) e vanno segnate con `"luce": true` in `galleria.json`. Non usarlo per foto di giorno o senza lampade (fotovoltaico, soggiorno con travi). Le foto usate nelle sezioni non si ripetono nel carosello "Altri lavori".
 - Le onde stanno **dentro** la sezione sotto (slot `onda`), sporgono verso l'alto e usano `--sfondo-sezione`: così seguono la manopola.
+- **3D (revisione notturna, `docs/revisione-notte.md`):** un solo contesto WebGL per tutta la pagina, in `src/scripts/studio3d.js`; lampadina e manopole si fanno disegnare lì e copiano il risultato nel loro canvas 2D. Modelli procedurali in millimetri, nessun file 3D da scaricare. Niente GSAP.
+  - `lampadina3d.js`: bulbo A60 in vetro fisico, attacco E27 con filettatura vera, "G i" come filamento. `role="slider"`, frecce e Home; lasciata girata torna di fronte dopo 3,5 s. Se cambi l'aspetto rigenera il fermo immagine: `node scripts/fermo-lampadina.mjs`.
+  - `interruttore-premium.js`: placca italiana a 3 moduli con manopola zigrinata e anello LED. È **un solo modello** per tutte le sezioni (scelta del cliente). La riserva CSS in `sezioni.css` ha la stessa forma.
+  - A pagina ferma: 0 `requestAnimationFrame` e 0 animazioni CSS in corso. La corrente sulle onde passa una volta, quando entri nella sezione.
+  - Il chiarore caldo del filamento resta **dentro** il vetro. Nessun alone fuori dagli oggetti, nemmeno sulle foto.
 - Mai testo giallo su fondo chiaro. Testo sul giallo e sul blu: `--notte`.
 - Le foto sono interni caldi illuminati di sera: lasciale respirare, niente filtri o overlay colorati pesanti.
 - Da evitare (skill taste/unslop): gradienti viola, glow decorativi, testo sfumato, badge "Nuovo", trio di card identiche, eyebrow in maiuscolo spaziato, numeri 01/02/03 decorativi, icone a colori/emoji, finte statistiche.
