@@ -1,7 +1,8 @@
 // Manopole dimmer (senza 3D): ogni [data-interruttore] è uno slider 0-100.
 // - si ruota trascinando (pointer capture, rotazione relativa, limite ±135°), con le frecce, PagSu/PagGiù, Home e Fine;
 // - un tocco senza trascinamento (o Invio/Spazio) alterna 0 e 100;
-// - il valore è uno solo: angolo della manopola, tacche accese e luce della sezione (--luce, 0-1) dipendono da lui;
+// - il valore è uno solo: angolo della manopola, tacche accese e luce di TUTTA la sezione (--luce, 0-1: fondo, testo,
+//   lampada dall'alto, bordi blu, onda di raccordo) dipendono da lui;
 // - quando la miccia arriva a una sezione, la manopola si porta da sola a 100 (evento 'sezione-accesa').
 // Eventi: 'cambio-interruttore' sul pulsante (valore da raggiungere con animazione), 'valore-interruttore' (valore diretto,
 // mentre si trascina), 'interruttore' su window solo quando si passa da spento ad acceso o viceversa (lo ascolta effetti.js).
@@ -25,7 +26,11 @@ function imposta(btn, v, { auto = false, anima = false } = {}) {
     riga.classList.toggle('acceso', v > 0);
   }
   const sezione = btn.closest('[data-accendi]');
-  if (sezione) sezione.style.setProperty('--luce', v.toFixed(3));
+  if (sezione) {
+    // col click la luce cambia morbida (transizione CSS); ruotando o con i tasti segue subito la manopola
+    sezione.classList.toggle('regola', !anima);
+    sezione.style.setProperty('--luce', v.toFixed(3));
+  }
   btn.dispatchEvent(new CustomEvent(anima ? 'cambio-interruttore' : 'valore-interruttore', { detail: { v, auto } }));
   window.dispatchEvent(new CustomEvent('luce-valore', { detail: { el: btn, v } }));
   if (!auto && (prima > 0) !== (v > 0)) window.dispatchEvent(new CustomEvent('interruttore', { detail: { sezione, acceso: v > 0, el: btn } }));
@@ -77,7 +82,13 @@ for (const btn of bottoni) {
     imposta(btn, v);
   });
   if (sezione) {
-    sezione.addEventListener('sezione-accesa', () => imposta(btn, 1, { auto: true, anima: true }));
+    sezione.addEventListener('sezione-accesa', () => {
+      imposta(btn, 1, { auto: true, anima: true });
+      // tutta la sezione si accende come una lampada: sfarfallio su --luce (keyframes in effetti.css)
+      sezione.classList.add('accensione');
+      clearTimeout(sezione.__fineAccensione);
+      sezione.__fineAccensione = setTimeout(() => sezione.classList.remove('accensione'), 1400);
+    });
     if (sezione.classList.contains('acceso')) imposta(btn, 1, { auto: true });
   }
 }

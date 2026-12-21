@@ -17,7 +17,8 @@ if (azienda.instagram.confermato && ok(azienda.instagram.url) && ok(azienda.inst
   voci.push({ id: 'instagram', etichetta: t.etichette.instagram, testo: azienda.instagram.handle, href: azienda.instagram.url });
 }
 ---
-<section class="sezione scuro" id="contatti" aria-labelledby="titolo-contatti" data-accendi data-luce>
+<section class="sezione chiaro" id="contatti" aria-labelledby="titolo-contatti" data-accendi>
+  <slot name="onda" />
   <Interruttore nome={t.titolo} />
   <div class="contenitore dentro contatti__griglia">
     <div>

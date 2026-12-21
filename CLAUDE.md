@@ -84,7 +84,9 @@ Token in `src/styles/tokens.css`:
 - Il giallo resta su tre elementi: così "Chiama ora" è l'unico punto caldo della pagina. Non usarlo altrove.
 - Titoli `h2` tutti di un solo colore (niente parola colorata). L'accento blu chiaro resta solo nell'`h1` dell'hero.
 - Onde: tratto `--acciaio` tra sezioni chiare, `--blu` al 40% se c'è un fondo scuro. Scintille e nodi dei passi in blu.
-- Il contenuto è **sempre leggibile**: le manopole (slider dimmer 0-100) aggiungono luce (anello, alone sul bordo sezione, impulso sul filo, alone della foto attiva in Lavori) ma non riducono mai opacità o contrasto del testo.
+- **Sezioni alternate** scura / chiara: Hero (scura) → Servizi (chiara) → Come lavoriamo (scura) → Lavori (chiara) → Zone (scura) → Contatti (chiara) → Footer (scuro). Solo due temi: `.sezione.scuro` e `.sezione.chiaro`.
+- **La manopola regola la luce di TUTTA la sezione** (`--luce` 0-1, registrata con `@property` in `base.css`): fondo (`--sfondo-sezione`), tono del testo, "lampada" dall'alto e bordi blu luminosi (`[data-accendi]::before` in `effetti.css`), onda di raccordo e, in Lavori, la foto attiva. A 0 la sezione è "al buio" (chiara → grigio-blu `#B8C1CF`, scura → quasi nero `#04070D`) ma il testo resta **≥ 4,5:1**. Arrivando con lo scroll la sezione si accende tutta con uno sfarfallio (`.accensione`, 1,3 s).
+- Le onde stanno **dentro** la sezione sotto (slot `onda`), sporgono verso l'alto e usano `--sfondo-sezione`: così seguono la manopola.
 - Mai testo giallo su fondo chiaro. Testo sul giallo e sul blu: `--notte`.
 - Le foto sono interni caldi illuminati di sera: lasciale respirare, niente filtri o overlay colorati pesanti.
 - Da evitare (skill taste/unslop): gradienti viola, glow decorativi, testo sfumato, badge "Nuovo", trio di card identiche, eyebrow in maiuscolo spaziato, numeri 01/02/03 decorativi, icone a colori/emoji, finte statistiche.

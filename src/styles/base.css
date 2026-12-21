@@ -37,13 +37,23 @@ h3 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.015em; }
 p { text-wrap: pretty; max-width: 62ch; }
 
 .sezione { position: relative; padding-block: var(--passo); }
-.sezione.scuro { background: var(--notte); color: var(--testo-sul-scuro); }
-.sezione.chiaro { background: var(--bianco); }
-.sezione.grigio { background: var(--perla); }
-.sezione.acciaio { background: var(--acciaio); color: var(--antracite); }
+/* La luce di ogni sezione la regola la sua manopola: --luce va da 0 (luce spenta) a 1 (piena).
+   Fondo e testo si mescolano tra il tono "acceso" e quello "spento"; il testo resta sempre sopra 4,5:1. */
+@property --luce { syntax: '<number>'; inherits: true; initial-value: 1; }
+.sezione.chiaro {
+  --sfondo-sezione: color-mix(in oklab, var(--bianco) calc(var(--luce) * 100%), #B8C1CF);
+  --testo-secondario-chiaro: color-mix(in oklab, #4A5872 calc(var(--luce) * 100%), #333D51);
+  --blu-testo: color-mix(in oklab, #1f5fd6 calc(var(--luce) * 100%), #123C8C);
+  background-color: var(--sfondo-sezione);
+}
+.sezione.scuro {
+  --sfondo-sezione: color-mix(in oklab, #13203A calc(var(--luce) * 100%), #04070D);
+  --testo-secondario-scuro: color-mix(in oklab, #A9B8D2 calc(var(--luce) * 100%), #7C889E);
+  background-color: var(--sfondo-sezione);
+  color: color-mix(in oklab, var(--testo-sul-scuro) calc(var(--luce) * 100%), #A3AEC0);
+}
 .sezione .intro { margin-top: 16px; color: var(--testo-secondario-chiaro); font-size: 1.15rem; }
 .scuro .intro { color: var(--testo-secondario-scuro); }
-.giallo .intro, .acciaio .intro { color: var(--antracite); }
 
 /* pulsanti */
 .pulsante {

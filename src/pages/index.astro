@@ -16,18 +16,13 @@ import BarraContattiMobile from '../components/BarraContattiMobile.astro';
   <main id="contenuto">
     <div class="cavo" aria-hidden="true"></div>
     <Hero />
-    <Onda da="scuro" a="chiaro" />
-    <Servizi />
-    <Onda da="chiaro" a="grigio" />
-    <ComeLavoriamo />
-    <Onda da="grigio" a="scuro" />
-    <Galleria />
-    <Onda da="scuro" a="acciaio" />
-    <Zone />
-    <Onda da="acciaio" a="scuro" />
-    <Contatti />
+    <Servizi><Onda slot="onda" da="scuro" a="chiaro" /></Servizi>
+    <ComeLavoriamo><Onda slot="onda" da="chiaro" a="scuro" /></ComeLavoriamo>
+    <Galleria><Onda slot="onda" da="scuro" a="chiaro" /></Galleria>
+    <Zone><Onda slot="onda" da="chiaro" a="scuro" /></Zone>
+    <Contatti><Onda slot="onda" da="scuro" a="chiaro" /></Contatti>
   </main>
-  <Footer />
+  <Footer><Onda slot="onda" da="chiaro" a="scuro" /></Footer>
   <BarraContattiMobile />
   <script>import '../scripts/effetti.js';</script>
   <script>

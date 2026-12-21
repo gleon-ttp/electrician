@@ -4,7 +4,8 @@ import { ok } from '../lib/testo';
 import Interruttore from './Interruttore.astro';
 const t = testi.comeLavoriamo;
 ---
-<section class="sezione grigio" id="come-lavoriamo" aria-labelledby="titolo-come" data-accendi>
+<section class="sezione scuro" id="come-lavoriamo" aria-labelledby="titolo-come" data-accendi data-luce>
+  <slot name="onda" />
   <Interruttore nome={t.titolo} />
   <div class="contenitore dentro come__griglia">
     <div class="come__testa">

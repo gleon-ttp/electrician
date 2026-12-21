@@ -6,7 +6,8 @@ import Interruttore from './Interruttore.astro';
 const comuni = zone.comuni.filter(ok);
 const testo = pulisci(zone.testo);
 ---
-<section class="sezione acciaio" id="zone" aria-labelledby="titolo-zone" data-accendi>
+<section class="sezione scuro" id="zone" aria-labelledby="titolo-zone" data-accendi data-luce>
+  <slot name="onda" />
   <Interruttore nome={testi.zone.titolo} />
   <div class="contenitore dentro zone__griglia">
     <h2 id="titolo-zone">{testi.zone.titolo}</h2>
