@@ -1,0 +1,51 @@
+[
+  {
+    "id": "impianti-civili",
+    "titolo": "Impianti elettrici civili",
+    "testo": "Impianti nuovi e rifacimenti per case e appartamenti: prese, punti luce, quadro.",
+    "fonte": "biglietto",
+    "confermato": true,
+    "foto": null
+  },
+  {
+    "id": "impianti-industriali",
+    "titolo": "Impianti elettrici industriali",
+    "testo": "Impianti per capannoni, laboratori e attività.",
+    "fonte": "biglietto",
+    "confermato": true,
+    "foto": null
+  },
+  {
+    "id": "automazioni",
+    "titolo": "Automazioni",
+    "testo": "[DA CONFERMARE] tipi di automazione (cancelli, tapparelle, domotica?).",
+    "fonte": "biglietto",
+    "confermato": true,
+    "foto": null
+  },
+  {
+    "id": "allarmi",
+    "titolo": "Allarmi",
+    "testo": "[DA CONFERMARE] antintrusione ed eventuale videosorveglianza.",
+    "fonte": "biglietto",
+    "confermato": true,
+    "foto": null
+  },
+  {
+    "id": "illuminazione",
+    "titolo": "Illuminazione e LED",
+    "testo": "Lampade a sospensione, faretti, strip LED sotto i pensili e luce indiretta.",
+    "fonte": "foto",
+    "confermato": false,
+    "_nota": "[DA CONFERMARE] come servizio dichiarato; visibile in 6 foto su 7.",
+    "foto": "led-sottopensile-e-veletta-cucina"
+  },
+  {
+    "id": "fotovoltaico",
+    "titolo": "Fotovoltaico",
+    "testo": "[DA CONFERMARE] impianto completo o solo parte elettrica.",
+    "fonte": "foto",
+    "confermato": false,
+    "foto": "impianto-fotovoltaico-tetto-coppi"
+  }
+]

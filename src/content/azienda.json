@@ -1,0 +1,37 @@
+{
+  "_nota": "Dati dal biglietto da visita. I valori con [DA CONFERMARE] non vanno mostrati come fatti: vedi docs/info-cliente.md.",
+  "nomeBreve": "Galdiolo Ivano",
+  "ragioneSociale": "Galdiolo Ivano & C. S.a.s.",
+  "titolare": "Ivano Galdiolo",
+  "attivita": "Impianti elettrici civili ed industriali · Automazioni · Allarmi",
+  "telefono": {
+    "visualizzato": "348 152 0865",
+    "link": "tel:+393481520865"
+  },
+  "whatsapp": {
+    "confermato": false,
+    "_nota": "[DA CONFERMARE] WhatsApp attivo sullo stesso numero",
+    "link": "https://wa.me/393481520865",
+    "messaggioPredefinito": "Buongiorno, vorrei un preventivo per un lavoro elettrico."
+  },
+  "email": "galdioloivano@gmail.com",
+  "instagram": {
+    "confermato": false,
+    "handle": "[DA CONFERMARE]",
+    "url": "[DA CONFERMARE]"
+  },
+  "sedeLegale": {
+    "via": "Via C. Battisti 79",
+    "cap": "36010",
+    "comune": "Zanè",
+    "provincia": "VI",
+    "mostraViaSulSito": false,
+    "_nota": "[DA CONFERMARE] Attività mobile: l'indirizzo va mostrato solo come sede legale nel footer finché il cliente non decide."
+  },
+  "piva": "02750390243",
+  "pec": "[DA CONFERMARE]",
+  "orari": "[DA CONFERMARE]",
+  "privacyPolicyUrl": "[DA CONFERMARE]",
+  "cookiePolicyUrl": "[DA CONFERMARE]",
+  "dominio": "[DA CONFERMARE]"
+}

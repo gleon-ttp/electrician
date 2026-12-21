@@ -1,0 +1,52 @@
+[
+  {
+    "file": "sospensioni-sfere-vetro-sala-da-pranzo",
+    "larghezza": 1167, "altezza": 1297,
+    "categoria": "Illuminazione",
+    "didascalia": "Grappolo di sospensioni in vetro sopra il tavolo da pranzo",
+    "alt": "Cinque lampade a sospensione con sfere di vetro lavorato, accese sopra un tavolo rotondo bianco"
+  },
+  {
+    "file": "sospensioni-sfere-soggiorno-travi-a-vista",
+    "larghezza": 1178, "altezza": 753,
+    "categoria": "Illuminazione",
+    "didascalia": "Quattro sospensioni a sfera sotto le travi a vista",
+    "alt": "Quattro lampade a sfera appese a diverse altezze in un soggiorno con soffitto in travi di legno chiaro"
+  },
+  {
+    "file": "sospensione-led-lineare-tavolo",
+    "larghezza": 1150, "altezza": 1263,
+    "categoria": "Illuminazione",
+    "didascalia": "Sospensione LED lineare sopra il tavolo",
+    "alt": "Lampada LED lineare sospesa con due tiranti sopra un tavolo bianco, alimentata dal rosone a soffitto"
+  },
+  {
+    "file": "faretti-cilindrici-cucina-controsoffitto",
+    "larghezza": 1179, "altezza": 1373,
+    "categoria": "Illuminazione",
+    "didascalia": "Faretti cilindrici a soffitto sopra la penisola",
+    "alt": "Tre faretti cilindrici neri accesi sul ribassamento del soffitto sopra la penisola di una cucina"
+  },
+  {
+    "file": "led-sottopensile-e-veletta-cucina",
+    "larghezza": 1178, "altezza": 1135,
+    "categoria": "LED in cucina",
+    "didascalia": "LED sottopensile e luce indiretta a soffitto",
+    "alt": "Cucina ad angolo con strip LED sotto i pensili e luce indiretta lungo il perimetro del soffitto"
+  },
+  {
+    "file": "led-sottopensile-cucina-moderna",
+    "larghezza": 1179, "altezza": 735,
+    "categoria": "LED in cucina",
+    "didascalia": "Strip LED sotto e sopra i pensili",
+    "alt": "Cucina con pensili grigi illuminati da strip LED sia sotto sia sopra, prese sul paraschizzi"
+  },
+  {
+    "file": "impianto-fotovoltaico-tetto-coppi",
+    "larghezza": 1178, "altezza": 1160,
+    "categoria": "Fotovoltaico",
+    "didascalia": "Impianto fotovoltaico su tetto in coppi",
+    "alt": "Pannelli fotovoltaici montati su un tetto in coppi, con colline e alberi sullo sfondo",
+    "_nota": "[DA CONFERMARE] perimetro del lavoro sul fotovoltaico"
+  }
+]

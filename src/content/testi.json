@@ -1,0 +1,30 @@
+{
+  "_nota": "Bozza dei testi. Linguaggio semplice, niente claim non verificati (vedi CLAUDE.md).",
+  "seo": {
+    "title": "Galdiolo Ivano – Elettricista a Zanè | Impianti, automazioni, allarmi",
+    "description": "Impianti elettrici civili e industriali, automazioni e allarmi. Elettricista con base a Zanè (VI): lavoriamo da te con il furgone attrezzato. Chiama o scrivi su WhatsApp."
+  },
+  "hero": {
+    "titolo": "Elettricista a Zanè. Veniamo noi da te.",
+    "sottotitolo": "Impianti elettrici civili e industriali, automazioni e allarmi. Arriviamo con il furgone attrezzato e lavoriamo a casa tua o in azienda.",
+    "ctaChiama": "Chiama ora",
+    "ctaWhatsapp": "Scrivici su WhatsApp"
+  },
+  "comeLavoriamo": {
+    "titolo": "Niente negozio: l'officina è nel furgone",
+    "passi": [
+      { "titolo": "Ci chiami o ci scrivi", "testo": "Al telefono o su WhatsApp ci spieghi il lavoro. Se puoi, mandaci una foto." },
+      { "titolo": "Veniamo a vedere", "testo": "[DA CONFERMARE] sopralluogo prima del preventivo." },
+      { "titolo": "Lavoriamo sul posto", "testo": "Il furgone è attrezzato: materiale e strumenti arrivano con noi." }
+    ]
+  },
+  "contatti": {
+    "titolo": "Chiedi un preventivo",
+    "testo": "Il modo più veloce è una telefonata o un messaggio WhatsApp. Puoi anche scriverci una email.",
+    "form": {
+      "_nota": "Form leggero: nessun backend. Il pulsante apre WhatsApp con il testo compilato (fallback: mailto).",
+      "campi": ["nome", "comune", "descrizione del lavoro"],
+      "invio": "Invia su WhatsApp"
+    }
+  }
+}
