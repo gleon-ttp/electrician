@@ -1,29 +1,40 @@
-// Effetti "a luce elettrica": accensione delle sezioni, cavo, foto, luce che segue il cursore.
-// Tutto vanilla. Con prefers-reduced-motion il CSS mostra già lo stato finale.
+// Effetti "a luce elettrica".
+// Il cavo a sinistra si illumina man mano che si scorre: quando la testa della corrente
+// arriva a una sezione, quella sezione (o foto, o onda) si accende. Una volta sola.
+// Con prefers-reduced-motion è tutto già acceso e fermo.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const main = document.querySelector('main');
+const cavo = main?.querySelector('.cavo');
+const bersagli = [...document.querySelectorAll('[data-accendi], [data-accendi-foto], [data-accendi-cavo]')];
 
-const accendi = (el) => el.classList.add('acceso');
-const bersagli = document.querySelectorAll('[data-accendi], [data-accendi-foto], [data-accendi-cavo]');
-
-if (reduce || !('IntersectionObserver' in window)) {
-  bersagli.forEach(accendi);
+if (reduce || !main || !cavo) {
+  bersagli.forEach((el) => el.classList.add('acceso'));
 } else {
-  const io = new IntersectionObserver(
-    (voci) => {
-      for (const v of voci) {
-        if (!v.isIntersecting) continue;
-        const el = v.target;
-        io.unobserve(el);
-        if (el.hasAttribute('data-accendi-foto')) {
-          const n = [...document.querySelectorAll('[data-accendi-foto]')].indexOf(el);
-          el.style.setProperty('--ritardo', `${(n % 3) * 140}ms`);
-        }
-        accendi(el);
-      }
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
-  );
-  bersagli.forEach((el) => io.observe(el));
+  let restanti = bersagli;
+  let attesa = false;
+
+  const aggiorna = () => {
+    attesa = false;
+    const r = main.getBoundingClientRect();
+    const alto = main.offsetHeight;
+    let testa = innerHeight * 0.62 - r.top; // la corrente sta al 62% dell'altezza dello schermo
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) testa = alto; // in fondo è tutto acceso
+    testa = Math.max(0, Math.min(alto, testa));
+    cavo.style.setProperty('--testa', `${testa.toFixed(1)}px`);
+    cavo.style.setProperty('--p', (testa / alto).toFixed(4));
+
+    let n = 0;
+    restanti = restanti.filter((el) => {
+      if (el.getBoundingClientRect().top - r.top > testa) return true;
+      if (el.hasAttribute('data-accendi-foto')) el.style.setProperty('--ritardo', `${n++ * 140}ms`);
+      el.classList.add('acceso');
+      return false;
+    });
+  };
+  const chiedi = () => { if (!attesa) { attesa = true; requestAnimationFrame(aggiorna); } };
+  addEventListener('scroll', chiedi, { passive: true });
+  addEventListener('resize', chiedi, { passive: true });
+  aggiorna();
 }
 
 // Luce calda che segue il cursore sulle superfici scure (solo mouse, non reduced-motion).

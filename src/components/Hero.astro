@@ -2,12 +2,9 @@
 import { percorso } from '../lib/testo';
 import azienda from '../content/azienda.json';
 import testi from '../content/testi.json';
-import galleria from '../content/galleria.json';
 import Icona from './Icona.astro';
-import Foto from './Foto.astro';
 
 const h = testi.hero;
-const foto = galleria.find((f) => f.file === h.foto)!;
 const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.messaggioPredefinito)}`;
 ---
 <section class="hero scuro" aria-labelledby="titolo-hero" data-luce>
@@ -32,9 +29,6 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(azienda.whatsapp.
       </div>
     </div>
 
-    <div class="hero__foto">
-      <Foto file={foto.file} alt={foto.alt} larghezza={foto.larghezza} altezza={foto.altezza} sizes="(min-width: 900px) 340px, 90vw" eager />
-    </div>
   </div>
 </section>
 

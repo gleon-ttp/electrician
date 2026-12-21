@@ -3,7 +3,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Vector3, Box3,
   MeshStandardMaterial, Mesh, AmbientLight, DirectionalLight, PointLight,
-  ExtrudeGeometry, TubeGeometry, CurvePath, LineCurve3, SRGBColorSpace, PMREMGenerator, NoToneMapping,
+  ExtrudeGeometry, TubeGeometry, Shape, Vector2, CurvePath, LineCurve3, SRGBColorSpace, PMREMGenerator, NoToneMapping,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
@@ -27,11 +27,12 @@ function tubo(subPath, raggio, z) {
   for (let i = 0; i < pts.length - 1; i++) {
     if (pts[i].distanceToSquared(pts[i + 1]) > 1e-6) percorso.add(new LineCurve3(pts[i], pts[i + 1]));
   }
-  return new TubeGeometry(percorso, Math.min(900, percorso.curves.length), raggio, 10, false);
+  return new TubeGeometry(percorso, Math.min(420, percorso.curves.length), raggio, 10, false);
 }
 
 export async function avvia(contenitore) {
   const canvas = contenitore.querySelector('canvas');
+  const tocco = matchMedia('(pointer: coarse)').matches;
   const testo = await (await fetch(contenitore.dataset.logo)).text();
   const dati = new SVGLoader().parse(testo);
 
@@ -80,6 +81,17 @@ export async function avvia(contenitore) {
     }
   });
 
+  // vetro: corpo della lampadina appena visibile, dà profondità senza costare (niente transmission)
+  {
+    const pts = dati.paths[1].subPaths[0].getPoints(24).map((p) => new Vector2(p.x, p.y));
+    const vetro = new Mesh(
+      new ExtrudeGeometry(new Shape(pts), { depth: 12, bevelEnabled: false, curveSegments: 12 }),
+      new MeshStandardMaterial({ color: 0xfff1d6, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false }),
+    );
+    vetro.position.z = -6;
+    logo.add(vetro);
+  }
+
   // centro e flip dell'asse y (SVG ha y verso il basso)
   const cassa = new Box3().setFromObject(logo);
   const centro = cassa.getCenter(new Vector3());
@@ -106,7 +118,7 @@ export async function avvia(contenitore) {
   function misura() {
     const r = contenitore.getBoundingClientRect();
     const w = Math.max(1, r.width), h = Math.max(1, r.height);
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, tocco ? 1.5 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const fov = (camera.fov * Math.PI) / 180;
@@ -133,6 +145,17 @@ export async function avvia(contenitore) {
     }, { passive: true });
   }
 
+  // trascinamento con dito o mouse: ruota e poi torna a posto con un po' di inerzia
+  let trascina = false, ultimoX = 0, vel = 0, extra = 0;
+  canvas.addEventListener('pointerdown', (e) => { trascina = true; ultimoX = e.clientX; vel = 0; canvas.setPointerCapture(e.pointerId); parti(); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!trascina) return;
+    vel = (e.clientX - ultimoX) * 0.012; extra += vel; ultimoX = e.clientX;
+  });
+  const fine = () => { trascina = false; };
+  canvas.addEventListener('pointerup', fine);
+  canvas.addEventListener('pointercancel', fine);
+
   // accensione: qualche sfarfallio e poi stabile
   const sfarfallio = [[0, 0], [0.18, 0.9], [0.3, 0.1], [0.42, 1.0], [0.52, 0.25], [0.66, 1.0], [0.78, 0.7], [1.2, 1.2]];
   const intensita = (t) => {
@@ -146,13 +169,17 @@ export async function avvia(contenitore) {
   };
 
   let visibile = true, attivo = false, inizio = 0, primo = true;
+  let ultimo = 0;
   const ciclo = (ora) => {
     if (!visibile || document.hidden) { attivo = false; return; }
+    if (tocco && ora - ultimo < 32) { requestAnimationFrame(ciclo); return; } // ~30 fps su telefono
+    ultimo = ora;
     if (!inizio) inizio = ora;
     const t = (ora - inizio) / 1000;
     x += (bersaglioX - x) * 0.06;
     y += (bersaglioY - y) * 0.06;
-    perno.rotation.y = y + Math.sin(t * 0.55) * 0.32;
+    if (!trascina) { extra += vel; vel *= 0.94; extra *= 0.985; }
+    perno.rotation.y = y + extra + Math.sin(t * 0.55) * 0.32;
     perno.rotation.x = x + Math.sin(t * 0.4 + 1) * 0.06;
     const e = intensita(Math.max(0, t - 0.35));
     materialiLuce.forEach((m) => { m.emissiveIntensity = e * 0.35; });
