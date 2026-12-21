@@ -65,7 +65,7 @@ Fatte con Chromium su 320, 375, 820 e 1280 px:
 
 - **Non ho provato su telefoni veri.** Qui c'è solo Chromium con grafica calcolata dal processore: fluidità reale, batteria e Safari su iPhone sono da controllare. È la prima cosa da fare.
 - **three.js resta pesante:** circa 143 kB compressi. Si carica dopo il primo disegno e non blocca testo né pulsanti. Per toglierlo servirebbe rinunciare al 3D.
-- **Il 3D completo arriva tardi su rete lenta:** circa 11 secondi nella simulazione (senza compressione), come prima. Nel frattempo si vede un fermo immagine identico.
+- **Il 3D completo arriva tardi su rete lenta:** circa 12 secondi nella simulazione (senza compressione, grafica calcolata dal processore), contro i 10 di prima: il vetro costa di più da preparare. Nel frattempo si vede un fermo immagine identico e i pulsanti funzionano già.
 - **Nell'intestazione e nel footer resta il marchio piatto**, a misura piccola il 3D non si leggerebbe.
 - **Lighthouse non eseguito:** non è installato; ho misurato gli stessi valori principali con Playwright.
 - **Critica di impeccable fatta senza revisori separati**, quindi nessun punteggio ufficiale.
