@@ -115,7 +115,7 @@ Token in `src/styles/tokens.css`:
 
 ## Skill di design
 
-Installate in `~/.claude/skills/` (non versionate). In una nuova sessione: `bash scripts/install-skills.sh`.
+Installate in `~/.claude/skills/` (non versionate). In una nuova sessione: `bash scripts/install-skills.sh` (attiva anche il controllo automatico di impeccable sulle modifiche a `.astro`/`.css`; config in `.impeccable/`, non versionata). Controllo manuale: `~/.claude/skills/impeccable/scripts/impeccable detect --json dist/index.html` dopo la build. Unica segnalazione accettata: `cramped-padding` sulla hero (la lampadina pende dal filo dal bordo in alto, è voluto).
 - **impeccable** – `shape` prima di costruire, `audit` e `polish` alla fine.
 - **taste-skill** (design-taste-frontend) + **taste-copywriting** – direzione visiva e testi.
 - **unslop** – passata finale contro l'aspetto "generato da AI".

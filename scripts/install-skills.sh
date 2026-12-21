@@ -13,3 +13,8 @@ cp -r "$tmp/taste/skills/taste-skill" "$tmp/taste/skills/taste-copywriting" "$de
 cp -r "$tmp/impeccable/.claude/skills/impeccable" "$dest/"
 cp -r "$tmp/unslop/skills/unslop" "$dest/"
 echo "Skill installate in $dest: taste-skill, taste-copywriting, impeccable, unslop"
+
+# Attiva il controllo automatico di impeccable: a ogni modifica di .astro/.css/.js segnala
+# contrasto, overflow, glow decorativi ecc. (config in .impeccable/, non versionata).
+cd "$(dirname "$0")/.."
+"$dest/impeccable/scripts/impeccable" hooks on || echo "Attenzione: hook di impeccable non attivato (lancia: impeccable hooks on)"

@@ -3,7 +3,7 @@
 /* cavo elettrico sul lato sinistro, sottile come una miccia. Versione viva: canvas fisso (scripts/effetti.js).
    Versione statica (reduced-motion o senza JS): filo giallo già acceso. */
 main { position: relative; }
-.cavo { position: absolute; left: clamp(5px, 1.6vw, 22px); top: 0; bottom: 0; width: 2px; z-index: 15; pointer-events: none; background: var(--blu); border-radius: 1px; box-shadow: 0 0 6px rgba(61, 139, 255, 0.6); }
+.cavo { position: absolute; left: clamp(5px, 1.6vw, 22px); top: 0; bottom: 0; width: 2px; z-index: 15; pointer-events: none; background: linear-gradient(90deg, var(--blu), var(--blu-luce) 50%, var(--blu)); border-radius: 1px; }
 .cavo > * { display: none; }
 .cavo-vivo .cavo { display: none; }
 .cavo-tela { position: fixed; left: 0; top: 0; width: 110px; height: 100vh; height: 100dvh; z-index: 15; pointer-events: none; }
@@ -44,11 +44,9 @@ main { position: relative; }
     .pulsante:hover { animation: scatto 220ms steps(1, end); }
     .pulsante.secondario:hover .tasto { background: var(--bianco); }
   }
+  /* lo scatto è un breve sfarfallio di luminosità, come un contatto che chiude: niente alone */
   @keyframes scatto {
-    0% { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
-    40% { box-shadow: 0 3px 0 rgba(0,0,0,.28), 0 0 36px ; }
-    60% { box-shadow: 0 3px 0 rgba(0,0,0,.28), 0 0 10px rgba(61,139,255,.3); }
-    100% { box-shadow: 0 3px 0 rgba(0,0,0,.28), 0 0 28px rgba(61,139,255,.55); }
+    0% { filter: none; } 40% { filter: brightness(1.18); } 60% { filter: brightness(0.94); } 100% { filter: brightness(1.08); }
   }
 
   /* foto del carosello: quando una diventa quella attiva "si accende" con un breve sfarfallio */
