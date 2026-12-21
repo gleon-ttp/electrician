@@ -73,8 +73,11 @@ if (azienda.instagram.confermato && ok(azienda.instagram.url) && ok(azienda.inst
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
-      const w = window.open(`${d.wa}?text=${encodeURIComponent(testo())}`, '_blank', 'noopener');
-      if (!w) location.href = mail?.href ?? '#';
+      // niente 'noopener' tra le opzioni: window.open restituirebbe sempre null e partirebbe anche l'email
+      const link = `${d.wa}?text=${encodeURIComponent(testo())}`;
+      const w = window.open(link, '_blank');
+      if (w) w.opener = null;
+      else location.href = link; // finestra bloccata dal browser: WhatsApp si apre in questa
     });
   }
 </script>
