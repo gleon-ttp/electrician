@@ -93,17 +93,20 @@
 
 /* ---------- lavori: carosello ---------- */
 .lavori { overflow: hidden; }
-.carosello { --sl: min(76vw, 760px); margin-top: clamp(20px, 5vw, 48px); }
+.carosello { --mw: 80vw; --mh: 40svh; margin-top: clamp(20px, 5vw, 48px); }
+@media (min-width: 700px) { .carosello { --mw: min(78vw, 820px); --mh: min(56svh, 540px); } }
 .carosello__pista { position: relative; display: flex; gap: clamp(12px, 2.4vw, 28px); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
-  padding: 8px calc((100% - var(--sl)) / 2) 12px; outline-offset: -3px; }
+  padding: 8px 10vw 12px; outline-offset: -3px; } /* il padding laterale viene ricalcolato da script per centrare prima e ultima foto */
 .carosello__pista::-webkit-scrollbar { display: none; }
 .carosello__pista.trascina { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-.slide { flex: 0 0 var(--sl); scroll-snap-align: center; scroll-snap-stop: always; transition: opacity 500ms var(--ease), transform 500ms var(--ease), filter 500ms var(--ease); opacity: 0.5; transform: scale(0.93); filter: saturate(0.55) brightness(0.72); }
+.slide { flex: 0 0 auto; scroll-snap-align: center; scroll-snap-stop: always; transition: opacity 500ms var(--ease), transform 500ms var(--ease), filter 500ms var(--ease); opacity: 0.5; transform: scale(0.93); filter: saturate(0.55) brightness(0.72); }
 .slide.attiva { opacity: 1; transform: none; filter: none; }
-.slide figure { margin: 0; }
-.slide__apri { display: block; width: 100%; padding: 0; border: 0; background: var(--antracite-rialzo); cursor: zoom-in; overflow: hidden; aspect-ratio: 4 / 3; max-height: 50svh; border-radius: var(--raggio); }
-.slide__apri img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-.slide figcaption { display: grid; gap: 2px; padding-top: 10px; }
+.slide figure { margin: 0; display: grid; justify-items: center; width: min-content; min-width: min(250px, 70vw); }
+.slide figcaption { justify-self: stretch; }
+.slide__apri { display: block; width: fit-content; margin-inline: auto; padding: 0; border: 0; background: var(--antracite-rialzo); cursor: zoom-in; overflow: hidden; border-radius: var(--raggio); }
+/* la foto si vede intera: mantiene le proporzioni e sta dentro larghezza e altezza massime */
+.slide__apri img { width: auto; height: auto; max-width: var(--mw); max-height: var(--mh); }
+.slide figcaption { justify-self: stretch; display: grid; gap: 2px; padding-top: 10px; }
 .slide__testo { font-size: 0.98rem; }
 .slide__cat { display: inline-flex; align-items: center; gap: 8px; color: var(--giallo); font-weight: 700; font-stretch: 90%; font-size: 1.05rem; }
 .slide__cat svg { width: 20px; height: 20px; }

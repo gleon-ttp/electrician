@@ -84,6 +84,14 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
 
     slide.forEach(function (s) { var im = s.querySelector('img'); if (im) im.draggable = false; });
 
+    // prima e ultima foto devono poter stare al centro anche se hanno larghezze diverse
+    function centra() {
+      var w = pista.clientWidth;
+      pista.style.paddingLeft = Math.max(16, (w - slide[0].offsetWidth) / 2) + 'px';
+      pista.style.paddingRight = Math.max(16, (w - slide[slide.length - 1].offsetWidth) / 2) + 'px';
+    }
+    centra();
+    addEventListener('load', function () { centra(); attivo = -1; aggiorna(); });
     function piuVicina() {
       var c = pista.scrollLeft + pista.clientWidth / 2, best = 0, d = 1e9;
       slide.forEach(function (s, i) {
@@ -133,7 +141,7 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
       else if (e.key === 'Home') { e.preventDefault(); vai(0); }
       else if (e.key === 'End') { e.preventDefault(); vai(slide.length - 1); }
     });
-    addEventListener('resize', function () { attivo = -1; aggiorna(); }, { passive: true });
+    addEventListener('resize', function () { centra(); attivo = -1; aggiorna(); }, { passive: true });
 
     // trascinamento col mouse (col dito basta lo scroll nativo)
     var giu = false, x0 = 0, s0 = 0;
