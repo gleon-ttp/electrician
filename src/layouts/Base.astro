@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/manrope/index.css';
+import fontLatino from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/sezioni.css';
@@ -11,7 +12,7 @@ import { percorso } from '../lib/testo';
 interface Props { title?: string; description?: string; immagine?: string; noindex?: boolean; schema?: boolean }
 const { title = testi.seo.title, description = testi.seo.description, immagine, noindex = false, schema = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const og = new URL(percorso(immagine ?? '/images/lavori/sospensioni-sfere-vetro-sala-da-pranzo.jpg'), Astro.site).href;
+const og = new URL(percorso(immagine ?? '/images/brand/anteprima-social.jpg'), Astro.site).href;
 ---
 <!doctype html>
 <html lang="it">
@@ -23,6 +24,8 @@ const og = new URL(percorso(immagine ?? '/images/lavori/sospensioni-sfere-vetro-
     <meta name="theme-color" content="#0E1626" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={fontLatino} as="font" type="font/woff2" crossorigin />
+    <link rel="apple-touch-icon" href={percorso('/apple-touch-icon.png')} />
     <link rel="icon" type="image/svg+xml" href={percorso('/favicon.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="it_IT" />
@@ -30,6 +33,8 @@ const og = new URL(percorso(immagine ?? '/images/lavori/sospensioni-sfere-vetro-
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={testi.seo.immagineAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>

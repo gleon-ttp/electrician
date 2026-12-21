@@ -3,6 +3,7 @@ import { percorso } from '../lib/testo';
 import azienda from '../content/azienda.json';
 import zone from '../content/zone.json';
 import testi from '../content/testi.json';
+import servizi from '../content/servizi.json';
 import { ok } from '../lib/testo';
 
 const site = new URL(percorso('/'), Astro.site).href.replace(/\/$/, '');
@@ -20,6 +21,12 @@ const dati: Record<string, unknown> = {
   image: `${site}/images/lavori/${testi.hero.foto}.jpg`,
   logo: `${site}/images/brand/logo-marchio.svg`,
   areaServed: zone.comuni.filter(ok).map((nome) => ({ '@type': 'City', name: nome })),
+};
+// Solo i servizi scritti sul biglietto (confermato: true)
+dati.hasOfferCatalog = {
+  '@type': 'OfferCatalog',
+  name: testi.servizi.titolo,
+  itemListElement: servizi.filter((x) => x.confermato).map((x) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.titolo, ...(ok(x.testo) ? { description: x.testo } : {}) } })),
 };
 // Attività mobile: niente via nello schema finché la sede non è da mostrare.
 const s = azienda.sedeLegale;
