@@ -5,16 +5,19 @@
   "titolare": "Ivano Galdiolo",
   "attivita": "Impianti elettrici civili ed industriali · Automazioni · Allarmi",
   "telefono": {
-    "visualizzato": "348 152 0865",
-    "link": "tel:+393481520865"
+    "_nota": "NUMERO DI PROVA: sostituire con quello del biglietto (vedi docs/info-cliente.md).",
+    "visualizzato": "333 000 0000",
+    "internazionale": "+39 333 000 0000",
+    "link": "tel:+393330000000"
   },
   "whatsapp": {
     "confermato": false,
     "_nota": "[DA CONFERMARE] WhatsApp attivo sullo stesso numero",
-    "link": "https://wa.me/393481520865",
+    "link": "https://wa.me/393330000000",
     "messaggioPredefinito": "Buongiorno, vorrei un preventivo per un lavoro elettrico."
   },
-  "email": "galdioloivano@gmail.com",
+  "emailNota": "EMAIL DI PROVA: sostituire con quella del biglietto (vedi docs/info-cliente.md).",
+  "email": "info@example.com",
   "instagram": {
     "confermato": false,
     "handle": "[DA CONFERMARE]",

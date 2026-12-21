@@ -5,6 +5,8 @@ Obiettivo unico: far arrivare **telefonate**, **messaggi WhatsApp** e richieste 
 
 Fonte di verità sui dati del cliente: `docs/info-cliente.md`. Leggila prima di scrivere qualsiasi testo.
 
+> **Provvisorio:** telefono (`333 000 0000`) e email (`info@example.com`) in `azienda.json` sono di prova per decisione del cliente. I dati veri sono in `docs/info-cliente.md`: sostituirli prima della pubblicazione definitiva (anche `wa.me` e `telephone` dello Schema, che leggono da `azienda.json`).
+
 ## Regole non negoziabili
 
 1. **Niente dati inventati.** Mai inventare P.IVA, certificazioni (es. DM 37/08), abilitazioni, tariffe, orari, "24/7", "pronto intervento", anni di esperienza, numero di clienti, recensioni, comuni serviti, "preventivo gratuito". Se un dato serve e non c'è: `[DA CONFERMARE]`.
