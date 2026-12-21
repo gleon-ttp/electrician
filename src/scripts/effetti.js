@@ -358,7 +358,7 @@ function avviaMiccia() {
     if (giro || giroInAttesa || filamenti.length || pulsiSw.length || scintille.length || impulsi.length) return true;
     if (scarto > 0.5 || velScroll > 5) return true;
     if (restanti.length && restanti.some((o) => o.y <= testa)) return true;
-    for (const b of interruttori) { const rr = b.getBoundingClientRect(); if (rr.bottom < 0 || rr.top > H) continue; if (Math.abs((b.__lum || 0) - (b.__bers ?? (b.getAttribute('aria-checked') === 'true' ? 1 : 0))) > 0.01) return true; }
+    for (const b of interruttori) { const rr = b.getBoundingClientRect(); if (rr.bottom < 0 || rr.top > H) continue; if (Math.abs((b.__lum || 0) - (b.__v ?? 0)) > 0.01) return true; }
     return false;
   };
   const ciclo = (ora) => {
@@ -461,8 +461,8 @@ function avviaMiccia() {
     for (const b of interruttori) {
       const r = b.getBoundingClientRect();
       if (r.bottom < 0 || r.top > H || r.left <= cx + 3) continue;
-      const y = r.top + r.height / 2, acceso = b.getAttribute('aria-checked') === 'true';
-      b.__lum = (b.__lum || 0) + ((acceso ? 1 : 0) - (b.__lum || 0)) * (1 - Math.exp(-dt * 6)); // si accende progressivamente
+      const y = r.top + r.height / 2;
+      b.__lum = (b.__lum || 0) + ((b.__v ?? 0) - (b.__lum || 0)) * (1 - Math.exp(-dt * 6)); // si accende progressivamente
       const lum = b.__lum;
       ctx.globalCompositeOperation = 'source-over';
       ctx.strokeStyle = 'rgba(70, 82, 104, 0.95)'; ctx.lineWidth = 1.6;
@@ -593,6 +593,7 @@ function avviaMiccia() {
   addEventListener('scroll', sveglia, { passive: true });
   addEventListener('resize', sveglia, { passive: true });
   addEventListener('lavoro-attivo', sveglia);
+  addEventListener('luce-valore', sveglia);
 }
 
 // Luce calda che segue il cursore sulle superfici scure (solo mouse, non reduced-motion).

@@ -99,8 +99,12 @@
   padding: 8px 10vw 12px; outline-offset: -3px; } /* il padding laterale viene ricalcolato da script per centrare prima e ultima foto */
 .carosello__pista::-webkit-scrollbar { display: none; }
 .carosello__pista.trascina { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-.slide { flex: 0 0 auto; width: min(var(--mw), calc(var(--mh) * var(--ar, 1.5))); scroll-snap-align: center; scroll-snap-stop: always; transition: opacity 500ms var(--ease), transform 500ms var(--ease), filter 500ms var(--ease); opacity: 0.55; filter: saturate(0.6) brightness(0.78); }
-.slide.attiva { opacity: 1; filter: none; }
+.slide { flex: 0 0 auto; width: min(var(--mw), calc(var(--mh) * var(--ar, 1.5))); scroll-snap-align: center; scroll-snap-stop: always; }
+/* le foto non attive si abbassano di tono, ma le didascalie restano a piena leggibilità */
+.slide .slide__apri { transition: opacity 500ms var(--ease), filter 500ms var(--ease), box-shadow 500ms var(--ease); }
+.slide:not(.attiva) .slide__apri { opacity: 0.6; filter: saturate(0.6) brightness(0.78); }
+/* la manopola di Lavori regola anche la foto attiva: luminosità e un alone caldo (le foto sono interni serali) */
+.slide.attiva .slide__apri { filter: brightness(calc(0.75 + 0.3 * var(--luce, 1))); box-shadow: 0 0 calc(70px * var(--luce, 1)) calc(6px * var(--luce, 1)) rgba(255, 190, 110, calc(0.3 * var(--luce, 1))); }
 .slide figure { margin: 0; display: grid; width: 100%; }
 .slide figcaption { justify-self: stretch; }
 .slide__apri { display: block; width: 100%; padding: 0; border: 0; background: var(--antracite-rialzo); cursor: zoom-in; overflow: hidden; border-radius: var(--raggio); }
@@ -201,7 +205,7 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .pagina.sezione { padding-top: var(--passo); }
 .interruttore-riga { display: none; align-items: center; gap: clamp(14px, 3vw, 24px); margin-bottom: clamp(14px, 3vw, 28px); position: relative; z-index: 4; }
 .js .interruttore-riga { display: flex; }
-.interruttore { --iw: 96px; --ih: 96px; position: relative; flex: none; display: block; width: var(--iw); height: var(--ih); padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.interruttore { --iw: 96px; --ih: 96px; position: relative; flex: none; display: block; width: var(--iw); height: var(--ih); padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; touch-action: none; }
 @media (min-width: 900px) { .interruttore { --iw: 120px; --ih: 120px; } }
 .interruttore__3d { position: absolute; left: -18px; top: -18px; width: calc(100% + 36px); height: calc(100% + 36px); display: none; pointer-events: none; }
 .interruttore.pronto .interruttore__3d { display: block; }
@@ -210,10 +214,10 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 .interruttore__stato { display: grid; gap: 2px; line-height: 1.2; max-width: 22ch; }
 .interruttore__stato strong { font-weight: 600; font-size: 1.15rem; color: var(--acciaio); }
 .interruttore-riga.acceso .interruttore__stato strong { color: var(--blu); }
-.chiaro .interruttore__stato strong, .grigio .interruttore__stato strong, .acciaio .interruttore__stato strong { color: #56627a; }
+.chiaro .interruttore__stato strong, .grigio .interruttore__stato strong, .acciaio .interruttore__stato strong { color: #475269; }
 .chiaro .interruttore-riga.acceso .interruttore__stato strong, .grigio .interruttore-riga.acceso .interruttore__stato strong, .acciaio .interruttore-riga.acceso .interruttore__stato strong { color: #1f5fd6; }
 .giallo .interruttore__stato strong, .giallo .interruttore-riga.acceso .interruttore__stato strong { color: var(--antracite); }
-.interruttore__stato span { font-size: 0.95rem; opacity: 0.85; }
+.interruttore__stato span { font-size: 0.95rem; }
 
 /* versione CSS (prima del 3D, senza WebGL, o con movimento ridotto) */
 .interruttore__base { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(160deg, #1f2a42, #0c1220); box-shadow: 0 10px 16px -6px rgba(0, 0, 0, 0.6), inset 0 0 0 2px #8f9bb3, inset 0 1px 0 rgba(255, 255, 255, 0.18); perspective: 200px; }

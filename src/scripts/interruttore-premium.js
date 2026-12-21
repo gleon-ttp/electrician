@@ -101,10 +101,11 @@ export async function avvia(bottoni) {
     const luce = new PointLight(BLU, 0, 200, 1.5); luce.position.z = z0 + 14; g.add(luce);
     return { gruppo: g, w: L, h: L, durata: 1.5, ease: 'power2.inOut',
       applica(S) {
+        const forza = 0.3 + 0.7 * S.v; // l'anello e l'alone seguono il valore del dimmer
         manopola.rotation.z = (1 - 2 * S.v) * 2.356; manopola.scale.setScalar(1 - 0.03 * S.press); manopola.position.z = z0 - S.press * 1.4;
         for (let i = 0; i < N; i++) tacche.setColorAt(i, (i / (N - 1)) <= S.v + 1e-3 ? acceso.clone().multiplyScalar(0.6 + S.glow * 0.9) : spento);
         tacche.instanceColor.needsUpdate = true;
-        anelloMat.emissiveIntensity = S.glow * 2.4; aloMat.opacity = S.glow * 0.9; luce.intensity = S.glow * 900;
+        anelloMat.emissiveIntensity = S.glow * forza * 2.4; aloMat.opacity = S.glow * forza * 0.9; luce.intensity = S.glow * forza * 900;
       } };
   };
 
@@ -178,13 +179,24 @@ export async function avvia(bottoni) {
   const sveglia = () => { gsap.ticker.remove(tick); gsap.ticker.add(tick); };
   const sporca = (st) => () => { st.sporco = true; };
 
-  function scatta(st, acceso) {
-    const S = st.S, up = sporca(st), cfg = st.m;
+  // valore diretto (trascinamento, frecce): nessun tween, la manopola segue il dito
+  function valoreDiretto(st, v) {
+    const S = st.S, up = sporca(st);
+    gsap.killTweensOf(S, 'v');
+    S.v = v; st.sporco = true;
+    const g = v > 0 ? 1 : 0;
+    if (st.gt !== g) { st.gt = g; gsap.killTweensOf(S, 'glow'); if (reduce) S.glow = g; else gsap.to(S, { glow: g, duration: 0.25, onUpdate: up }); }
+    sveglia();
+  }
+
+  function scatta(st, v) {
+    const S = st.S, up = sporca(st), cfg = st.m, acceso = v > 0;
+    st.gt = acceso ? 1 : 0;
     gsap.killTweensOf(S, 'v,press,shake,glow');
-    if (reduce) { S.v = acceso ? 1 : 0; S.press = 0; S.glow = acceso ? 1 : 0; st.sporco = true; sveglia(); return; }
+    if (reduce) { S.v = v; S.press = 0; S.glow = acceso ? 1 : 0; st.sporco = true; sveglia(); return; }
     // la leva si sposta piano e con decisione, senza contraccolpi
     gsap.to(S, { press: 0, duration: 0.3, ease: 'power2.out', onUpdate: up });
-    gsap.to(S, { v: acceso ? 1 : 0, duration: cfg.durata, ease: cfg.ease, onUpdate: up });
+    gsap.to(S, { v, duration: cfg.durata * Math.max(0.35, Math.abs(v - S.v)), ease: cfg.ease, onUpdate: up });
     if (acceso) {
       gsap.timeline({ onUpdate: up, delay: cfg.durata * 0.55 })
         .to(S, { glow: 0.7, duration: 0.12 }).to(S, { glow: 0.2, duration: 0.14 }).to(S, { glow: 1, duration: 0.5, ease: 'power2.out' });
@@ -204,7 +216,8 @@ export async function avvia(bottoni) {
     const b = st.btn, S = st.S, up = sporca(st);
     b.classList.add('pronto');
     io.observe(b);
-    b.addEventListener('cambio-interruttore', (e) => { st.on = e.detail.acceso; scatta(st, st.on); });
+    b.addEventListener('cambio-interruttore', (e) => scatta(st, e.detail.v));
+    b.addEventListener('valore-interruttore', (e) => valoreDiretto(st, e.detail.v));
     b.addEventListener('pointerdown', () => { if (!reduce) { gsap.to(S, { press: 1, duration: 0.25, ease: 'power2.out', onUpdate: up }); sveglia(); } });
     const rilascia = () => { if (S.press) { gsap.to(S, { press: 0, duration: 0.3, ease: 'power2.out', onUpdate: up }); sveglia(); } };
     b.addEventListener('pointerup', rilascia);
@@ -212,7 +225,7 @@ export async function avvia(bottoni) {
     const rx = gsap.quickTo(S, 'tx', { duration: 0.6, ease: 'power3.out', onUpdate: up });
     const ry = gsap.quickTo(S, 'ty', { duration: 0.6, ease: 'power3.out', onUpdate: up });
     b.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || reduce) return;
+      if (e.pointerType !== 'mouse' || reduce || b.__trascina) return;
       const r = b.getBoundingClientRect();
       rx(((e.clientX - r.left) / r.width - 0.5) * 0.32); ry(((e.clientY - r.top) / r.height - 0.5) * 0.24); sveglia();
     });

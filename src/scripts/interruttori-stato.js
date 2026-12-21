@@ -1,31 +1,83 @@
-// Stato degli interruttori (senza 3D): quale è acceso, click, tastiera.
-// - quando la miccia del filo arriva a una sezione, il suo interruttore si accende da solo (evento 'sezione-accesa');
-// - l'utente può spegnerlo e riaccenderlo: la sezione si spegne/accende (evento 'interruttore', gestito da effetti.js).
-// Il disegno 3D ascolta 'cambio-interruttore' sul pulsante (vedi interruttori.js).
+// Manopole dimmer (senza 3D): ogni [data-interruttore] è uno slider 0-100.
+// - si ruota trascinando (pointer capture, rotazione relativa, limite ±135°), con le frecce, PagSu/PagGiù, Home e Fine;
+// - un tocco senza trascinamento (o Invio/Spazio) alterna 0 e 100;
+// - il valore è uno solo: angolo della manopola, tacche accese e luce della sezione (--luce, 0-1) dipendono da lui;
+// - quando la miccia arriva a una sezione, la manopola si porta da sola a 100 (evento 'sezione-accesa').
+// Eventi: 'cambio-interruttore' sul pulsante (valore da raggiungere con animazione), 'valore-interruttore' (valore diretto,
+// mentre si trascina), 'interruttore' su window solo quando si passa da spento ad acceso o viceversa (lo ascolta effetti.js).
 const bottoni = [...document.querySelectorAll('[data-interruttore]')];
+const LIM = 1.5 * Math.PI; // 270° in radianti: corsa completa della manopola
+const limita = (v) => Math.max(0, Math.min(1, v));
 
-function imposta(btn, acceso, auto) {
-  const era = btn.getAttribute('aria-checked') === 'true';
-  if (era === acceso && !auto) return;
-  btn.setAttribute('aria-checked', acceso ? 'true' : 'false');
-  btn.classList.toggle('acceso', acceso);
+function imposta(btn, v, { auto = false, anima = false } = {}) {
+  v = limita(v);
+  const prima = btn.__v ?? 0;
+  btn.__v = v;
+  const n = Math.round(v * 100);
+  const testoValore = n === 100 ? btn.dataset.tAcceso : n === 0 ? btn.dataset.tSpento : btn.dataset.tValore.replace('{n}', n);
+  btn.setAttribute('aria-valuenow', String(n));
+  btn.setAttribute('aria-valuetext', testoValore);
+  btn.classList.toggle('acceso', v > 0);
   const riga = btn.closest('.interruttore-riga');
   if (riga) {
-    riga.querySelector('[data-stato]').textContent = acceso ? btn.dataset.tAcceso : btn.dataset.tSpento;
-    riga.querySelector('[data-suggerimento]').textContent = acceso ? btn.dataset.tSpegni : btn.dataset.tAccendi;
-    riga.classList.toggle('acceso', acceso);
+    riga.querySelector('[data-stato]').textContent = testoValore;
+    riga.querySelector('[data-suggerimento]').textContent = v > 0 ? btn.dataset.tSpegni : btn.dataset.tAccendi;
+    riga.classList.toggle('acceso', v > 0);
   }
-  btn.dispatchEvent(new CustomEvent('cambio-interruttore', { detail: { acceso, auto } }));
   const sezione = btn.closest('[data-accendi]');
-  if (sezione) sezione.style.setProperty('--luce', acceso ? '1' : '0');
-  if (!auto) window.dispatchEvent(new CustomEvent('interruttore', { detail: { sezione, acceso, el: btn } }));
+  if (sezione) sezione.style.setProperty('--luce', v.toFixed(3));
+  btn.dispatchEvent(new CustomEvent(anima ? 'cambio-interruttore' : 'valore-interruttore', { detail: { v, auto } }));
+  window.dispatchEvent(new CustomEvent('luce-valore', { detail: { el: btn, v } }));
+  if (!auto && (prima > 0) !== (v > 0)) window.dispatchEvent(new CustomEvent('interruttore', { detail: { sezione, acceso: v > 0, el: btn } }));
+}
+
+// angolo del puntatore attorno al centro del pulsante: 0 = in alto, positivo in senso orario
+function angolo(btn, e) {
+  const r = btn.getBoundingClientRect();
+  return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2)));
 }
 
 for (const btn of bottoni) {
   const sezione = btn.closest('[data-accendi]');
-  btn.addEventListener('click', () => imposta(btn, btn.getAttribute('aria-checked') !== 'true', false));
+  let drag = null, trascinato = false;
+  imposta(btn, 0, { auto: true });
+
+  btn.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ang: angolo(btn, e), mosso: false };
+    trascinato = false;
+    try { btn.setPointerCapture(e.pointerId); } catch { /* ok */ }
+  });
+  btn.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.mosso && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    drag.mosso = true; trascinato = true; btn.__trascina = true;
+    const a = angolo(btn, e);
+    let da = a - drag.ang;
+    if (da > Math.PI) da -= 2 * Math.PI;
+    if (da < -Math.PI) da += 2 * Math.PI;
+    drag.ang = a;
+    imposta(btn, (btn.__v ?? 0) + da / LIM);
+  });
+  const fine = (e) => { if (drag && e.pointerId === drag.id) { drag = null; btn.__trascina = false; } };
+  btn.addEventListener('pointerup', fine);
+  btn.addEventListener('pointercancel', (e) => { fine(e); trascinato = false; });
+  btn.addEventListener('click', () => {
+    if (trascinato) { trascinato = false; return; }
+    imposta(btn, (btn.__v ?? 0) > 0 ? 0 : 1, { anima: true });
+  });
+  btn.addEventListener('keydown', (e) => {
+    const passi = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05, PageUp: 0.2, PageDown: -0.2 };
+    let v = null;
+    if (e.key in passi) v = (btn.__v ?? 0) + passi[e.key];
+    else if (e.key === 'Home') v = 0;
+    else if (e.key === 'End') v = 1;
+    if (v === null) return;
+    e.preventDefault();
+    imposta(btn, v);
+  });
   if (sezione) {
-    sezione.addEventListener('sezione-accesa', () => imposta(btn, true, true));
-    if (sezione.classList.contains('acceso')) imposta(btn, true, true);
+    sezione.addEventListener('sezione-accesa', () => imposta(btn, 1, { auto: true, anima: true }));
+    if (sezione.classList.contains('acceso')) imposta(btn, 1, { auto: true });
   }
 }

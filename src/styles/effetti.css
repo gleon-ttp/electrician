@@ -79,8 +79,8 @@ main { position: relative; }
   @keyframes led-luce { 0% { opacity: 0; } 20% { opacity: 0.9; } 32% { opacity: 0.25; } 46% { opacity: 1; } 60% { opacity: 0.6; } 80%, 100% { opacity: 1; } }
 
   /* foto del carosello: quando una diventa quella attiva "si accende" con un breve sfarfallio */
-  .slide.attiva .slide__apri img { animation: slide-accesa 650ms steps(1, end) both; }
-  @keyframes slide-accesa { 0% { filter: brightness(0.7); } 22% { filter: brightness(1.1); } 38% { filter: brightness(0.82); } 58% { filter: brightness(1.05); } 100% { filter: none; } }
+  .slide.attiva .slide__apri { animation: slide-accesa 650ms steps(1, end) both; }
+  @keyframes slide-accesa { 0% { opacity: 0.8; } 22% { opacity: 1; } 38% { opacity: 0.88; } 58%, 100% { opacity: 1; } }
   .spia.accesa::before { animation: spia-on 500ms steps(1, end); }
   @keyframes spia-on { 0% { opacity: 0.3; } 30% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
