@@ -7,7 +7,7 @@ import FotoLuce from './FotoLuce.astro';
 const comuni = zone.comuni.filter(ok);
 const testo = pulisci(zone.testo);
 ---
-<section class="sezione scuro" id="zone" aria-labelledby="titolo-zone" data-accendi data-luce>
+<section class="sezione scuro" id="zone" aria-labelledby="titolo-zone" data-accendi>
   <slot name="onda" />
   <Interruttore nome={testi.zone.titolo} />
   <div class="contenitore dentro zone__scena">

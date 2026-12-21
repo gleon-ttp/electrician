@@ -15,8 +15,6 @@ const iconaCategoria: Record<string, string> = { Illuminazione: 'lampadina', 'LE
 <section class="sezione chiaro lavori" id="lavori" aria-labelledby="titolo-lavori" data-accendi>
   <slot name="onda" />
   <Interruttore nome={t.titolo} />
-  <!-- striscia LED sopra il titolo: si accende quando la miccia del filo a sinistra arriva qui -->
-
   <div class="contenitore dentro">
     <h2 id="titolo-lavori">{t.titolo}</h2>
     <p class="intro">{t.intro}</p>
