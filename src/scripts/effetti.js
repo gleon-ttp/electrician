@@ -28,7 +28,8 @@ function avviaMiccia() {
   let restanti = bersagli.map((el) => ({ el, y: 0 }));
 
   const misura = () => {
-    W = innerWidth < 600 ? 80 : 110;
+    W = Math.round(innerWidth < 600 ? Math.min(innerWidth * 0.62, 240) : Math.min(innerWidth * 0.42, 560)); // le scintille arrivano a metà pagina
+    tela.style.width = `${W}px`;
     H = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, 2);
     tela.width = Math.round(W * dpr);
@@ -55,14 +56,14 @@ function avviaMiccia() {
 
   const arco = (x, y) => {
     const ang = rnd(-1.0, 1.0); // verso destra
-    const lung = rnd(26, 74);
+    const lung = rnd(40, Math.min(160, W * 0.4));
     const pts = [[x, y]];
     const n = 5;
     for (let i = 1; i <= n; i++) {
       const t = (i / n) * lung;
       pts.push([x + Math.cos(ang) * t + rnd(-6, 6), y + Math.sin(ang) * t + rnd(-6, 6)]);
     }
-    archi.push({ pts, vita: rnd(0.06, 0.12) });
+    archi.push({ pts, vita: rnd(0.07, 0.14) });
   };
 
   const ciclo = (ora) => {
@@ -142,14 +143,14 @@ function avviaMiccia() {
       ctx.beginPath(); ctx.arc(cx, yTesta, 26 * sfarfalla, 0, 6.2832); ctx.fill();
 
       // scintille: più fitte quando si scorre veloce
-      const n = (70 + Math.min(velScroll, 3000) * 0.05) * dt;
+      const n = (18 + Math.min(velScroll, 3000) * 0.012) * dt; // poche scintille
       for (let k = 0, m = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); k < m && scintille.length < 220; k++) {
-        const a = rnd(-2.2, 2.2); // soprattutto verso destra e in alto
-        const v = rnd(50, 230);
-        scintille.push({ x: cx, y: yTesta, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, vita: rnd(0.28, 0.8), t: 0, s: rnd(1, 2.4) });
+        const a = rnd(-1.5, 1.2); // verso destra, un po' in alto
+        const v = rnd(120, W < 300 ? 380 : 620);
+        scintille.push({ x: cx, y: yTesta, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, vita: rnd(0.6, 1.5), t: 0, s: rnd(1, 2.4) });
       }
       prossimoArco -= dt;
-      if (prossimoArco <= 0) { arco(cx, yTesta); prossimoArco = rnd(0.08, 0.28); }
+      if (prossimoArco <= 0) { arco(cx, yTesta); prossimoArco = rnd(0.25, 0.7); }
     }
     ctx.globalCompositeOperation = 'lighter';
     for (let i = scintille.length - 1; i >= 0; i--) {
@@ -157,7 +158,7 @@ function avviaMiccia() {
       p.t += dt;
       if (p.t >= p.vita) { scintille.splice(i, 1); continue; }
       const px = p.x, py = p.y;
-      p.vy += 420 * dt; p.vx *= 0.985;
+      p.vy += 240 * dt; p.vx *= 0.993;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const k = p.t / p.vita;
       ctx.strokeStyle = k < 0.35 ? '#fff0c0' : k < 0.7 ? '#ffb43d' : '#d0641a';

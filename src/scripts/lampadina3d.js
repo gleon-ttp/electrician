@@ -55,7 +55,7 @@ export async function avvia(contenitore) {
   dati.paths.forEach((path, i) => {
     const st = path.userData.style;
     const ombra = i === 0; // primo tracciato: ombra antracite dietro il contorno giallo
-    if (st.fill && st.fill !== 'none') {
+    if (st.fill && st.fill !== 'none' && i !== 1) { // i === 1: contorno giallo, il suo riempimento è il vetro creato sotto
       const colore = new Color(st.fill);
       const mat = new MeshStandardMaterial({ color: colore, roughness: 0.38, metalness: 0.2 });
       const eIlPunto = i === 4; // il punto della "i": è il cerchio giallo nel logo
@@ -73,7 +73,7 @@ export async function avvia(contenitore) {
     if (st.stroke && st.stroke !== 'none') {
       const colore = new Color(st.stroke);
       const mat = new MeshStandardMaterial({ color: colore, roughness: 0.34, metalness: 0.25 });
-      const r = Math.max(1.1, (st.strokeWidth ?? 2) / 2);
+      const r = Math.max(1.9, (st.strokeWidth ?? 2) / 2); // anche la G sottile resta leggibile
       for (const sp of path.subPaths) {
         const m = new Mesh(tubo(sp, r, ombra ? -9 : 0), mat);
         logo.add(m);
@@ -81,14 +81,13 @@ export async function avvia(contenitore) {
     }
   });
 
-  // vetro: corpo della lampadina appena visibile, dà profondità senza costare (niente transmission)
+  // vetro: corpo della lampadina opaco e crema, dietro a tutto. Copre le scritte dello sfondo
+  // e fa leggere la G e la i antracite come sul biglietto. Si accende insieme al punto.
+  const vetroMat = new MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.5, metalness: 0, emissive: new Color(0xfff0d0), emissiveIntensity: 0 });
   {
     const pts = dati.paths[1].subPaths[0].getPoints(24).map((p) => new Vector2(p.x, p.y));
-    const vetro = new Mesh(
-      new ExtrudeGeometry(new Shape(pts), { depth: 12, bevelEnabled: false, curveSegments: 12 }),
-      new MeshStandardMaterial({ color: 0xfff1d6, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false }),
-    );
-    vetro.position.z = -6;
+    const vetro = new Mesh(new ExtrudeGeometry(new Shape(pts), { depth: 6, bevelEnabled: false, curveSegments: 12 }), vetroMat);
+    vetro.position.z = -13;
     logo.add(vetro);
   }
 
@@ -183,6 +182,7 @@ export async function avvia(contenitore) {
     perno.rotation.x = x + Math.sin(t * 0.4 + 1) * 0.06;
     const e = intensita(Math.max(0, t - 0.35));
     materialiLuce.forEach((m) => { m.emissiveIntensity = e * 0.35; });
+    vetroMat.emissiveIntensity = Math.min(0.72, 0.05 + e * 0.6);
     filamento.intensity = e * 3500;
     renderer.render(scena, camera);
     if (primo) { primo = false; contenitore.dataset.acceso = 'si'; }

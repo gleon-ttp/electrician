@@ -3,7 +3,7 @@
   <!-- Ricostruzione vettoriale del marchio dal biglietto da visita. Sostituire con il file originale se il cliente lo fornisce. -->
   <g fill="none" stroke-width="7" stroke-linejoin="round">
     <path d="M52 104H140V118C140 140 180 160 180 226A84 84 0 1 1 12 226C12 160 52 140 52 118Z" stroke="#3F3C39" transform="translate(6 6)"/>
-    <path d="M52 104H140V118C140 140 180 160 180 226A84 84 0 1 1 12 226C12 160 52 140 52 118Z" stroke="#E5B04F"/>
+    <path d="M52 104H140V118C140 140 180 160 180 226A84 84 0 1 1 12 226C12 160 52 140 52 118Z" stroke="#E5B04F" fill="#FAF8F5"/>
   </g>
   <path d="M58 104V40H64V22L72 12H124L132 22V40H138V104Z" fill="#E5B04F"/>
   <path d="M100 40H130V98H100Z" fill="#fff" stroke="#3F3C39" stroke-width="6"/>
