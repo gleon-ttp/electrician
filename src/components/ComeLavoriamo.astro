@@ -8,8 +8,7 @@ const t = testi.comeLavoriamo;
 <section class="sezione scuro" id="come-lavoriamo" aria-labelledby="titolo-come" data-accendi>
   <slot name="onda" />
   <Interruttore nome={t.titolo} />
-  <div class="come__scena dentro">
-  <div class="contenitore come__griglia">
+  <div class="contenitore dentro come__griglia">
     <div class="come__testa">
       <h2 id="titolo-come">{t.titolo}</h2>
       <p class="intro">{t.intro}</p>
@@ -23,7 +22,6 @@ const t = testi.comeLavoriamo;
         </li>
       ))}
     </ol>
-  </div>
-  <FotoLuce file={t.foto} classe="come__foto" sizes="(min-width: 900px) 50vw, 100vw" />
+    <FotoLuce file={t.foto} classe="come__foto" sizes="(min-width: 1200px) 560px, (min-width: 700px) 46vw, 100vw" />
   </div>
 </section>

@@ -14,7 +14,7 @@ const wa = `${azienda.whatsapp.link}?text=${encodeURIComponent(testi.zone.messag
   <slot name="onda" />
   <Interruttore nome={testi.zone.titolo} />
   <div class="contenitore dentro zone__scena">
-    <FotoLuce file={testi.zone.foto} classe="zone__foto" sizes="(min-width: 1200px) 1140px, 100vw" />
+    <FotoLuce file={testi.zone.foto} classe="zone__foto" sizes="(min-width: 1200px) 660px, (min-width: 700px) 55vw, 100vw" />
     <div class="zone__pannello">
       <h2 id="titolo-zone">{testi.zone.titolo}</h2>
       {testo && <p class="zone__testo">{testo}</p>}

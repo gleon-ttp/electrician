@@ -80,7 +80,7 @@
 .servizio h3 { padding-top: 8px; font-size: 1.5rem; }
 .servizio p { margin-top: 6px; color: var(--testo-secondario-chiaro); }
 /* la foto delle sospensioni: grande a sinistra, testo ed elenco a destra */
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .servizi__griglia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 32px clamp(40px, 6vw, 88px); align-items: start; }
   .servizi__foto { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 96px; }
   .servizi__testa { grid-column: 2; }
@@ -101,16 +101,13 @@
 .passo__nodo::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--blu); }
 .passo p { margin-top: 8px; color: var(--testo-secondario-scuro); }
 .passo__nodo { background: var(--sfondo-sezione, var(--notte)); }
-/* la cucina con i faretti esce dal bordo destro; il testo resta sul fondo pieno, a sinistra */
+/* foto intera, accanto al testo (regola comune in "foto che si accende") */
 .come__griglia { gap: 40px; }
-.come__foto { margin: 48px var(--gutter) 0; }
-.come__foto .foto-luce__quadro { aspect-ratio: 4 / 3.4; }
-@media (min-width: 900px) {
-  .come__scena { position: relative; }
-  .come__griglia { padding-right: calc(50% + 24px); }
-  .come__foto { position: absolute; top: 0; bottom: 0; left: 50%; right: 0; margin: 0; }
-  .come__foto .foto-luce__quadro { aspect-ratio: auto; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 18%); mask-image: linear-gradient(to right, transparent, #000 18%); }
-  .come__foto figcaption { position: absolute; right: var(--gutter); bottom: 14px; margin: 0; padding: 4px 10px; border-radius: var(--raggio); background: rgba(4, 7, 13, 0.72); color: #C3CDDD; }
+@media (min-width: 700px) {
+  .come__griglia { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 40px clamp(32px, 6vw, 88px); }
+  .come__testa, .passi { grid-column: 1; }
+  .passi { align-content: start; align-self: start; }
+  .come__foto { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
 }
 
 /* ---------- lavori: carosello ---------- */
@@ -167,20 +164,20 @@
 @media (max-width: 559px) { .lightbox[open] { grid-template-columns: 44px 1fr 44px; } }
 
 /* ---------- zone ---------- */
-/* la cucina con LED e veletta occupa tutta la larghezza; il testo sta in un riquadro del colore della sezione, sopra l'angolo in basso */
-.zone__scena { display: grid; }
-.zone__foto .foto-luce__quadro { aspect-ratio: 4 / 3.6; }
-.zone__pannello { order: -1; padding-bottom: 28px; } /* su telefono prima il titolo, poi la foto */
-.zone__testo { margin-top: 12px; font-size: 1.25rem; max-width: 36ch; }
-.zone__azione { margin-top: 20px; }
+/* la cucina intera a sinistra, il testo a fianco: niente copre la foto */
+.zone__scena { display: grid; gap: 28px; }
+.zone__pannello { order: -1; } /* su telefono prima il titolo, poi la foto */
+.zone__testo { margin-top: 12px; font-size: 1.25rem; max-width: 36ch; text-wrap: balance; }
+.zone__azione { margin-top: 24px; }
 .zone__comuni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .zone__comuni li { padding: 8px 16px; background: var(--perla); color: var(--notte); font-weight: 800; font-stretch: 85%; font-size: 1.3rem; border-radius: var(--raggio); }
-@media (min-width: 900px) {
-  .zone__scena { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .zone__foto { grid-column: 1 / -1; grid-row: 1; }
-  .zone__foto .foto-luce__quadro { aspect-ratio: 16 / 9; }
-  .zone__foto img { object-position: 50% 30%; }
-  .zone__pannello { order: 0; grid-column: 1 / span 6; grid-row: 1; align-self: end; position: relative; z-index: 1; margin-bottom: 30px; padding: 32px 40px 36px 0; background: var(--sfondo-sezione); border-top-right-radius: var(--raggio); }
+@media (min-width: 700px) {
+  .zone__scena { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .zone__pannello { order: 0; }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .zone__scena { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .zone__azione { font-size: 1rem; padding-right: 18px; white-space: nowrap; }
 }
 
 /* ---------- contatti ---------- */
@@ -275,6 +272,9 @@ html.blocca body { padding-right: var(--sb, 0px); touch-action: none; }
 
 /* ---------- foto che si accende con la manopola (FotoLuce.astro) ---------- */
 .foto-luce { margin: 0; }
+/* Regola: la foto si vede sempre intera, nelle sue proporzioni. Niente ritagli e niente testo sopra: il testo sta accanto o sotto.
+   La larghezza si limita da sola perché la foto stia tutta nello schermo, sotto l'intestazione. */
+.foto-luce { width: min(100%, max(280px, (100svh - 140px) * var(--ar))); }
 .foto-luce__quadro { position: relative; overflow: hidden; aspect-ratio: var(--ar); background: #05080f; border-radius: var(--raggio); }
 .foto-luce__quadro > img, .foto-luce__quadro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .foto-luce__quadro picture { display: contents; }

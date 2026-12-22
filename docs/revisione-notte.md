@@ -80,3 +80,7 @@ Fatte con Chromium su 320, 375, 820 e 1280 px:
 5. **Automazioni, allarmi, fotovoltaico** hanno solo il titolo: serve una riga vera per ciascuno.
 6. **"Veniamo a vedere"**: fa un sopralluogo prima del preventivo? Oggi il passo è senza testo.
 7. **Privacy** (testo definitivo) e **dominio**: necessari per pubblicare.
+
+## 6. Aggiornamento del 22 dicembre: foto intere
+
+Su iPad il riquadro di "Dove lavoriamo" copriva un quarto della foto e quella di "Come lavoriamo" era ritagliata. Ora tutte le foto si vedono intere, con il testo accanto (sopra o sotto su telefono). Controllate tutte e 7 a 9 formati, da 375 a 1920 px, iPad verticale e orizzontale compresi: nessun ritaglio, nessun testo sopra, sempre dentro lo schermo. Gli screenshot in `screenshot-notte/` sono precedenti a questa modifica, tranne `foto-intere-ipad.jpg`.
